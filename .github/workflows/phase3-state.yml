@@ -2,9 +2,9 @@ name: Phase 3 native PostgreSQL fixture conformance
 on:
   workflow_dispatch:
   push:
-    paths: ['database/**', 'contracts/phase3-*.json', 'scripts/run-phase3-*.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
+    paths: ['database/**', 'contracts/phase3-*.json', 'scripts/run-phase3-*.py', 'scripts/run-phase5-*.py', 'contracts/phase5-*.json', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
   pull_request:
-    paths: ['database/**', 'contracts/phase3-*.json', 'scripts/run-phase3-*.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
+    paths: ['database/**', 'contracts/phase3-*.json', 'scripts/run-phase3-*.py', 'scripts/run-phase5-*.py', 'contracts/phase5-*.json', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
 permissions:
   contents: read
 concurrency:
@@ -100,3 +100,5 @@ jobs:
         run: python scripts/run-phase3-contract.py --pg-bin "$PHASE3_PG_BIN" --config contracts/phase3-fixture-adapters.json
       - name: All nine protected HTTP flows against disposable PostgreSQL and a mock effect sink
         run: python scripts/run-phase3-http.py --pg-bin "$PHASE3_PG_BIN" --config contracts/phase3-http-adapters.json
+      - name: Bounded Phase 5 local HTTP acceptance (no provider traffic)
+        run: python scripts/run-phase5-acceptance.py --pg-bin "$PHASE3_PG_BIN" --config contracts/phase3-http-adapters.json --report "$RUNNER_TEMP/phase5-fixture-acceptance.json"

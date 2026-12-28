@@ -14,7 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.time.Instant;
+import java.util.concurrent.TimeUnit;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,8 +32,10 @@ public final class DirectOscuClient {
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
     private final Map<String, JsonNode> operations = new HashMap<>();
-    private String accessToken;
-    private Instant tokenExpiresAt = Instant.EPOCH;
+    private static final int MAX_TOKEN_LENGTH = 4096;
+    private static final int MAX_TOKEN_RESPONSE = 16_384;
+    private record CachedToken(String value, long deadlineNanos) {}
+    private CachedToken cachedToken;
 
     public DirectOscuClient(String consumerKey, String consumerSecret, String appId) throws IOException {
         this(consumerKey, consumerSecret, appId, null);
@@ -78,12 +80,12 @@ public final class DirectOscuClient {
 
         byte[] requestBody = mapper.writeValueAsBytes(payload);
         if (requestBody.length > MAX_BODY) throw new IllegalArgumentException("Synthetic payload exceeds fixture limit");
-        String token = token();
+        CachedToken token = token();
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(API_BASE + operation.path("path").asText()))
                 .timeout(Duration.ofSeconds(20))
                 .POST(HttpRequest.BodyPublishers.ofByteArray(requestBody));
         headers.forEach(builder::header);
-        builder.header("Authorization", "Bearer " + token);
+        builder.header("Authorization", "Bearer " + token.value());
         HttpResponse<String> response;
         try {
             response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
@@ -95,7 +97,10 @@ public final class DirectOscuClient {
             if (operation.path("mutates").asBoolean()) throw new UnknownOutcomeException();
             throw ex;
         }
-        if (response.statusCode() == 401) { synchronized (this) { accessToken = null; tokenExpiresAt = Instant.EPOCH; } }
+        if (response.statusCode() == 401) {
+            // A delayed 401 from an older token must not evict a fresh cached generation.
+            synchronized (this) { if (cachedToken == token) cachedToken = null; }
+        }
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
             if (operation.path("mutates").asBoolean()) {
                 throw new UnknownOutcomeException();
@@ -114,32 +119,43 @@ public final class DirectOscuClient {
         }
     }
 
-    private synchronized String token() throws IOException, InterruptedException {
+    private synchronized CachedToken token() throws IOException, InterruptedException {
         if (http == null) throw new IOException("Explicit synthetic OSCU transport required");
-        if (accessToken != null && Instant.now().isBefore(tokenExpiresAt.minusSeconds(60))) return accessToken;
+        long requestedAt = System.nanoTime();
+        if (cachedToken != null && cachedToken.deadlineNanos() - requestedAt > TimeUnit.SECONDS.toNanos(60))
+            return cachedToken;
+        cachedToken = null;
         String basic = Base64.getEncoder().encodeToString((consumerKey + ":" + consumerSecret).getBytes(StandardCharsets.UTF_8));
         HttpRequest request = HttpRequest.newBuilder(URI.create(TOKEN_URL))
                 .timeout(Duration.ofSeconds(15))
                 .header("Authorization", "Basic " + basic)
                 .GET().build();
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IOException("KRA rejected OSCU token request");
+        if (response.statusCode() != 200) throw new IOException("KRA rejected OSCU token request");
         JsonNode body;
         try {
             String raw = response.body();
-            if (raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > MAX_BODY)
+            if (raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > MAX_TOKEN_RESPONSE)
                 throw new IllegalArgumentException();
             body = mapper.readTree(raw);
         } catch (Exception e) {
             throw new IOException("Invalid synthetic OSCU token response");
         }
-        String token = body.isObject() && body.path("access_token").isTextual() ? body.path("access_token").asText() : "";
-        if (token.isBlank()) throw new IOException("KRA returned an invalid OSCU token response");
-        long ttl = body.path("expires_in").asLong(0);
+        String token = body != null && body.isObject() && body.path("access_token").isTextual()
+                ? body.path("access_token").asText() : "";
+        if (token.length() > MAX_TOKEN_LENGTH || !token.matches("[A-Za-z0-9._~+/-]+=*"))
+            throw new IOException("KRA returned an invalid OSCU token response");
+        JsonNode expiry = body.path("expires_in");
+        long ttl;
+        if (expiry.isIntegralNumber() && expiry.canConvertToLong()) ttl = expiry.asLong();
+        else if (expiry.isTextual() && expiry.asText().matches("[1-9][0-9]{0,4}"))
+            ttl = Long.parseLong(expiry.asText());
+        else throw new IOException("Invalid synthetic OSCU token expiry");
         if (ttl <= 0 || ttl > 86400) throw new IOException("Invalid synthetic OSCU token expiry");
-        accessToken = token;
-        tokenExpiresAt = Instant.now().plusSeconds(ttl);
-        return token;
+        long deadline = requestedAt + TimeUnit.SECONDS.toNanos(ttl);
+        if (deadline - System.nanoTime() <= 0) throw new IOException("Synthetic OSCU token already expired");
+        cachedToken = new CachedToken(token, deadline);
+        return cachedToken;
     }
 
     public static final class UnknownOutcomeException extends IOException {

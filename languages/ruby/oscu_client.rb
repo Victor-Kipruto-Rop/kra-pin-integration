@@ -19,6 +19,21 @@ module KraPin
 
     MAX_REQUEST_BYTES = 65_536
     MAX_RESPONSE_BYTES = 1_048_576
+    MAX_TOKEN_RESPONSE_BYTES = 16_384
+    MAX_TOKEN_BYTES = 4096
+    MAX_EXPIRY_SECONDS = 86_400
+    # Local synthetic safety policy: accept 1..86400 seconds, cache ≤3600.
+    MAX_CACHE_SECONDS = 3600
+    TOKEN_REFRESH_MARGIN = 60
+
+    class DuplicateTokenMember < StandardError; end
+    class UniqueTokenObject < Hash
+      def []=(key, value)
+        raise DuplicateTokenMember if key?(key)
+
+        super
+      end
+    end
 
     attr_reader :operations
 
@@ -32,6 +47,7 @@ module KraPin
       @operations = manifest.fetch('operations').to_h { |operation| [operation.fetch('id'), operation] }
       @access_token = nil
       @token_expires_at = 0
+      @token_mutex = Mutex.new
     end
 
     def invoke(operation_id, payload, tenant_context = {}, confirm_mutation: false)
@@ -58,7 +74,8 @@ module KraPin
       end
       encoded_payload = JSON.generate(payload, max_nesting: 32)
       raise ArgumentError, 'OSCU request exceeds size limit' if encoded_payload.bytesize > MAX_REQUEST_BYTES
-      headers['Authorization'] = "Bearer #{access_token}"
+      token_used = access_token
+      headers['Authorization'] = "Bearer #{token_used}"
       begin
         response = request("#{API_BASE}#{operation.fetch('path')}", headers, encoded_payload, operation.fetch('method'))
       rescue StandardError => error
@@ -67,10 +84,7 @@ module KraPin
         end
         raise OscuError.new('oscu_upstream_unreachable', 'Could not reach KRA OSCU'), cause: error
       end
-      if response[:status] == 401
-        @access_token = nil
-        @token_expires_at = 0
-      end
+      invalidate_token(token_used) if response[:status] == 401
       unless response[:status].between?(200, 299)
         if operation.fetch('mutates')
           raise OscuError.new('oscu_outcome_unknown', 'KRA OSCU returned an unverified HTTP outcome; reconcile before resubmitting', outcome_unknown: true)
@@ -93,30 +107,58 @@ module KraPin
 
     private
 
-    def access_token
-      return @access_token if @access_token && Time.now.to_i < @token_expires_at - 60
-      basic = Base64.strict_encode64("#{@consumer_key}:#{@consumer_secret}")
-      response = request(TOKEN_URL, { 'Authorization' => "Basic #{basic}", 'Accept' => 'application/json' }, nil, 'GET')
-      unless response[:status].between?(200, 299)
-        raise OscuError.new('oscu_auth_failed', 'KRA rejected OSCU token request')
+    def monotonic_time
+      Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    end
+
+    def invalidate_token(token_used)
+      @token_mutex.synchronize do
+        if @access_token == token_used
+          @access_token = nil
+          @token_expires_at = 0
+        end
       end
-      body = JSON.parse(response[:body], max_nesting: 32)
-      raise ArgumentError, 'Invalid token response' unless body.is_a?(Hash)
-      token = body['access_token']
-      raise ArgumentError, 'Invalid token' unless token.is_a?(String) && !token.empty? && !token.match?(/[\s\x00-\x1f]/)
-      ttl = Integer(body.fetch('expires_in'), exception: false)
-      raise ArgumentError, 'Invalid token expiry' unless ttl && ttl.positive?
-      @access_token = token
-      @token_expires_at = Time.now.to_i + [ttl, 3600].min
-      @access_token
-    rescue StandardError => error
-      raise OscuError.new('oscu_auth_failed', 'KRA returned an invalid OSCU token response'), cause: error
+    end
+
+    def access_token
+      @token_mutex.synchronize do
+        now = monotonic_time
+        return @access_token if @access_token && now < @token_expires_at - TOKEN_REFRESH_MARGIN
+        # Do not retain stale credentials after failed refresh.
+        @access_token = nil
+        @token_expires_at = 0
+        basic = Base64.strict_encode64("#{@consumer_key}:#{@consumer_secret}")
+        response = request(TOKEN_URL, { 'Authorization' => "Basic #{basic}", 'Accept' => 'application/json' }, nil, 'GET')
+        raise ArgumentError, 'Token request failed' unless response[:status] == 200
+
+        raw = response[:body].dup.force_encoding(Encoding::UTF_8)
+        raise ArgumentError, 'Invalid token encoding' unless raw.valid_encoding?
+        body = JSON.parse(raw, object_class: UniqueTokenObject, allow_nan: false, max_nesting: 16)
+        raise ArgumentError, 'Invalid token response' unless body.is_a?(Hash)
+        token = body.fetch('access_token')
+        unless token.is_a?(String) && token.bytesize.between?(1, MAX_TOKEN_BYTES) &&
+               token.valid_encoding? && token.match?(%r{\A[A-Za-z0-9._~+/-]+=*\z})
+          raise ArgumentError, 'Invalid token'
+        end
+        ttl = body.fetch('expires_in')
+        if ttl.is_a?(String) && ttl.match?(/\A[1-9][0-9]{0,9}\z/)
+          ttl = ttl.to_i
+        end
+        raise ArgumentError, 'Invalid token expiry' unless ttl.instance_of?(Integer) && ttl.between?(1, MAX_EXPIRY_SECONDS)
+
+        @access_token = token
+        @token_expires_at = now + [ttl, MAX_CACHE_SECONDS].min
+        @access_token
+      end
+    rescue StandardError
+      raise OscuError.new('oscu_auth_failed', 'KRA returned an invalid OSCU token response'), cause: nil
     end
 
     def request(url, headers, body, method)
       response = @transport.call(url, headers, body, @timeout, method)
+      max_bytes = url == TOKEN_URL ? MAX_TOKEN_RESPONSE_BYTES : MAX_RESPONSE_BYTES
       unless response.is_a?(Hash) && response[:status].is_a?(Integer) && response[:status].between?(100, 599) &&
-             response[:body].is_a?(String) && response[:body].bytesize <= MAX_RESPONSE_BYTES
+             response[:body].is_a?(String) && response[:body].bytesize <= max_bytes
         raise ArgumentError, 'Invalid or oversized OSCU fixture response'
       end
       response

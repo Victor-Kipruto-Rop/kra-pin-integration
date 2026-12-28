@@ -23,3 +23,5 @@ phase3_fixture_http_launcher.rb
 spec/phase3_fixture_http_spec.rb
 
 spec/oscu_phase4_examples_spec.rb
+
+spec/oscu_phase5_token_vectors_spec.rb

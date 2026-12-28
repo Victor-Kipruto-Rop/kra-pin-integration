@@ -34,7 +34,12 @@ Do not promote the candidate until every applicable mandatory gate has evidence.
 - [ ] Obtain current simulation collection and applicable validation rules, complete versioned request/response schemas and verified error/mutation/outcome semantics.
 - [ ] Establish approved integrator/business type, device/tenant/branch/test context and valid cycle; actual sandbox tests, genuine TIS artifacts, KRA review and applicable certification. No real services enabled.
 
-## Phase 5–7 — External acceptance and release
-- [ ] Authorized isolated KRA sandbox tests across enabled operations; independent counts/evidence, negative paths, bounded load, failure/recovery and cross-language parity.
+## Phase 5 — Sandbox acceptance
+- [x] Local mock catalog route checks across nine runtimes (22 catalog IDs), native synthetic token lifecycle checks and explicit missing/invalid token denial without retry.
+- [x] Bounded nine-runtime local HTTP acceptance (342 requests per run, two runs) with concurrency, quotas, expiry, idempotence, two-tenant isolation and unknown-effect recovery; repeated native state/recovery suite. See docs/phase5-sandbox-acceptance.md.
+- [x] Explicit 22-service/23-OSCU acceptance matrix with all actual provider outcomes not-run. Separate evidence requirements for actual supported runtime/service pairs and TIS cycles.
+- [ ] Authorized actual provider sandbox positive/negative acceptance for each permitted service/runtime, verified scopes and genuine evidence; separately approved provider performance testing if applicable. Actual tests and certification remain blocked.
+
+## Phase 6–7 — Operational and production release
 - [ ] Approve staging/prod separation, monitoring, operational security, privacy/legal review and backup/restore/rollback evidence.
 - [ ] KRA production approval for intended services and separate owner approval to merge/deploy reviewed artifacts. Production remains denied; do not skip a gate.

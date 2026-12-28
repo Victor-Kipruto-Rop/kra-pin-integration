@@ -1,0 +1,510 @@
+{
+  "scope": "local bounded fixture acceptance, not real sandbox or production benchmark",
+  "harness_sha256": "ffa95d39f0cb23324abfa025366ab73923c443aaa3929b9e3d304d9768d3986b",
+  "shared_http_harness_sha256": "d3a55c3325a37d42c932e8844c102599013e3fec812c3be8a718648ad98274e1",
+  "runs": [
+    {
+      "scope": "disposable-local-fixture-only",
+      "provider_calls": 0,
+      "actual_provider_acceptance": false,
+      "runtimes": [
+        "dotnet",
+        "go",
+        "java",
+        "javascript",
+        "php",
+        "python",
+        "ruby",
+        "rust",
+        "typescript"
+      ],
+      "requests": 342,
+      "requests_by_runtime": {
+        "dotnet": 38,
+        "go": 38,
+        "java": 38,
+        "javascript": 38,
+        "php": 38,
+        "python": 38,
+        "ruby": 38,
+        "rust": 38,
+        "typescript": 38
+      },
+      "effects": {
+        "read": 162,
+        "write": 38
+      },
+      "reservations": {
+        "completed": 38,
+        "unknown": 9
+      },
+      "stages": [
+        {
+          "stage": "warmup",
+          "workers": 1,
+          "requests": 9,
+          "outcomes": {
+            "fixture_read": 9
+          },
+          "effect_count": 9,
+          "duration_seconds": 1.281,
+          "requests_per_second": 7.02,
+          "p50_ms": 68.213,
+          "p95_ms": 478.172,
+          "max_ms": 478.172
+        },
+        {
+          "stage": "read-concurrency-1",
+          "workers": 1,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 1.471,
+          "requests_per_second": 24.47,
+          "p50_ms": 26.666,
+          "p95_ms": 163.879,
+          "max_ms": 231.928
+        },
+        {
+          "stage": "read-concurrency-4",
+          "workers": 4,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.439,
+          "requests_per_second": 81.96,
+          "p50_ms": 30.188,
+          "p95_ms": 136.053,
+          "max_ms": 138.996
+        },
+        {
+          "stage": "read-concurrency-8",
+          "workers": 8,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.28,
+          "requests_per_second": 128.78,
+          "p50_ms": 33.27,
+          "p95_ms": 158.532,
+          "max_ms": 200.931
+        },
+        {
+          "stage": "read-concurrency-16",
+          "workers": 16,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.225,
+          "requests_per_second": 160.24,
+          "p50_ms": 58.426,
+          "p95_ms": 168.839,
+          "max_ms": 180.228
+        },
+        {
+          "stage": "unique-writes",
+          "workers": 12,
+          "requests": 36,
+          "outcomes": {
+            "fixture_completed": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.317,
+          "requests_per_second": 113.47,
+          "p50_ms": 64.9,
+          "p95_ms": 161.993,
+          "max_ms": 179.906
+        },
+        {
+          "stage": "two-tenant-idempotency-race",
+          "workers": 16,
+          "requests": 54,
+          "outcomes": {
+            "fixture_completed": 2,
+            "fixture_replayed": 52
+          },
+          "effect_count": 2,
+          "duration_seconds": 0.3,
+          "requests_per_second": 180.21,
+          "p50_ms": 51.114,
+          "p95_ms": 189.24,
+          "max_ms": 203.485
+        },
+        {
+          "stage": "cross-runtime-replay",
+          "workers": 9,
+          "requests": 18,
+          "outcomes": {
+            "fixture_replayed": 18
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.178,
+          "requests_per_second": 101.05,
+          "p50_ms": 29.568,
+          "p95_ms": 130.875,
+          "max_ms": 130.875
+        },
+        {
+          "stage": "payload-conflict",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "conflict": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.183,
+          "requests_per_second": 49.09,
+          "p50_ms": 45.685,
+          "p95_ms": 170.286,
+          "max_ms": 170.286
+        },
+        {
+          "stage": "distributed-quota",
+          "workers": 16,
+          "requests": 27,
+          "outcomes": {
+            "fixture_read": 9,
+            "rate_limited": 18
+          },
+          "effect_count": 9,
+          "duration_seconds": 0.23,
+          "requests_per_second": 117.21,
+          "p50_ms": 80.133,
+          "p95_ms": 212.293,
+          "max_ms": 216.923
+        },
+        {
+          "stage": "expired-credential",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "unauthenticated": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.161,
+          "requests_per_second": 55.78,
+          "p50_ms": 45.431,
+          "p95_ms": 151.068,
+          "max_ms": 151.068
+        },
+        {
+          "stage": "expired-authority",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "denied": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.127,
+          "requests_per_second": 71.03,
+          "p50_ms": 43.775,
+          "p95_ms": 120.208,
+          "max_ms": 120.208
+        },
+        {
+          "stage": "expired-consent",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "denied": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.135,
+          "requests_per_second": 66.91,
+          "p50_ms": 36.132,
+          "p95_ms": 128.602,
+          "max_ms": 128.602
+        },
+        {
+          "stage": "effect-rejection",
+          "requests": 9,
+          "outcomes": {
+            "outcome_unknown": 9
+          },
+          "effect_count": 0,
+          "attempt_count": 9
+        },
+        {
+          "stage": "unknown-mutation-recovery-no-replay",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "outcome_unresolved": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.151,
+          "requests_per_second": 59.61,
+          "p50_ms": 33.314,
+          "p95_ms": 142.604,
+          "max_ms": 142.604
+        }
+      ],
+      "checked_at_utc": "2026-12-28T05:21:24.777969+00:00",
+      "runner": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python": "3.12.16"
+      }
+    },
+    {
+      "scope": "disposable-local-fixture-only",
+      "provider_calls": 0,
+      "actual_provider_acceptance": false,
+      "runtimes": [
+        "dotnet",
+        "go",
+        "java",
+        "javascript",
+        "php",
+        "python",
+        "ruby",
+        "rust",
+        "typescript"
+      ],
+      "requests": 342,
+      "requests_by_runtime": {
+        "dotnet": 38,
+        "go": 38,
+        "java": 38,
+        "javascript": 38,
+        "php": 38,
+        "python": 38,
+        "ruby": 38,
+        "rust": 38,
+        "typescript": 38
+      },
+      "effects": {
+        "read": 162,
+        "write": 38
+      },
+      "reservations": {
+        "completed": 38,
+        "unknown": 9
+      },
+      "stages": [
+        {
+          "stage": "warmup",
+          "workers": 1,
+          "requests": 9,
+          "outcomes": {
+            "fixture_read": 9
+          },
+          "effect_count": 9,
+          "duration_seconds": 1.319,
+          "requests_per_second": 6.82,
+          "p50_ms": 85.432,
+          "p95_ms": 505.518,
+          "max_ms": 505.518
+        },
+        {
+          "stage": "read-concurrency-1",
+          "workers": 1,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 1.697,
+          "requests_per_second": 21.22,
+          "p50_ms": 33.904,
+          "p95_ms": 145.45,
+          "max_ms": 146.215
+        },
+        {
+          "stage": "read-concurrency-4",
+          "workers": 4,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.494,
+          "requests_per_second": 72.88,
+          "p50_ms": 38.706,
+          "p95_ms": 160.984,
+          "max_ms": 182.026
+        },
+        {
+          "stage": "read-concurrency-8",
+          "workers": 8,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.377,
+          "requests_per_second": 95.42,
+          "p50_ms": 57.691,
+          "p95_ms": 181.485,
+          "max_ms": 229.279
+        },
+        {
+          "stage": "read-concurrency-16",
+          "workers": 16,
+          "requests": 36,
+          "outcomes": {
+            "fixture_read": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.338,
+          "requests_per_second": 106.56,
+          "p50_ms": 79.731,
+          "p95_ms": 271.177,
+          "max_ms": 283.344
+        },
+        {
+          "stage": "unique-writes",
+          "workers": 12,
+          "requests": 36,
+          "outcomes": {
+            "fixture_completed": 36
+          },
+          "effect_count": 36,
+          "duration_seconds": 0.489,
+          "requests_per_second": 73.55,
+          "p50_ms": 121.953,
+          "p95_ms": 255.282,
+          "max_ms": 264.103
+        },
+        {
+          "stage": "two-tenant-idempotency-race",
+          "workers": 16,
+          "requests": 54,
+          "outcomes": {
+            "fixture_completed": 2,
+            "fixture_replayed": 48,
+            "outcome_unresolved": 4
+          },
+          "effect_count": 2,
+          "duration_seconds": 0.433,
+          "requests_per_second": 124.62,
+          "p50_ms": 77.512,
+          "p95_ms": 256.581,
+          "max_ms": 313.46
+        },
+        {
+          "stage": "cross-runtime-replay",
+          "workers": 9,
+          "requests": 18,
+          "outcomes": {
+            "fixture_replayed": 18
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.215,
+          "requests_per_second": 83.9,
+          "p50_ms": 47.96,
+          "p95_ms": 203.945,
+          "max_ms": 203.945
+        },
+        {
+          "stage": "payload-conflict",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "conflict": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.153,
+          "requests_per_second": 58.75,
+          "p50_ms": 41.03,
+          "p95_ms": 147.107,
+          "max_ms": 147.107
+        },
+        {
+          "stage": "distributed-quota",
+          "workers": 16,
+          "requests": 27,
+          "outcomes": {
+            "fixture_read": 9,
+            "rate_limited": 18
+          },
+          "effect_count": 9,
+          "duration_seconds": 0.342,
+          "requests_per_second": 78.87,
+          "p50_ms": 133.342,
+          "p95_ms": 235.933,
+          "max_ms": 262.86
+        },
+        {
+          "stage": "expired-credential",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "unauthenticated": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.187,
+          "requests_per_second": 48.05,
+          "p50_ms": 47.455,
+          "p95_ms": 171.503,
+          "max_ms": 171.503
+        },
+        {
+          "stage": "expired-authority",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "denied": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.177,
+          "requests_per_second": 50.91,
+          "p50_ms": 47.964,
+          "p95_ms": 163.49,
+          "max_ms": 163.49
+        },
+        {
+          "stage": "expired-consent",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "denied": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.167,
+          "requests_per_second": 53.98,
+          "p50_ms": 55.625,
+          "p95_ms": 161.192,
+          "max_ms": 161.192
+        },
+        {
+          "stage": "effect-rejection",
+          "requests": 9,
+          "outcomes": {
+            "outcome_unknown": 9
+          },
+          "effect_count": 0,
+          "attempt_count": 9
+        },
+        {
+          "stage": "unknown-mutation-recovery-no-replay",
+          "workers": 9,
+          "requests": 9,
+          "outcomes": {
+            "outcome_unresolved": 9
+          },
+          "effect_count": 0,
+          "duration_seconds": 0.14,
+          "requests_per_second": 64.2,
+          "p50_ms": 41.746,
+          "p95_ms": 135.341,
+          "max_ms": 135.341
+        }
+      ],
+      "checked_at_utc": "2026-12-28T05:22:30.885421+00:00",
+      "runner": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python": "3.12.16"
+      }
+    }
+  ]
+}

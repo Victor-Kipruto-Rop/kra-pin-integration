@@ -64,3 +64,7 @@ The same example has an explicit HTTP mode, compiled separately from the image's
 ## Phase 4 collection example-shape verification
 
 `cargo test --locked --test phase4_oscu` checks the 23 shared redacted official collection example shapes against the actual native OSCU fixture SDK, including method/path/header parity and payload preservation. All 11 writes require explicit confirmation and classify uncertain responses as unknown without replay. The malformed source examples (including insurance field naming) remain evidence, not validated real schemas. The collection provides no response examples; these synthetic success/failure fixtures establish neither provider acceptance nor live contract coverage.
+
+## Phase 5 fixture authorization boundary
+
+`cargo test --locked --test phase5_auth` tests the existing pre-issued synthetic application identifier and operation-specific context headers. Authentication remains **unavailable for real upstream requests**: there is no OAuth client, bearer token injection, token acquisition, expiry/refresh/cache state, or token lifetime verification. Unexpected credentials and invalid/missing header values are rejected before the fixture closure. For every operation, a fixture 401 or transport failure is classified conservatively (unknown for writes; rejected/transport failure for reads) and causes exactly one invocation, without a credential refresh or replay. These tests are not authenticated sandbox evidence; real auth requires the verified provider contract and approved credentials.

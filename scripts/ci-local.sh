@@ -9,6 +9,7 @@ python3 scripts/validate-public-contract-inventory.py
 python3 scripts/validate-phase2-contracts.py
 python3 scripts/validate-oscu-contract.py
 python3 scripts/validate-phase4-oscu.py
+python3 scripts/validate-phase5-acceptance.py
 (cd server && python3 -m ruff check . && KRA_REQUIRE_REDIS_FIXTURE=1 python3 -m pytest -q)
 (cd languages/python && python3 -m pytest -q)
 python3 scripts/run-contract.py --legacy --cwd server -- python3 -m uvicorn app.asgi:app --host 127.0.0.1 --port '{port}'
@@ -19,7 +20,7 @@ python3 scripts/run-contract.py --cwd languages/go -- "$work/kra-go"
 python3 scripts/run-contract.py --legacy --cwd languages/java -- java -jar target/kra-pin-service-1.0.0.jar
 (cd languages/javascript && npm ci --ignore-scripts && npm test && node fixture-review/conformance.js && npm audit --audit-level high)
 python3 scripts/run-contract.py --legacy --cwd languages/javascript -- node src/server.js
-(cd languages/typescript && npm ci --ignore-scripts && npm test && node_modules/.bin/tsc -p fixture-review/tsconfig.json && node dist/fixture-review/conformance.js && cmp dist/fixture-review/conformance.js ../javascript/fixture-review/conformance.js && npm audit --audit-level high)
+(cd languages/typescript && npm ci --ignore-scripts && npm test && cmp dist/oscu-client.js ../javascript/src/oscu-client.js && cmp dist/oscu-client.test.js ../javascript/src/oscu-client.test.js && node_modules/.bin/tsc -p fixture-review/tsconfig.json && node dist/fixture-review/conformance.js && cmp dist/fixture-review/conformance.js ../javascript/fixture-review/conformance.js && npm audit --audit-level high)
 python3 scripts/run-contract.py --legacy --cwd languages/typescript -- node dist/server.js
 (cd languages/php && composer install --no-interaction && composer audit --locked && composer test)
 python3 scripts/run-contract.py --legacy --cwd languages/php -- php -S '127.0.0.1:{port}' -t public public/index.php

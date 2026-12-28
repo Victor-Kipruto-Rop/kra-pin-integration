@@ -14,7 +14,7 @@ void Raises<T>(Action action, string name) where T : Exception
     throw new InvalidOperationException($"FAILED: {name}");
 }
 
-var token = new OscuFixtureResponse(200, """{"access_token":"synthetic-token"}""");
+var token = new OscuFixtureResponse(200, """{"access_token":"synthetic-token","expires_in":3600}""");
 var success = new OscuFixtureResponse(200, """{"fixture":true}""");
 var tenant = new Dictionary<string, string> { ["tin"] = "synthetic-tin", ["bhfId"] = "00", ["cmcKey"] = "synthetic-cmc" };
 var payload = JsonSerializer.SerializeToElement(new { synthetic = true });
@@ -113,9 +113,99 @@ try { Client(readFailure).Invoke("branch-list", payload, tenant); throw new Inva
 catch (OscuException e) { Check(!e.OutcomeUnknown && e.Code == "oscu_request_rejected", "read failure classification"); }
 Check(readFailure.Requests.Count == 2, "read no retry");
 
-var authFailure = new OscuFixtureTransport([new OscuFixtureResponse(401, "{}")]);
-try { Client(authFailure).Invoke("save-item", payload, tenant, true); throw new InvalidOperationException("FAILED: auth failure accepted"); }
-catch (OscuException e) { Check(!e.OutcomeUnknown && e.Code == "oscu_auth_failed", "auth before write dispatch"); }
-Check(authFailure.Requests.Count == 1, "auth failure prevents operation");
+var invalidAuth = new OscuFixtureResponse[]
+{
+    new(401, "{}"), new(500, "{}"), new(302, "{}"),
+    new(200, null, TransportFailure: true), new(200, null),
+    new(200, ""), new(200, "[]"), new(200, "true"),
+    new(200, """{"access_token":"token"}"""),
+    new(200, """{"access_token":"token","expires_in":0}"""),
+    new(200, """{"access_token":"token","expires_in":-1}"""),
+    new(200, """{"access_token":"token","expires_in":86401}"""),
+    new(200, """{"access_token":"token","expires_in":"0"}"""),
+    new(200, """{"access_token":"token","expires_in":"86401"}"""),
+    new(200, """{"access_token":"token","expires_in":1.5}"""),
+    new(200, """{"access_token":"token","expires_in":1e3}"""),
+    new(200, """{"access_token":"token","expires_in":"1.5"}"""),
+    new(200, """{"access_token":"token","expires_in":" 3600 "}"""),
+    new(200, """{"access_token":"token","expires_in":"03600"}"""),
+    new(200, """{"access_token":"token","expires_in":true}"""),
+    new(200, """{"access_token":"token","expires_in":null}"""),
+    new(200, """{"access_token":1,"expires_in":3600}"""),
+    new(200, """{"access_token":"","expires_in":3600}"""),
+    new(200, """{"access_token":"a b","expires_in":3600}"""),
+    new(200, """{"access_token":"a\r\nb","expires_in":3600}"""),
+    new(200, """{"access_token":"a=b","expires_in":3600}"""),
+    new(200, """{"access_token":"a,b","expires_in":3600}"""),
+    new(200, """{"access_token":"é","expires_in":3600}"""),
+    new(200, """{"access_token":"token","access\u005ftoken":"different","expires_in":3600}"""),
+    new(200, """{"access_token":"token","expires_in":1,"expires\u005fin":3600}"""),
+    new(200, """{"access_token":"token","expires_in":3600,"metadata":{"x":1,"x":2}}"""),
+    new(200, """{"access_token":"token","expires_in":3600} trailing"""),
+    new(200, JsonSerializer.Serialize(new { access_token = new string('a', 4097), expires_in = 3600 })),
+    new(200, JsonSerializer.Serialize(new { access_token = "token", expires_in = 3600, data = new string('a', 65537) }))
+};
+foreach (var failure in invalidAuth)
+{
+    var authFailure = new OscuFixtureTransport([failure, token, success]);
+    try { Client(authFailure).Invoke("save-item", payload, tenant, true); throw new InvalidOperationException("FAILED: auth failure accepted"); }
+    catch (OscuException e) { Check(!e.OutcomeUnknown && e.Code == "oscu_auth_failed", "auth before write dispatch"); }
+    Check(authFailure.Requests.Count == 1, "auth failure prevents operation, refresh or replay");
+}
+foreach (var ttl in new[] { "1", "86400", "\"1\"", "\"3600\"", "\"86400\"" })
+{
+    var validAuth = new OscuFixtureTransport([new(200, "{\"access_token\":\"a-._~+/=\",\"expires_in\":" + ttl + "}"), success]);
+    Check(Client(validAuth).Invoke("branch-list", payload, tenant).GetProperty("fixture").GetBoolean(), "valid expiry and bearer syntax");
+    Check(validAuth.Requests[1].Headers["Authorization"] == "Bearer a-._~+/=", "exact bearer");
+}
+var lifecycle = new OscuFixtureTransport([token, success, new(200, """{"access_token":"next-token","expires_in":3600}"""), success]);
+var lifecycleClient = Client(lifecycle);
+lifecycleClient.Invoke("branch-list", payload, tenant);
+lifecycleClient.Invoke("branch-list", payload, tenant);
+Check(lifecycle.Requests.Count == 4, "two explicit operations each freshly authenticate");
+Check(lifecycle.Requests[0].Method == "GET" && lifecycle.Requests[2].Method == "GET", "each operation gets fresh fixture token");
+Check(lifecycle.Requests[1].Headers["Authorization"] == "Bearer synthetic-token" &&
+      lifecycle.Requests[3].Headers["Authorization"] == "Bearer next-token", "no stale cached token");
+var rejectedRead = new OscuFixtureTransport([token, new(401, "{}"), token, success]);
+try { Client(rejectedRead).Invoke("branch-list", payload, tenant); throw new InvalidOperationException("FAILED: read 401 accepted"); }
+catch (OscuException e) { Check(!e.OutcomeUnknown && e.Code == "oscu_request_rejected", "operation read 401 classification"); }
+Check(rejectedRead.Requests.Count == 2, "operation 401 never refreshes or replays");
+
+using var tokenVectors = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "phase5-oscu-token-vectors.json")));
+Check(tokenVectors.RootElement.GetProperty("scope").GetString() == "synthetic-token-fixture-only", "shared token vector scope");
+var cases = tokenVectors.RootElement.GetProperty("cases").EnumerateArray().ToArray();
+Check(cases.Length == 57 && cases.Select(x => x.GetProperty("id").GetString()).Distinct().Count() == 57, "57 unique shared token vectors");
+var accepted = 0;
+foreach (var vector in cases)
+{
+    var id = vector.GetProperty("id").GetString()!;
+    var expected = vector.GetProperty("accepted").GetBoolean();
+    var body = vector.GetProperty("body").GetString();
+    var transport = new OscuFixtureTransport([new(vector.GetProperty("http_status").GetInt32(), body), success, token, success]);
+    try
+    {
+        var result = Client(transport).Invoke("save-item", payload, tenant, true);
+        Check(expected && result.GetProperty("fixture").GetBoolean(), $"{id}: shared accepted vector");
+        using var validBody = JsonDocument.Parse(body!);
+        Check(transport.Requests[1].Headers["Authorization"] == "Bearer " + validBody.RootElement.GetProperty("access_token").GetString(), $"{id}: exact bearer forwarding");
+        accepted++;
+    }
+    catch (OscuException error)
+    {
+        Check(!expected && !error.OutcomeUnknown && error.Code == "oscu_auth_failed", $"{id}: shared rejected vector");
+    }
+    Check(transport.Requests.Count == (expected ? 2 : 1), $"{id}: auth and operation dispatch count without replay");
+}
+Check(accepted == 9, "9 accepted shared vectors");
+// Additional byte boundary checks use the same SDK without replacing any vector.
+var tokenBody = "{\"access_token\":\"token\",\"expires_in\":3600,\"padding\":\"\"}";
+var paddedBody = tokenBody.Replace("\"padding\":\"\"", "\"padding\":\"" + new string('x', 16384 - tokenBody.Length) + "\"");
+Check(System.Text.Encoding.UTF8.GetByteCount(paddedBody) == 16384, "16 KiB exact token envelope");
+Check(Client(new OscuFixtureTransport([new(200, paddedBody), success])).Invoke("branch-list", payload, tenant).GetProperty("fixture").GetBoolean(), "16 KiB accepted");
+var tooLarge = new OscuFixtureTransport([new(200, paddedBody + " "), success]);
+try { Client(tooLarge).Invoke("branch-list", payload, tenant); throw new InvalidOperationException("FAILED: oversized token envelope"); }
+catch (OscuException e) { Check(!e.OutcomeUnknown && e.Code == "oscu_auth_failed", "16385 bytes rejected"); }
+Check(tooLarge.Requests.Count == 1, "oversized token prevents operation");
+Console.WriteLine($"PASS: 57 shared token vectors ({accepted} accepted); exact 16 KiB token response limit");
 
 Console.WriteLine($"PASS: {assertions} synthetic OSCU assertions; 23 official redacted example shapes (11 writes), validation and no-retry failures");

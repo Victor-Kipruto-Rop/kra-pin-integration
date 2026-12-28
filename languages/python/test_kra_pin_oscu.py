@@ -123,7 +123,9 @@ def test_phase4_collection_wire_shape(case):
             assert request.method == "GET"
             assert request.url.params["grant_type"] == "client_credentials"
             assert request.headers["authorization"].startswith("Basic ")
-            return httpx.Response(200, json={"access_token": "fixture-token"})
+            return httpx.Response(
+                200, json={"access_token": "fixture-token", "expires_in": 3600}
+            )
         assert request.method == case["method"]
         assert str(request.url) == PHASE4["base_url"] + case["path"]
         assert json.loads(request.content) == case["payload"]
@@ -172,7 +174,9 @@ def test_phase4_collection_unknown_never_replays(case, status, body):
 
     def handler(request):
         if request.url.path == "/v1/token/generate":
-            return httpx.Response(200, json={"access_token": "fixture-token"})
+            return httpx.Response(
+                200, json={"access_token": "fixture-token", "expires_in": 3600}
+            )
         calls.append(request)
         return httpx.Response(status, text=body)
 
@@ -186,3 +190,114 @@ def test_phase4_collection_unknown_never_replays(case, status, body):
             instance.invoke(case["id"], case["payload"], CONTEXT, confirm_mutation=True)
         assert exc.value.outcome_unknown and exc.value.code == "oscu_outcome_unknown"
         assert len(calls) == 1
+
+
+TOKEN_VECTORS = json.loads(
+    (
+        Path(__file__).resolve().parents[2]
+        / "contracts/fixtures/phase5-oscu-token-vectors.json"
+    ).read_text()
+)["cases"]
+
+
+@pytest.mark.parametrize("vector", TOKEN_VECTORS, ids=lambda v: v["id"])
+def test_phase5_token_contract(vector):
+    calls = []
+
+    def transport(request):
+        calls.append(request.method)
+        if request.method == "GET":
+            return httpx.Response(vector["http_status"], text=vector["body"])
+        return httpx.Response(200, json={"fixture": True})
+
+    with DirectOscuClient(
+        "fixture-key",
+        "fixture-secret",
+        "fixture-app",
+        transport=httpx.MockTransport(transport),
+    ) as instance:
+        if vector["accepted"]:
+            assert instance.invoke("branch-list", {}, CONTEXT) == {"fixture": True}
+            assert calls == ["GET", "POST"]
+        else:
+            with pytest.raises(OscuError) as exc:
+                instance.invoke("save-item", {}, CONTEXT, confirm_mutation=True)
+            assert exc.value.code == "oscu_auth_failed"
+            assert calls == ["GET"]
+
+
+def test_phase5_token_lifecycle_no_automatic_replay():
+    calls = []
+    tokens = iter(
+        [("fixture-one", 3600), ("fixture-two", "1"), ("fixture-three", 3600)]
+    )
+
+    def transport(request):
+        if request.method == "GET":
+            token, ttl = next(tokens)
+            calls.append(("GET", token))
+            return httpx.Response(200, json={"access_token": token, "expires_in": ttl})
+        calls.append(("POST", request.headers["authorization"]))
+        if request.url.path.endswith("/saveItem"):
+            return httpx.Response(401)
+        return httpx.Response(200, json={"fixture": True})
+
+    with DirectOscuClient(
+        "fixture-key",
+        "fixture-secret",
+        "fixture-app",
+        transport=httpx.MockTransport(transport),
+    ) as instance:
+        instance.invoke("branch-list", {}, CONTEXT)
+        instance.invoke("branch-list", {}, CONTEXT)
+        with pytest.raises(OscuError) as exc:
+            instance.invoke("save-item", {}, CONTEXT, confirm_mutation=True)
+        assert exc.value.outcome_unknown
+        assert calls == [
+            ("GET", "fixture-one"),
+            ("POST", "Bearer fixture-one"),
+            ("POST", "Bearer fixture-one"),
+            ("POST", "Bearer fixture-one"),
+        ]
+        instance.invoke("branch-list", {}, CONTEXT)
+        instance.invoke("branch-list", {}, CONTEXT)
+        assert calls[-4:] == [
+            ("GET", "fixture-two"),
+            ("POST", "Bearer fixture-two"),
+            ("GET", "fixture-three"),
+            ("POST", "Bearer fixture-three"),
+        ]
+
+
+def test_phase5_concurrent_token_single_flight():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+
+    counter = {"GET": 0, "POST": 0}
+    lock = Lock()
+
+    def transport(request):
+        with lock:
+            counter[request.method] += 1
+        if request.method == "GET":
+            return httpx.Response(
+                200, json={"access_token": "fixture-token", "expires_in": 3600}
+            )
+        return httpx.Response(200, json={"fixture": True})
+
+    with DirectOscuClient(
+        "fixture-key",
+        "fixture-secret",
+        "fixture-app",
+        transport=httpx.MockTransport(transport),
+    ) as instance:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            assert (
+                list(
+                    pool.map(
+                        lambda _: instance.invoke("branch-list", {}, CONTEXT), range(16)
+                    )
+                )
+                == [{"fixture": True}] * 16
+            )
+    assert counter == {"GET": 1, "POST": 16}

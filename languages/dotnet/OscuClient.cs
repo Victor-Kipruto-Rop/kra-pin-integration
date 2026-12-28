@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -58,6 +60,8 @@ public sealed class DirectOscuClient
     private const string TokenUrl = "https://sbx.kra.go.ke/v1/token/generate?grant_type=client_credentials";
     private const string ApiBase = "https://sbx.kra.go.ke/etims-oscu/api/v1";
     private const int MaxBodyBytes = 65536;
+    private const int MaxTokenBodyBytes = 16384;
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     private static readonly string[] FullContext = ["tin", "bhfId", "cmcKey", "apigee_app_id"];
     private readonly Dictionary<string, OscuOperation> _operations;
     private readonly OscuFixtureTransport _transport;
@@ -114,6 +118,41 @@ public sealed class DirectOscuClient
     private static IReadOnlyDictionary<string, string> Snapshot(Dictionary<string, string> headers)
         => new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(headers, StringComparer.Ordinal));
 
+    // Limit the fixture to a syntactically valid bearer credential, not arbitrary
+    // printable header values. The bound and expiry syntax are local safeguards,
+    // not independently certified provider response semantics.
+    private static bool IsBearerToken(string value)
+        => value.Length is >= 1 and <= 4096 &&
+           Regex.IsMatch(value, @"\A[A-Za-z0-9._~+/\-]+=*\z", RegexOptions.CultureInvariant);
+
+    private static bool ValidExpiry(JsonElement expiry)
+    {
+        var raw = expiry.ValueKind switch
+        {
+            JsonValueKind.Number => expiry.GetRawText(),
+            JsonValueKind.String => expiry.GetString(),
+            _ => null
+        };
+        return raw is not null && Regex.IsMatch(raw, @"\A[1-9][0-9]{0,4}\z", RegexOptions.CultureInvariant) &&
+               int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) &&
+               seconds is >= 1 and <= 86400;
+    }
+
+    private static void RequireUniqueJsonKeys(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!keys.Add(property.Name)) throw new JsonException();
+                RequireUniqueJsonKeys(property.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var child in element.EnumerateArray()) RequireUniqueJsonKeys(child);
+    }
+
     private string GetAccessToken()
     {
         try
@@ -125,16 +164,20 @@ public sealed class DirectOscuClient
                     ["Authorization"] = "Basic " + basic,
                     ["Accept"] = "application/json"
                 }), null));
-            if (response.Status is < 200 or >= 300 || string.IsNullOrWhiteSpace(response.Body) ||
-                Encoding.UTF8.GetByteCount(response.Body) > MaxBodyBytes)
+            if (response.Status != 200 || string.IsNullOrWhiteSpace(response.Body) ||
+                StrictUtf8.GetByteCount(response.Body) > MaxTokenBodyBytes)
                 throw new JsonException();
             using var document = JsonDocument.Parse(response.Body, new JsonDocumentOptions { MaxDepth = 32 });
             var root = document.RootElement;
+            RequireUniqueJsonKeys(root);
             if (root.ValueKind != JsonValueKind.Object ||
-                !root.TryGetProperty("access_token", out var token) || token.ValueKind != JsonValueKind.String)
+                !root.TryGetProperty("access_token", out var token) || token.ValueKind != JsonValueKind.String ||
+                !root.TryGetProperty("expires_in", out var expiry) || !ValidExpiry(expiry))
                 throw new JsonException();
             var value = token.GetString()!;
-            RequireHeader(value, "access_token");
+            if (!IsBearerToken(value)) throw new JsonException();
+            // No token cache: each explicit invocation starts with a fresh
+            // scripted auth response. No live OAuth/refresh guarantee exists.
             return value;
         }
         catch

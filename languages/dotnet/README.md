@@ -65,3 +65,16 @@ and a non-variable branch header from the source collection. These are retained
 as evidence of documentation limitations, not treated as validated provider
 schemas. The sample success envelope is synthetic; the source collection
 contains no response examples.
+
+Each explicit SDK invocation requests a fresh scripted token; there is no token
+cache, refresh flow or automatic replay after a 401. The fixture validates
+`access_token` as a bounded ASCII bearer token (1–4096 characters) and requires
+`expires_in` as an integer or canonical decimal string between 1 and 86400
+seconds, without a default. It rejects duplicate JSON keys, malformed token
+responses and auth failures before dispatching operations. These are local
+fixture safeguards, not a live OAuth lifecycle or provider certification.
+
+The shared Phase 5 token vectors exercise 57 exact scripted HTTP status/body
+pairs. Token responses must be HTTP 200 and valid UTF-8, within 16 KiB
+(separate from the 64 KiB operation-response limit). Tests cover the exact
+16 KiB boundary and verify that rejected auth never dispatches an operation.

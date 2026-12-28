@@ -20,3 +20,14 @@ fail closed.
 Production and live sandbox use remain disabled until contracts, taxpayer
 authorization, durable idempotency, KRA approval and reconciliation procedures
 are verified. The direct OSCU catalog is distinct from the GavaConnect catalog.
+
+Offline OAuth fixture lifecycle checks use one cached token per client, with
+single-flight refresh when expiry is within 60 seconds. Synthetic token
+metadata accepts a canonical integer or decimal-string expiry between 1 and
+86400 seconds; no missing/default expiry is accepted. The access token is a
+bounded (4096-byte maximum) bearer-safe ASCII string. Token metadata is limited to 16 KiB (separate from the operation response limit). Duplicate JSON fields at every nesting level,
+malformed/oversized/invalid response metadata, or token endpoint failures
+cannot reach an operation. An operation HTTP 401 clears only its own token
+generation; the operation is never automatically retried, and a mutation
+remains outcome-unknown. A later independent invocation may refresh. These
+are local fixture controls, not evidence of actual KRA token issuance.

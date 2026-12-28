@@ -82,7 +82,7 @@ for (const entry of phase4.operations) {
         assert.equal(init.method, 'GET');
         assert.equal(url, 'https://sbx.kra.go.ke/v1/token/generate?grant_type=client_credentials');
         assert.match(headers.get('authorization') ?? '', /^Basic /);
-        return Response.json({ access_token: 'fixture-token' });
+        return Response.json({ access_token: 'fixture-token', expires_in: 3600 });
       }
       assert.equal(url, phase4.base_url + entry.path);
       assert.equal(init.method, entry.method);
@@ -107,7 +107,7 @@ for (const entry of phase4.operations) {
       test('Phase4 mutation uncertainty: ' + entry.id + ' ' + status + ' ' + body.length, async () => {
         let dispatches = 0;
         const fetchImpl: typeof fetch = async input => {
-          if (String(input).includes('/v1/token/generate')) return Response.json({ access_token: 'fixture-token' });
+          if (String(input).includes('/v1/token/generate')) return Response.json({ access_token: 'fixture-token', expires_in: 3600 });
           dispatches++;
           return new Response(body, { status });
         };
@@ -118,3 +118,49 @@ for (const entry of phase4.operations) {
     }
   }
 }
+
+const tokenVectors: { cases: {id:string; http_status:number; body:string; accepted:boolean}[] } =
+  JSON.parse(readFileSync(new URL('../../../contracts/fixtures/phase5-oscu-token-vectors.json', import.meta.url), 'utf8'));
+for (const vector of tokenVectors.cases) {
+  test('Phase5 synthetic token ' + vector.id, async () => {
+    const methods: (string|undefined)[] = [];
+    const fetchImpl: typeof fetch = async (_input, init) => {
+      methods.push(init?.method);
+      if (init?.method === 'GET') return new Response(vector.body, {status:vector.http_status});
+      return Response.json({fixture:true});
+    };
+    const sdk = new DirectOscuClient({consumerKey:'fixture-key',consumerSecret:'fixture-secret',appId:'fixture-app',fetchImpl});
+    if (vector.accepted) {
+      assert.deepEqual(await sdk.invoke('branch-list',{},context),{fixture:true});
+      assert.deepEqual(methods,['GET','POST']);
+    } else {
+      await assert.rejects(sdk.invoke('save-item',{},context,{confirmMutation:true}),
+        e => e instanceof Error && (e as Error & {code?:string}).code === 'oscu_auth_failed');
+      assert.deepEqual(methods,['GET']);
+    }
+  });
+}
+test('Phase5 cache single-flight, 401 invalidation and short TTL refresh without retry', async () => {
+  const calls: string[] = [];
+  const tokens = [{access_token:'fixture-first',expires_in:3600},{access_token:'fixture-short',expires_in:'1'},{access_token:'fixture-last',expires_in:3600}];
+  const fetchImpl: typeof fetch = async (input,init) => {
+    if (init?.method === 'GET') {
+      const item=tokens.shift();
+      assert.ok(item);
+      calls.push('GET:'+item.access_token);
+      await new Promise(resolve=>setTimeout(resolve,5));
+      return Response.json(item);
+    }
+    calls.push('POST:'+new Headers(init?.headers).get('authorization'));
+    return String(input).endsWith('/saveItem') ? new Response('{}',{status:401}) : Response.json({fixture:true});
+  };
+  const sdk = new DirectOscuClient({consumerKey:'fixture-key',consumerSecret:'fixture-secret',appId:'fixture-app',fetchImpl});
+  await Promise.all(Array.from({length:16},()=>sdk.invoke('branch-list',{},context)));
+  assert.equal(calls.length,17);
+  assert.equal(calls.filter(x=>x==='GET:fixture-first').length,1);
+  await assert.rejects(sdk.invoke('save-item',{},context,{confirmMutation:true}), e=>e instanceof Error && (e as Error & {outcomeUnknown?:boolean}).outcomeUnknown===true);
+  assert.equal(calls.length,18);
+  await sdk.invoke('branch-list',{},context);
+  await sdk.invoke('branch-list',{},context);
+  assert.deepEqual(calls.slice(-4),['GET:fixture-short','POST:Bearer fixture-short','GET:fixture-last','POST:Bearer fixture-last']);
+});

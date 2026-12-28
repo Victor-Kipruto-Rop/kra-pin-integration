@@ -132,3 +132,69 @@ async def test_official_example_shape_through_async_mock_transport(case):
         assert len(calls) == 2
     finally:
         await client.aclose()
+
+
+TOKEN_VECTORS = json.loads(
+    (Path(__file__).resolve().parents[2] / "contracts/fixtures/phase5-oscu-token-vectors.json").read_text()
+)["cases"]
+
+
+@pytest.mark.parametrize("vector", TOKEN_VECTORS, ids=lambda v: v["id"])
+async def test_phase5_async_token_contract(vector):
+    calls = []
+
+    def handler(request):
+        calls.append(request.method)
+        if request.method == "GET":
+            return httpx.Response(vector["http_status"], text=vector["body"])
+        return httpx.Response(200, json={"fixture": True})
+
+    instance = build(handler)
+    context = {"tin": "fixture-value", "bhfId": "fixture-value", "cmcKey": "fixture-context"}
+    try:
+        if vector["accepted"]:
+            assert (await instance.invoke("branch-list", {}, context))["data"] == {"fixture": True}
+            assert calls == ["GET", "POST"]
+        else:
+            with pytest.raises(KraError):
+                await instance.invoke("save-item", {}, context)
+            assert calls == ["GET"]
+    finally:
+        await instance.aclose()
+
+
+async def test_phase5_async_cache_singleflight_and_401_no_replay():
+    import asyncio
+
+    calls = []
+    tokens = iter([("fixture-first", 3600), ("fixture-short", "1"), ("fixture-last", 3600)])
+
+    async def handler(request):
+        if request.method == "GET":
+            token, ttl = next(tokens)
+            calls.append(("GET", token))
+            await asyncio.sleep(0.01)
+            return httpx.Response(200, json={"access_token": token, "expires_in": ttl})
+        calls.append(("POST", request.headers["authorization"]))
+        if request.url.path.endswith("/saveItem"):
+            return httpx.Response(401)
+        return httpx.Response(200, json={"fixture": True})
+
+    instance = build(handler)
+    context = {"tin": "fixture-value", "bhfId": "fixture-value", "cmcKey": "fixture-context"}
+    try:
+        await asyncio.gather(*(instance.invoke("branch-list", {}, context) for _ in range(16)))
+        assert len(calls) == 17 and calls.count(("GET", "fixture-first")) == 1
+        with pytest.raises(KraError) as exc:
+            await instance.invoke("save-item", {}, context)
+        assert exc.value.code == "oscu_outcome_unknown" and len(calls) == 18
+        await instance.invoke("branch-list", {}, context)
+        await instance.invoke("branch-list", {}, context)
+        assert calls[-4:] == [
+            ("GET", "fixture-short"),
+            ("POST", "Bearer fixture-short"),
+            ("GET", "fixture-last"),
+            ("POST", "Bearer fixture-last"),
+        ]
+    finally:
+        await instance.aclose()

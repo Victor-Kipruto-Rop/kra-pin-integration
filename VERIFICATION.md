@@ -289,3 +289,62 @@ actual service response evidence, applicable test cases, TIS artifacts,
 KRA verification or certification. No production activation, main merge or
 deployment. Mandatory earlier hosted CI and nine-image security gates remain
 open. The ordered checklist and milestone issues retain all pending steps.
+
+## Phase 5 local sandbox acceptance preparation (2026-12-28)
+
+Provider acceptance remains not-run. All 22 catalog routes recognized across
+nine public mock backends (682 local HTTP checks: 76 in eight runtimes and 74
+in Go). The harness uses freshly generated fixture keys and excludes inherited
+provider credentials/activation flags/proxies. All genuine taxpayer operations
+remain disabled. No external API request was made.
+
+Shared native synthetic OAuth policy: exact HTTP 200, 16 KiB token response,
+strict JSON object/duplicate handling, ASCII bearer token at most 4096
+characters, explicit integer/canonical decimal-string TTL 1..86400 seconds.
+No invented expiry defaults, no automatic operation retry after 401 and no
+stale fallback. **57 portable vectors (9 positive, 48 denied)** passed through
+eight native SDKs and a separate Python async OSCU transport (513 evaluations;
+denials did not dispatch an operation). Rust deliberately has a pre-issued
+synthetic app/context only, not OAuth; 46 synthetic failure cases and context
+guard tests passed, without claiming token support. .NET always starts each
+explicit invocation with a fresh scripted token, rather than caching.
+
+Final local runtime tests:
+- Python 3.10.22, 3.11.18, 3.12.16 each 173 server tests and 159 SDK tests:
+  996 executions with real isolated PostgreSQL and Redis required for server
+  tests, no skips. Ruff check/format passed.
+- JavaScript 165 tests; TypeScript 163 tests and strict build. Generated SDK
+  and test byte parity verified; shared single-flight and short TTL/401 tests.
+- Go all 57 vectors plus native lifecycle/late-401 race, concurrent
+  single-flight, exact size and recursive duplicate cases; race/vet passed.
+- Java all 184 Maven tests and package succeeded; all 57 vectors and native
+  concurrent refresh, stale 401 race tests.
+- PHP 316 PHPUnit tests / 1284 assertions; strict object responses and all
+  shared token vectors accepted/denied as expected.
+- Ruby 200 frozen RSpec examples; separate token bound and complete vectors.
+- Rust 22 locked offline native tests; no fake token acquisition or lifetime.
+- .NET 1218 synthetic OSCU assertions including all 57 vectors; public mock
+  smoke and Release exclusion of fixtures/native driver verified.
+
+**Two bounded acceptance runs** each used one fresh PostgreSQL cluster,
+nine actual HTTP fixture processes and a separate localhost mock effect
+sink. 342 requests per run (38/runtime), 162 read effects, 38 write effects,
+9 unresolved write reservations and zero repeat effects. All 27 expired
+credential/authority/consent requests denied. Concurrent quota tests allow
+9 of 27 reads; 54-request shared idempotency race creates exactly two
+effects for two tenants, not 54. Read p95 at 16 workers 168.839ms and
+271.177ms, respective short-run aggregate rates 160.24 and 106.56 req/s.
+These are not real service throughput or SLA evidence. The native 393
+PostgreSQL assertions and Phase3 402 HTTP/DB/effect assertions passed again.
+See [Phase 5 plan and measured results](docs/phase5-sandbox-acceptance.md)
+and [redacted local metrics](docs/evidence/phase5-local-http.json).
+
+The matrix explicitly records provider-positive/negative/parity outcomes
+not-run for 22 catalog and 23 OSCU IDs. Provider-required preflight rejects.
+A bounded support inbox check found no KRA response to the existing
+PIN-checker test-window inquiry. No repeat support inquiry, activation
+of another device/cycle, or actual provider load. Official schemas,
+subscriptions, active test scopes, real provider responses, named TIS
+release verification, and applicable certification remain mandatory.
+Hosted CI and image build/security checks remain open; no production
+activation, main merge or deployment.
