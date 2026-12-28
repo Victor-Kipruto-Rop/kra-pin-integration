@@ -1,0 +1,610 @@
+{
+  "version": "2026-12-28.fixture.1",
+  "synthetic_only": true,
+  "vectors": [
+    {
+      "id": "obligations-positive",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "documented_positive_example",
+        "synthetic": true,
+        "data": {
+          "obligations": [
+            {
+              "id": "fixture-1",
+              "name": "Synthetic obligation",
+              "type": "NRM"
+            }
+          ],
+          "subject_echo_verified": false
+        }
+      }
+    },
+    {
+      "id": "obligations-negative",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20001\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"NOK\"}",
+      "expected": {
+        "outcome": "documented_negative_example",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-empty",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[]}",
+      "expected": {
+        "outcome": "documented_positive_example",
+        "synthetic": true,
+        "data": {
+          "obligations": [],
+          "subject_echo_verified": false
+        }
+      }
+    },
+    {
+      "id": "obligations-numeric-code",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":20000,\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-altered-code",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\" 20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-status-conflict",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"NOK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-duplicate",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"},{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-wrong-type",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"UNKNOWN\"}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-missing-data",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\"}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-error-with-success",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}],\"errorCode\":\"401\"}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-extra-pii",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}],\"UnreviewedField\":\"Fixture PII\"}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-http-error",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 500,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-redirect",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 302,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-empty-response",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-duplicate-json-member",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseCode\":\"20001\"}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-nonfinite-json",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":NaN}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-incorrect-casing",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"TaxpayerPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "invalid_request",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-extra-request",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"A000000000B\",\"unused\":\"fixture\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "invalid_request",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "obligations-malformed-pin",
+      "service": "fetch-taxpayer-obligations",
+      "request_json": "{\"taxPayerPin\":\"malformed\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"20000\",\"ResponseMsg\":\"Fixture only\",\"Status\":\"OK\",\"ObligationsList\":[{\"obligationId\":\"fixture-1\",\"obligationName\":\"Synthetic obligation\",\"obligationType\":\"NRM\"}]}",
+      "expected": {
+        "outcome": "invalid_request",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "station-positive",
+      "service": "know-kra-tax-service-office",
+      "request_json": "{\"kraPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"84000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"STATIONDATA\":{\"kraPin\":\"A000000000B\",\"stationName\":\"Synthetic station\"}}",
+      "expected": {
+        "outcome": "documented_positive_example",
+        "synthetic": true,
+        "data": {
+          "station_name": "Synthetic station",
+          "subject_echo_verified": true
+        }
+      }
+    },
+    {
+      "id": "station-mismatch",
+      "service": "know-kra-tax-service-office",
+      "request_json": "{\"kraPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"84000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"STATIONDATA\":{\"kraPin\":\"A000000001B\",\"stationName\":\"Synthetic station\"}}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "station-unknown-negative-envelope",
+      "service": "know-kra-tax-service-office",
+      "request_json": "{\"kraPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"84002\",\"Status\":\"NOK\"}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "station-unexpected-case",
+      "service": "know-kra-tax-service-office",
+      "request_json": "{\"kraPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"84000\",\"Message\":\"Fixture only\",\"Status\":\"ok\",\"STATIONDATA\":{\"kraPin\":\"A000000000B\",\"stationName\":\"Synthetic station\"}}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "station-controls",
+      "service": "know-kra-tax-service-office",
+      "request_json": "{\"kraPin\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"84000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"STATIONDATA\":{\"kraPin\":\"A000000000B\",\"stationName\":\"Synthetic\\nstation\"}}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "excise-positive",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"PIN_Details\":{\"PINNo\":\"A000000000B\",\"TaxpayerName\":\"Synthetic person\",\"Trading_Business_Name\":\"Synthetic business\"},\"ExciseLicenceDetails\":[{\"isSmallBrewer\":\"N\",\"Status\":\"Fixture status\",\"ClassOfGoods\":\"fixture-class\",\"ExciseLicenceNo\":\"FIXTURE-LICENCE\",\"DateOfIssue\":\"01/02/2020\"}],\"ImportCertificateDetails\":[]}",
+      "expected": {
+        "outcome": "documented_positive_example",
+        "synthetic": true,
+        "data": {
+          "licence_records": [
+            {
+              "class_of_goods": "fixture-class",
+              "issue_date": "2020-02-01",
+              "small_brewer": false
+            }
+          ],
+          "subject_echo_verified": true
+        }
+      }
+    },
+    {
+      "id": "excise-mismatch",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"PIN_Details\":{\"PINNo\":\"A000000001B\",\"TaxpayerName\":\"Synthetic person\",\"Trading_Business_Name\":\"Synthetic business\"},\"ExciseLicenceDetails\":[{\"isSmallBrewer\":\"N\",\"Status\":\"Fixture status\",\"ClassOfGoods\":\"fixture-class\",\"ExciseLicenceNo\":\"FIXTURE-LICENCE\",\"DateOfIssue\":\"01/02/2020\"}],\"ImportCertificateDetails\":[]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "excise-invalid-date",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"PIN_Details\":{\"PINNo\":\"A000000000B\",\"TaxpayerName\":\"Synthetic person\",\"Trading_Business_Name\":\"Synthetic business\"},\"ExciseLicenceDetails\":[{\"isSmallBrewer\":\"N\",\"Status\":\"Fixture status\",\"ClassOfGoods\":\"fixture-class\",\"ExciseLicenceNo\":\"FIXTURE-LICENCE\",\"DateOfIssue\":\"31/02/2020\"}],\"ImportCertificateDetails\":[]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "excise-duplicate",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"PIN_Details\":{\"PINNo\":\"A000000000B\",\"TaxpayerName\":\"Synthetic person\",\"Trading_Business_Name\":\"Synthetic business\"},\"ExciseLicenceDetails\":[{\"isSmallBrewer\":\"N\",\"Status\":\"Fixture status\",\"ClassOfGoods\":\"fixture-class\",\"ExciseLicenceNo\":\"FIXTURE-LICENCE\",\"DateOfIssue\":\"01/02/2020\"},{\"isSmallBrewer\":\"N\",\"Status\":\"Fixture status\",\"ClassOfGoods\":\"fixture-class\",\"ExciseLicenceNo\":\"FIXTURE-LICENCE\",\"DateOfIssue\":\"01/02/2020\"}],\"ImportCertificateDetails\":[]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "excise-unknown-import-record",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"PIN_Details\":{\"PINNo\":\"A000000000B\",\"TaxpayerName\":\"Synthetic person\",\"Trading_Business_Name\":\"Synthetic business\"},\"ExciseLicenceDetails\":[{\"isSmallBrewer\":\"N\",\"Status\":\"Fixture status\",\"ClassOfGoods\":\"fixture-class\",\"ExciseLicenceNo\":\"FIXTURE-LICENCE\",\"DateOfIssue\":\"01/02/2020\"}],\"ImportCertificateDetails\":[{}]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "excise-unknown-negative-envelope",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80002\",\"Status\":\"NOK\"}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "excise-unknown-enum",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"PIN_Details\":{\"PINNo\":\"A000000000B\",\"TaxpayerName\":\"Synthetic person\",\"Trading_Business_Name\":\"Synthetic business\"},\"ExciseLicenceDetails\":[{\"isSmallBrewer\":\"true\",\"Status\":\"Fixture status\",\"ClassOfGoods\":\"fixture-class\",\"ExciseLicenceNo\":\"FIXTURE-LICENCE\",\"DateOfIssue\":\"01/02/2020\"}],\"ImportCertificateDetails\":[]}",
+      "expected": {
+        "outcome": "unrecognized_response",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "excise-empty-list",
+      "service": "excise-license-checker-by-pin",
+      "request_json": "{\"PINNo\":\"A000000000B\"}",
+      "http_status": 200,
+      "response_json": "{\"ResponseCode\":\"80000\",\"Message\":\"Fixture only\",\"Status\":\"OK\",\"PIN_Details\":{\"PINNo\":\"A000000000B\",\"TaxpayerName\":\"Synthetic person\",\"Trading_Business_Name\":\"Synthetic business\"},\"ExciseLicenceDetails\":[],\"ImportCertificateDetails\":[]}",
+      "expected": {
+        "outcome": "documented_positive_example",
+        "synthetic": true,
+        "data": {
+          "licence_records": [],
+          "subject_echo_verified": true
+        }
+      }
+    },
+    {
+      "id": "blocked-authorization",
+      "service": "authorization",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-pin-checker-by-pin",
+      "service": "pin-checker-by-pin",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-pin-checker-by-id",
+      "service": "pin-checker-by-id",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-tax-compliance-certificate-application",
+      "service": "tax-compliance-certificate-application",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-tax-compliance-certificate-checker",
+      "service": "tax-compliance-certificate-checker",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-vat-exemption-checker",
+      "service": "vat-exemption-checker",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-it-exemption-checker",
+      "service": "it-exemption-checker",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-nil-return-filing",
+      "service": "nil-return-filing",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-tot-return-filing",
+      "service": "tot-return-filing",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-income-tax-withholding-prn-generation",
+      "service": "income-tax-withholding-prn-generation",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-vat-withholding-prn-generation",
+      "service": "vat-withholding-prn-generation",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-rental-withholding-prn-generation",
+      "service": "rental-withholding-prn-generation",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-excise-license-checker-by-certificate-number",
+      "service": "excise-license-checker-by-certificate-number",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-customs-declaration-status-checker",
+      "service": "customs-declaration-status-checker",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-customs-tax-calculator",
+      "service": "customs-tax-calculator",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-import-certificate-checker-by-pin",
+      "service": "import-certificate-checker-by-pin",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-import-certificate-checker-by-cert-number",
+      "service": "import-certificate-checker-by-cert-number",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-invoice-checker",
+      "service": "invoice-checker",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "blocked-etims-oscu-integrator-automated-testing",
+      "service": "etims-oscu-integrator-automated-testing",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    },
+    {
+      "id": "unknown-service",
+      "service": "not-a-catalog-service",
+      "request_json": "{}",
+      "http_status": 200,
+      "response_json": "{}",
+      "expected": {
+        "outcome": "contract_unreviewed",
+        "synthetic": true
+      }
+    }
+  ]
+}

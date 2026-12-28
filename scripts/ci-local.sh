@@ -6,6 +6,7 @@ command -v python3 >/dev/null
 for tool in go mvn java node npm php composer bundle cargo dotnet; do command -v "$tool" >/dev/null || { echo "Required tool unavailable: $tool" >&2; exit 1; }; done
 python3 scripts/validate-catalog.py
 python3 scripts/validate-public-contract-inventory.py
+python3 scripts/validate-phase2-contracts.py
 python3 scripts/validate-oscu-contract.py
 (cd server && python3 -m ruff check . && KRA_REQUIRE_REDIS_FIXTURE=1 python3 -m pytest -q)
 (cd languages/python && python3 -m pytest -q)

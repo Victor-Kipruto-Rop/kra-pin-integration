@@ -40,3 +40,19 @@ Python test-only pytest vulnerability PYSEC-2026-1845 was fixed by updating all 
 The official public GavaConnect catalog detail pages for all 22 services were reviewed through search/public catalog navigation. Provenance is documentation-only in contracts/public-contract-inventory.json: VAT exemption path conflict, TCC documentation inconsistency and separate OSCU automated-testing vs ordinary simulation context documented. No sample credentials, taxpayer IDs or raw provider responses copied; no KRA API calls. The 23-operation manifest validator now confirms nine fixture SDK copies. No taxpayer routes or production startup enabled.
 
 Hosted CI at the earlier #24 head failed with no recorded job steps. A new nine-image Docker scan workflow and pinned CI actions are prepared, but there is no Docker socket or engine in the current test environment. Do not claim image build/scan, official sandbox acceptance, complete provider schemas, production capability or certification from synthetic evidence. Review pending compatible code and release gates before merging either draft.
+
+## Phase 2 offline example follow-up
+
+The documentation-derived review registry covers 22 catalog IDs, includes
+three bounded Python-only reference projections (obligations, station and
+excise by PIN) and records three detailed but conflicting public examples
+(VAT exemption, TCC application, VAT withholding). Six references and
+remaining prerequisites are recorded in [Phase 2 contract review](docs/phase2-contract-review.md).
+
+Local Python 3.10.22, 3.11.18 and 3.12.16 each passed 52 portable synthetic
+vectors (including explicit denial for the other 19 services and unknown
+service) plus 5 malformed/oversized raw JSON checks. The static catalog,
+inventory and OSCU parity checks passed. New fixture code is independent of
+server deployments; no changes to any of the nine runtime paths, no outbound
+KRA calls, no live provider response evidence and no cross-language
+implementation claim for the three new projections. CI and Docker remain gates.

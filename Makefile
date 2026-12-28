@@ -2,6 +2,7 @@
 validate:
 	python3 scripts/validate-catalog.py
 	python3 scripts/validate-public-contract-inventory.py
+	python3 scripts/validate-phase2-contracts.py
 	python3 scripts/validate-oscu-contract.py
 
 tests:

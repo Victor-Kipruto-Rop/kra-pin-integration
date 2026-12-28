@@ -1,0 +1,685 @@
+{
+  "version": "2026-12-28.fixture.1",
+  "schema_note": "Request/response schemas use a constrained JSON Schema-compatible subset. Every record is disabled for live use.",
+  "scope": "Offline fixture evaluation only. No certified provider schema or actual sandbox response.",
+  "services": [
+    {
+      "id": "authorization",
+      "source": "https://developer.go.ke/apis/Authorization",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/token/generate?grant_type=client_credentials"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "pin-checker-by-pin",
+      "source": "https://developer.go.ke/apis/PIN_Validation_by_PIN",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/pinbypin"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "pin-checker-by-id",
+      "source": "https://developer.go.ke/apis/DTD_PINChecker",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/pin"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "fetch-taxpayer-obligations",
+      "source": "https://developer.go.ke/apis/TaxPayer_Tax_Obligations_Fetcher",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/checker/v1/obligation"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "example_shape_testable",
+      "local_policy": "Strict synthetic-only subset; size limits, exact casing and rejection of unfamiliar values are local safeguards, not a KRA specification.",
+      "request": {
+        "type": "object",
+        "properties": {
+          "taxPayerPin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 11,
+            "pattern": "^[A-Z][0-9]{9}[A-Z]$"
+          }
+        },
+        "required": [
+          "taxPayerPin"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ResponseCode": {
+            "type": "string",
+            "const": "20000"
+          },
+          "ResponseMsg": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "Status": {
+            "type": "string",
+            "const": "OK"
+          },
+          "ObligationsList": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "obligationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "obligationName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "obligationType": {
+                  "type": "string",
+                  "enum": [
+                    "NRM",
+                    "SPL"
+                  ]
+                }
+              },
+              "required": [
+                "obligationId",
+                "obligationName",
+                "obligationType"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "ResponseCode",
+          "ResponseMsg",
+          "Status",
+          "ObligationsList"
+        ],
+        "additionalProperties": false
+      },
+      "negative_response": {
+        "type": "object",
+        "properties": {
+          "ResponseCode": {
+            "type": "string",
+            "const": "20001"
+          },
+          "ResponseMsg": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "Status": {
+            "type": "string",
+            "const": "NOK"
+          }
+        },
+        "required": [
+          "ResponseCode",
+          "ResponseMsg",
+          "Status"
+        ],
+        "additionalProperties": false
+      },
+      "projection": "obligation-list",
+      "limitations": [
+        "Successful response does not echo a taxpayer identifier; never infer authority or bind it to a different request.",
+        "An empty list is not a tax compliance finding."
+      ]
+    },
+    {
+      "id": "know-kra-tax-service-office",
+      "source": "https://developer.go.ke/apis/SUC-iTax-USSD_Know_Your_Station",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/checker/v1/station"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "example_shape_testable",
+      "local_policy": "Strict synthetic-only subset; size limits, exact casing and rejection of unfamiliar values are local safeguards, not a KRA specification.",
+      "request": {
+        "type": "object",
+        "properties": {
+          "kraPin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 11,
+            "pattern": "^[A-Z][0-9]{9}[A-Z]$"
+          }
+        },
+        "required": [
+          "kraPin"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ResponseCode": {
+            "type": "string",
+            "const": "84000"
+          },
+          "Message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "Status": {
+            "type": "string",
+            "const": "OK"
+          },
+          "STATIONDATA": {
+            "type": "object",
+            "properties": {
+              "kraPin": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 11,
+                "pattern": "^[A-Z][0-9]{9}[A-Z]$"
+              },
+              "stationName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "kraPin",
+              "stationName"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "ResponseCode",
+          "Message",
+          "Status",
+          "STATIONDATA"
+        ],
+        "additionalProperties": false
+      },
+      "projection": "station",
+      "limitations": [
+        "84002 is documented but its exact wire envelope is not shown; classify it as unresolved rather than invent a not-found schema."
+      ]
+    },
+    {
+      "id": "tax-compliance-certificate-application",
+      "source": "https://developer.go.ke/apis/TCC_Application",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/application/v1/tcc"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "contradictory_public_examples",
+      "observed_request": {
+        "TAXPAYERDETAILS.TaxpayerPIN": "string",
+        "TAXPAYERDETAILS.ReasonForTCC": "string (documented maximum 400)"
+      },
+      "observed_response_fields": [
+        "RESPONSE.ResponseCode",
+        "RESPONSE.Message",
+        "RESPONSE.Status",
+        "RESPONSE.AckNumber",
+        "RESPONSE.TCCNumber"
+      ],
+      "blockers": [
+        "Description and acknowledgment prose mention NIL filing; title/endpoint identify TCC.",
+        "Example success code has a leading space; do not trim and infer a successful filing.",
+        "A real submission and its acknowledgment require approved mutation outcome lookup."
+      ]
+    },
+    {
+      "id": "tax-compliance-certificate-checker",
+      "source": "https://developer.go.ke/apis/KRA-TCC-Validation-Sbx",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/kra-tcc/validate"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "vat-exemption-checker",
+      "source": "https://developer.go.ke/apis/VAT_Exemption_checker",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/vatexemption"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "contradictory_public_examples",
+      "observed_request": {
+        "VatExemptionCertificateNo": "string"
+      },
+      "observed_response_fields": [
+        "response_message",
+        "response_code",
+        "response_status",
+        "vatExemptionCertificateDetails.taxPayerName",
+        "vatExemptionCertificateDetails.pinNo",
+        "vatExemptionCertificateDetails.vatExemptionCheckerDtls[].certiNo",
+        "vatExemptionCertificateDetails.vatExemptionCheckerDtls[].issueDt",
+        "vatExemptionCertificateDetails.vatExemptionCheckerDtls[].statusFlag"
+      ],
+      "blockers": [
+        "Historical path differs from public path.",
+        "Published request certificate and returned record identifiers differ; confirm correlation and result semantics."
+      ]
+    },
+    {
+      "id": "it-exemption-checker",
+      "source": "https://developer.go.ke/apis/IT-Exemption-checker",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/itexemption"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "nil-return-filing",
+      "source": "https://developer.go.ke/apis/iTax_NIL_Return",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/return/v1/nil"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "tot-return-filing",
+      "source": "https://developer.go.ke/apis/TOT_Return_Filing",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/filing/v1/tot/paymentregistration"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "income-tax-withholding-prn-generation",
+      "source": "https://developer.go.ke/apis/IT_Withholding",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtit"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "vat-withholding-prn-generation",
+      "source": "https://developer.go.ke/apis/VAT_Withholding",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtvat"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "contradictory_public_examples",
+      "observed_request": {
+        "transactionHeader.withholderPin": "string",
+        "transactionHeader.transactionUniqueNo": "string",
+        "transactionHeader.noOfTransactions": "integer",
+        "transactionHeader.taxObligation": "string WHTVAT",
+        "transactionHeader.taxPeriodFrom": "string",
+        "transactionHeader.taxPeriodTo": "string",
+        "transactionHeader.totalGrossAmount": "number in field table, string in example",
+        "transactionHeader.totalTaxAmount": "number in field table, string in example",
+        "transactionDetails[].withholdeePin": "string",
+        "transactionDetails[].invoiceNo": "string",
+        "transactionDetails[].invoiceDate": "string",
+        "transactionDetails[].paymentDate": "string",
+        "transactionDetails[].grossAmount": "string",
+        "transactionDetails[].taxRate": "number",
+        "transactionDetails[].taxAmount": "number"
+      },
+      "observed_response_fields": [
+        "responseCode",
+        "responseDesc",
+        "status",
+        "responseData.prnNumber",
+        "responseData.prnDate",
+        "responseData.prnAmount",
+        "ErrorCode",
+        "ErrorMessage",
+        "RequestId"
+      ],
+      "blockers": [
+        "Header amount types contradict example.",
+        "Confirm timezone, rounding, scale, batch limits and authenticated withholding authority; no guessed tax calculations or mutations.",
+        "Documented PRN generation is not payment or certificate issuance."
+      ]
+    },
+    {
+      "id": "rental-withholding-prn-generation",
+      "source": "https://developer.go.ke/apis/Rental_Withholding",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtrental"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "excise-license-checker-by-pin",
+      "source": "https://developer.go.ke/apis/DTD_ExciseLicenseCheckerByPin",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/ExciseLicenseByPin"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "example_shape_testable",
+      "local_policy": "Strict synthetic-only subset; size limits, exact casing and rejection of unfamiliar values are local safeguards, not a KRA specification.",
+      "request": {
+        "type": "object",
+        "properties": {
+          "PINNo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 11,
+            "pattern": "^[A-Z][0-9]{9}[A-Z]$"
+          }
+        },
+        "required": [
+          "PINNo"
+        ],
+        "additionalProperties": false
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ResponseCode": {
+            "type": "string",
+            "const": "80000"
+          },
+          "Message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "Status": {
+            "type": "string",
+            "const": "OK"
+          },
+          "PIN_Details": {
+            "type": "object",
+            "properties": {
+              "PINNo": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 11,
+                "pattern": "^[A-Z][0-9]{9}[A-Z]$"
+              },
+              "TaxpayerName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "Trading_Business_Name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "PINNo",
+              "TaxpayerName",
+              "Trading_Business_Name"
+            ],
+            "additionalProperties": false
+          },
+          "ExciseLicenceDetails": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "isSmallBrewer": {
+                  "type": "string",
+                  "enum": [
+                    "Y",
+                    "N"
+                  ]
+                },
+                "Status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "ClassOfGoods": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "ExciseLicenceNo": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "DateOfIssue": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10,
+                  "pattern": "^[0-9]{2}/[0-9]{2}/[0-9]{4}$"
+                }
+              },
+              "required": [
+                "isSmallBrewer",
+                "Status",
+                "ClassOfGoods",
+                "ExciseLicenceNo",
+                "DateOfIssue"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 1000
+          },
+          "ImportCertificateDetails": {
+            "type": "array",
+            "maxItems": 0,
+            "items": false
+          }
+        },
+        "required": [
+          "ResponseCode",
+          "Message",
+          "Status",
+          "PIN_Details",
+          "ExciseLicenceDetails"
+        ],
+        "additionalProperties": false
+      },
+      "projection": "excise-list",
+      "limitations": [
+        "80002 wire envelope not shown; unknown outcome.",
+        "The unrelated import-certificate list is accepted only when absent or empty; non-empty shape not established.",
+        "Success does not prove current license validity; do not expose the returned taxpayer/business names."
+      ]
+    },
+    {
+      "id": "excise-license-checker-by-certificate-number",
+      "source": "https://developer.go.ke/apis/DTD_ExciseLicenseCheckerByNumber",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/ExciseLicenseByNum"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "customs-declaration-status-checker",
+      "source": "https://developer.go.ke/apis/CBC_SimpleDeclarationChecker",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/simple/declaration"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "customs-tax-calculator",
+      "source": "https://developer.go.ke/apis/CustomsTaxCalculator",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/searchByHSCode"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/searchByDesc"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/taxCalculator/details"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/calculate"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "import-certificate-checker-by-pin",
+      "source": "https://developer.go.ke/apis/KRA_Import_Certificate_Checker_By_Pin",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/cbc/checker/v1/importcertificate/pin"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "import-certificate-checker-by-cert-number",
+      "source": "https://developer.go.ke/apis/KRA_Import_Certificate_Checker_By_Number",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/cbc/checker/v1/importcertificate/num"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "invoice-checker",
+      "source": "https://developer.go.ke/apis/Invoice-Checker",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/invoice"
+        }
+      ],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    },
+    {
+      "id": "etims-oscu-integrator-automated-testing",
+      "source": "https://developer.go.ke/apis/KRA-ETIMS-SBX",
+      "endpoints": [],
+      "live_enabled": false,
+      "review_status": "catalog_observed_only",
+      "blockers": [
+        "Complete authoritative request and response schemas, field requirements and code semantics still unverified."
+      ]
+    }
+  ]
+}
