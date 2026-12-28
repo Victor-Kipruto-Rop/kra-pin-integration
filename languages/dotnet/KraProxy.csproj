@@ -5,4 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="etims_oscu_endpoints.json" LogicalName="KraProxy.Oscu.etims_oscu_endpoints.json" />
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
 </Project>

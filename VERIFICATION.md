@@ -19,3 +19,24 @@ The catalog validator confirms 22 unique IDs, 21 mapping slots and nine runtime 
 Negative tests use synthetic local inputs and injected fake transports: duplicate concurrent writes are denied before upstream traffic; context mismatch cannot replay another synthetic OSCU operation; invalid PIN response shape is rejected; unsafe production/mock configuration fails closed; missing service scope denied; consent and body limits enforced. SQLite test uses independent connections and persistent pending/unknown outcomes; the HTTP test harness journal is in memory and synthetic only. No real KRA request, real taxpayer data, official approval, Docker execution, production deployment or full hosted CI success is asserted.
 
 Remaining gates: independently execute full PHPUnit suite, verify hosted workflows and all exact container builds/scans, audit all dependency ecosystems, obtain verified KRA service response schemas/subject authority and actual scoped sandbox/certification evidence, durable distributed operation reconciliation and production approval. The existing separate OSCU feature PR and dependency PRs are not merged by this candidate; reconcile them separately against the new gates before integration.
+
+## Phase 1 follow-up: reconciled SDKs and dependency remediation
+
+The earlier section describes PR #24's first reviewed tree. The following actual local evidence supersedes affected test/dependency counts for the follow-up candidate; its 33-conflict PR #16 comparison and safe reconciliation decisions are recorded in docs/pr16-reconciliation.md.
+
+| Runtime | Actual local follow-up |
+|---|---|
+| Python 3.12.16, 3.11.18, legacy 3.10.22 | 72 server tests per interpreter, Ruff, hash-locked installation; real isolated Redis 8.0.2 concurrent reservations, cross-client rate limit and AOF restart/pending/unknown persistence; standalone OSCU SDK 11 tests on 3.12. Python 3.10 is legacy compatibility evidence, not a production recommendation. |
+| Go 1.26.12 | 19 tests plus six subcases with race detector, vet, static build, shared mock HTTP contract; official Govulncheck no vulnerabilities found |
+| Java 21 / Boot 4.2.1 | 17 tests, packaged HTTP checks, 34 packaged runtime coordinates zero matching OSV IDs vs prior 30 JAR graph with 87 matching advisory IDs. See languages/java/DEPENDENCY_AUDIT.md. Not a full Java runtime/plugin/container scan. |
+| JavaScript / TypeScript | Node 24.24.0, npm ci and audits on both locks; 15 tests each, strict TS compile, both shared mock HTTP contracts |
+| PHP 8.4.27 | Composer 2.11.4 locked strict/platform checks, PHPUnit 11.5.58 full 20 tests/60 assertions, no locked advisories; 12 simulated failure cases each verify one mutation dispatch, no retry |
+| Ruby 3.3.8 | Frozen checksum-backed lock, 17 RSpec tests and shared HTTP contract; bundler-audit 0.9.3/RubySec database no known advisories |
+| Rust 1.89.0 | Fixed RUSTSEC-2026-0659/0650/0649 and RUSTSEC-2026-0386, audited patched 62-entry dependency graph: zero vulnerabilities/warnings, seven tests and locked release/HTTP smoke |
+| .NET 10.0.405 | Release build zero warnings/errors, 430 synthetic OSCU assertions over all 23 IDs, HTTP/shared contract smoke; no external NuGet dependencies, framework/container scan separate |
+
+Python test-only pytest vulnerability PYSEC-2026-1845 was fixed by updating all three locks to pytest 9.2.0 and retesting. Repeat pip-audit of the three installed environments zero known vulnerabilities; Python runtime lock and npm audits also clean at scan time. Gitleaks verified official 8.30.1 source-tree scan passed without ignore exceptions after replacing fixed synthetic keys with freshly generated fixtures. Exact official Node/Go image manifests and current workflow action SHAs pinned; other image pins/scans remain release work.
+
+The official public GavaConnect catalog detail pages for all 22 services were reviewed through search/public catalog navigation. Provenance is documentation-only in contracts/public-contract-inventory.json: VAT exemption path conflict, TCC documentation inconsistency and separate OSCU automated-testing vs ordinary simulation context documented. No sample credentials, taxpayer IDs or raw provider responses copied; no KRA API calls. The 23-operation manifest validator now confirms nine fixture SDK copies. No taxpayer routes or production startup enabled.
+
+Hosted CI at the earlier #24 head failed with no recorded job steps. A new nine-image Docker scan workflow and pinned CI actions are prepared, but there is no Docker socket or engine in the current test environment. Do not claim image build/scan, official sandbox acceptance, complete provider schemas, production capability or certification from synthetic evidence. Review pending compatible code and release gates before merging either draft.

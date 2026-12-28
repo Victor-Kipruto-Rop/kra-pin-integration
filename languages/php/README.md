@@ -1,6 +1,9 @@
 # PHP sandbox adapter
 
-PHP 8.2+ and cURL. Run `composer install` and `composer test`. Export values
+PHP 8.2+ and cURL. Install the pinned development dependencies from the committed
+`composer.lock` with `composer install --no-interaction`. Run
+`composer check-platform-reqs` and `composer test`; run
+`composer audit --locked` to check currently published advisories. Export values
 from .env.example and launch the local-only development server:
 `php -S 127.0.0.1:8000 -t public`. Demo PIN A000000000B; ID 00000000.
 

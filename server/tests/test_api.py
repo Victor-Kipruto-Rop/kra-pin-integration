@@ -150,6 +150,7 @@ def test_all_catalog_routes_are_registered_in_mock_mode(client, service_id):
 def test_live_catalog_mutations_are_gated():
     import hashlib
     import json
+    import secrets
 
     class NeverCalled:
         async def invoke_catalog_service(self, *_):
@@ -158,13 +159,12 @@ def test_live_catalog_mutations_are_gated():
         async def aclose(self):
             pass
 
-    grants = json.dumps(
-        {hashlib.sha256(b"synthetic-testing-key-0123456789012345").hexdigest(): ["nil-return-filing"]}
-    )
+    key = secrets.token_hex(32)
+    grants = json.dumps({hashlib.sha256(key.encode()).hexdigest(): ["nil-return-filing"]})
     app = create_app(
         Settings(
             mock=False,
-            proxy_api_keys=("synthetic-testing-key-0123456789012345",),
+            proxy_api_keys=(key,),
             proxy_scopes_json=grants,
             pin_key="consumer",
             pin_secret="secret",
@@ -172,8 +172,8 @@ def test_live_catalog_mutations_are_gated():
         client=NeverCalled(),
     )
     headers = {
-        "X-API-Key": "synthetic-testing-key-0123456789012345",
-        "Idempotency-Key": "idempotency-test-0001",
+        "X-API-Key": key,
+        "Idempotency-Key": secrets.token_hex(16),
     }
     with TestClient(app) as c:
         response = c.post("/v1/kra/nil-return-filing", json={"consent": True, "payload": {}}, headers=headers)

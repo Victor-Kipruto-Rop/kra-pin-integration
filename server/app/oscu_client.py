@@ -82,7 +82,6 @@ class DirectOscuClient:
         operation_id: str,
         payload: dict[str, Any],
         tenant_headers: dict[str, str],
-        retry_auth: bool = True,
     ) -> dict[str, Any]:
         operation = self.operation(operation_id)
         if operation is None:
@@ -106,38 +105,35 @@ class DirectOscuClient:
                 json=payload,
                 headers=headers,
             )
-        except httpx.TimeoutException as exc:
-            # A timeout on a write can leave the remote outcome unknown. Never retry it here.
-            raise KraError(
-                504,
-                "oscu_outcome_unknown",
-                "KRA OSCU request timed out; check the transaction state before resubmitting",
-            ) from exc
         except httpx.HTTPError as exc:
-            raise KraError(502, "oscu_upstream_unreachable", "Could not reach KRA OSCU API") from exc
-
-        if response.status_code == 401 and retry_auth:
-            self._tokens = None
-            await self._access_token(force_refresh=True)
-            return await self.invoke(operation_id, payload, tenant_headers, retry_auth=False)
-        if response.status_code == 401:
-            raise KraError(502, "oscu_auth_failed", "KRA OSCU rejected the access token")
-        if response.status_code == 429:
-            raise KraError(503, "oscu_rate_limited", "KRA OSCU rate limit reached; retry later")
-        if response.status_code >= 500:
-            raise KraError(502, "oscu_upstream_error", f"KRA OSCU returned HTTP {response.status_code}")
-        if not response.content:
-            data = None
-        else:
-            try:
-                data = response.json()
-            except ValueError as exc:
+            if operation["mutates"]:
                 raise KraError(
-                    502, "oscu_unexpected_response", "KRA OSCU returned a non-JSON response"
+                    504, "oscu_outcome_unknown", "Reconcile the operation before any resubmission"
                 ) from exc
-        if response.status_code >= 400:
-            # Do not relay untrusted upstream error content or taxpayer data.
             raise KraError(
-                422, "oscu_request_rejected", f"KRA OSCU rejected the request (HTTP {response.status_code})"
+                502, "oscu_upstream_unreachable", "Could not reach OSCU fixture transport"
+            ) from exc
+
+        if response.status_code == 401:
+            self._tokens = None
+        if not 200 <= response.status_code < 300:
+            if operation["mutates"]:
+                raise KraError(
+                    502, "oscu_outcome_unknown", "Unconfirmed OSCU outcome; reconcile before retrying"
+                )
+            raise KraError(502, "oscu_request_rejected", "OSCU request rejected")
+        if not response.content or len(response.content) > 65536:
+            raise KraError(
+                502,
+                "oscu_outcome_unknown" if operation["mutates"] else "oscu_invalid_response",
+                "Unconfirmed OSCU response",
             )
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise KraError(
+                502,
+                "oscu_outcome_unknown" if operation["mutates"] else "oscu_invalid_response",
+                "Unconfirmed OSCU response",
+            ) from exc
         return {"operation": operation_id, "environment": "sandbox", "data": data}

@@ -1,0 +1,439 @@
+{
+  "reviewed_on": "2026-12-28",
+  "catalog_url": "https://developer.go.ke/apis",
+  "status": "public documentation inventory only; no execution, schema certification, approved scope, taxpayer authority or production approval",
+  "services": [
+    {
+      "id": "authorization",
+      "documentation_url": "https://developer.go.ke/apis/Authorization",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/token/generate?grant_type=client_credentials"
+        }
+      ],
+      "observed_codes": [
+        "401"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Credentials belong to the subscribed application; metadata only."
+    },
+    {
+      "id": "pin-checker-by-pin",
+      "documentation_url": "https://developer.go.ke/apis/PIN_Validation_by_PIN",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/pinbypin"
+        }
+      ],
+      "observed_codes": [
+        "23000",
+        "19005"
+      ],
+      "observed_request_fields": [
+        "KRAPIN"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Published production example contains a double slash. Validate exact production path separately."
+    },
+    {
+      "id": "pin-checker-by-id",
+      "documentation_url": "https://developer.go.ke/apis/DTD_PINChecker",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/pin"
+        }
+      ],
+      "observed_codes": [
+        "30002",
+        "400"
+      ],
+      "observed_request_fields": [
+        "TaxpayerType",
+        "TaxpayerID"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Business success code requires schema review; observed codes are not normalized."
+    },
+    {
+      "id": "fetch-taxpayer-obligations",
+      "documentation_url": "https://developer.go.ke/apis/TaxPayer_Tax_Obligations_Fetcher",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/checker/v1/obligation"
+        }
+      ],
+      "observed_codes": [
+        "20000",
+        "20001"
+      ],
+      "observed_request_fields": [
+        "taxPayerPin"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Matches supplied request mapping."
+    },
+    {
+      "id": "know-kra-tax-service-office",
+      "documentation_url": "https://developer.go.ke/apis/SUC-iTax-USSD_Know_Your_Station",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/checker/v1/station"
+        }
+      ],
+      "observed_codes": [
+        "84000",
+        "84002"
+      ],
+      "observed_request_fields": [
+        "kraPin"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Published station response uses STATIONDATA."
+    },
+    {
+      "id": "tax-compliance-certificate-application",
+      "documentation_url": "https://developer.go.ke/apis/TCC_Application",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/application/v1/tcc"
+        }
+      ],
+      "observed_codes": [
+        "85000",
+        "85002"
+      ],
+      "observed_request_fields": [
+        "TAXPAYERDETAILS"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Document title/path identify TCC but description and some response prose mention NIL returns. Resolve contradiction before enabling."
+    },
+    {
+      "id": "tax-compliance-certificate-checker",
+      "documentation_url": "https://developer.go.ke/apis/KRA-TCC-Validation-Sbx",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/kra-tcc/validate"
+        }
+      ],
+      "observed_codes": [
+        "83000",
+        "83002"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Documented endpoint; response schema still needs review."
+    },
+    {
+      "id": "vat-exemption-checker",
+      "documentation_url": "https://developer.go.ke/apis/VAT_Exemption_checker",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/vatexemption"
+        }
+      ],
+      "observed_codes": [
+        "83000",
+        "83002"
+      ],
+      "observed_request_fields": [
+        "VatExemptionCertificateNo"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Public portal path conflicts with supplied /dtd/checker/v1/vatexemption; no live selection."
+    },
+    {
+      "id": "it-exemption-checker",
+      "documentation_url": "https://developer.go.ke/apis/IT-Exemption-checker",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/itexemption"
+        }
+      ],
+      "observed_codes": [
+        "200"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Observed 200 without treating it as a verified business-success code."
+    },
+    {
+      "id": "nil-return-filing",
+      "documentation_url": "https://developer.go.ke/apis/iTax_NIL_Return",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/return/v1/nil"
+        }
+      ],
+      "observed_codes": [
+        "82000",
+        "82002"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Filing mutation; approved taxpayer authority and durable reconciliation required."
+    },
+    {
+      "id": "tot-return-filing",
+      "documentation_url": "https://developer.go.ke/apis/TOT_Return_Filing",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/filing/v1/tot/paymentregistration"
+        }
+      ],
+      "observed_codes": [
+        "87000",
+        "87002"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Filing/PRN mutation."
+    },
+    {
+      "id": "income-tax-withholding-prn-generation",
+      "documentation_url": "https://developer.go.ke/apis/IT_Withholding",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtit"
+        }
+      ],
+      "observed_codes": [
+        "87000",
+        "87002"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "PRN generation is distinct from successful payment."
+    },
+    {
+      "id": "vat-withholding-prn-generation",
+      "documentation_url": "https://developer.go.ke/apis/VAT_Withholding",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtvat"
+        }
+      ],
+      "observed_codes": [],
+      "observed_request_fields": [
+        "transactionHeader",
+        "transactionDetails"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "PRN generation does not establish payment or certificate issuance."
+    },
+    {
+      "id": "rental-withholding-prn-generation",
+      "documentation_url": "https://developer.go.ke/apis/Rental_Withholding",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtrental"
+        }
+      ],
+      "observed_codes": [
+        "70000",
+        "70001"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "PRN generation is distinct from payment."
+    },
+    {
+      "id": "excise-license-checker-by-pin",
+      "documentation_url": "https://developer.go.ke/apis/DTD_ExciseLicenseCheckerByPin",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/ExciseLicenseByPin"
+        }
+      ],
+      "observed_codes": [
+        "80000"
+      ],
+      "observed_request_fields": [
+        "PINNo"
+      ],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Case-sensitive path."
+    },
+    {
+      "id": "excise-license-checker-by-certificate-number",
+      "documentation_url": "https://developer.go.ke/apis/DTD_ExciseLicenseCheckerByNumber",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/ExciseLicenseByNum"
+        }
+      ],
+      "observed_codes": [
+        "80000",
+        "80002"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Case-sensitive path."
+    },
+    {
+      "id": "customs-declaration-status-checker",
+      "documentation_url": "https://developer.go.ke/apis/CBC_SimpleDeclarationChecker",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/simple/declaration"
+        }
+      ],
+      "observed_codes": [],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Additional customs authentication/error context needs official review."
+    },
+    {
+      "id": "customs-tax-calculator",
+      "documentation_url": "https://developer.go.ke/apis/CustomsTaxCalculator",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/searchByHSCode"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/searchByDesc"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/taxCalculator/details"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/calculate"
+        }
+      ],
+      "observed_codes": [],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Multi-operation API, not a single POST mapping."
+    },
+    {
+      "id": "import-certificate-checker-by-pin",
+      "documentation_url": "https://developer.go.ke/apis/KRA_Import_Certificate_Checker_By_Pin",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/cbc/checker/v1/importcertificate/pin"
+        }
+      ],
+      "observed_codes": [
+        "83000",
+        "83002"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Do not infer schema or scope from similar checker."
+    },
+    {
+      "id": "import-certificate-checker-by-cert-number",
+      "documentation_url": "https://developer.go.ke/apis/KRA_Import_Certificate_Checker_By_Number",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/cbc/checker/v1/importcertificate/num"
+        }
+      ],
+      "observed_codes": [
+        "83000",
+        "83002"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Do not infer schema or scope from similar checker."
+    },
+    {
+      "id": "invoice-checker",
+      "documentation_url": "https://developer.go.ke/apis/Invoice-Checker",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/invoice"
+        }
+      ],
+      "observed_codes": [
+        "40000",
+        "40001",
+        "40005",
+        "50000"
+      ],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Multiple documented status codes, meaning must be classified explicitly."
+    },
+    {
+      "id": "etims-oscu-integrator-automated-testing",
+      "documentation_url": "https://developer.go.ke/apis/KRA-ETIMS-SBX",
+      "sandbox_base": "https://sbx.kra.go.ke",
+      "observed_endpoints": [],
+      "observed_codes": [],
+      "observed_request_fields": [],
+      "status": "documentation_observed_only",
+      "live_enabled": false,
+      "notes": "Automated testing uses test-engine dummy context; ordinary simulation is separate. Use the separate 23-operation supplied manifest only for offline contract preparation; the official guide distinguishes test products.",
+      "observed_endpoint_pattern": "/etims-oscu/api/v1/{service}",
+      "ordinary_simulation_base": "https://etims-api-sbx.kra.go.ke"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # Java / Spring Boot
-Requires Java 21 and Maven. Run `mvn test` and `mvn spring-boot:run`. Configure environment variables from `.env.example` in your shell or secret manager. Demo PIN `A000000000B`, ID `00000000`. Mock checks return synthetic records only.
+Requires Java 21, Maven, and Spring Boot 4.2.1 (Jackson 3). Run `mvn test` and `mvn spring-boot:run`. Configure environment variables from `.env.example` in your shell or secret manager. Demo PIN `A000000000B`, ID `00000000`. Mock checks return synthetic records only.
 
 ## Full KRA catalog (22 service IDs)
 The template accepts POST /v1/kra/{service-id} with X-API-Key and JSON { "consent": true, "payload": { ... } }. Mutating services additionally require an Idempotency-Key header (16–128 characters). Every live mutation returns HTTP 501 without contacting KRA: durable idempotency, verified contracts and authorized taxpayer context are release gates. Do not interpret the presence of a route as a supported live integration.

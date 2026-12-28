@@ -1,0 +1,2 @@
+# Use shared pinned development dependencies (Python 3.12).
+-r ../../server/requirements-dev.lock

@@ -27,3 +27,26 @@ docker run --rm -p 127.0.0.1:8000:8000 -e KRA_ENVIRONMENT -e KRA_MOCK -e PROXY_A
 ```
 
 Rust build and synthetic loopback evidence does not establish upstream API connectivity, certification, production access, or real identity verification.
+
+## Synthetic direct OSCU fixture SDK
+
+The library module `kra_proxy::oscu` includes an exact packaged copy of the 23-operation direct OSCU inventory. It is separate from the 22 GavaConnect routing IDs. `OscuFixtureClient` validates a fixture app ID and the operation-specific context header names, accepts only bounded JSON object payloads, and requires explicit confirmation for a simulated mutation. Callers must pass an explicit closure that returns **synthetic** responses. No OAuth/token flow or HTTP client exists in this SDK; it does not add HTTP routes or establish certification. Any non-2xx, transport failure, oversized, empty or malformed mutation response becomes `OutcomeUnknown`; the SDK never retries. Never use real taxpayer information or credentials. A valid fixture response is labeled synthetic and is not evidence of KRA acceptance.
+
+```rust
+use kra_proxy::oscu::{OscuFixtureClient, FixtureResponse};
+use serde_json::json;
+use std::collections::BTreeMap;
+
+let client = OscuFixtureClient::new("fixture-app").unwrap();
+let response = client.invoke(
+    "oscu-initialization",
+    json!({"fixture": true}),
+    &BTreeMap::new(),
+    true,
+    &mut |_fixture_request| Ok(FixtureResponse {
+        status: 200,
+        body: br#"{"fixture":true}"#.to_vec(),
+    }),
+).unwrap();
+assert!(response.synthetic);
+```

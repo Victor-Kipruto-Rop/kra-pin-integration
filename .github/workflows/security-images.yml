@@ -1,0 +1,56 @@
+name: Container and Secret Security
+on:
+  workflow_dispatch:
+  push:
+    paths: ['server/**', 'languages/**', 'scripts/**', 'contracts/**', '.github/workflows/security-images.yml']
+  pull_request:
+    paths: ['server/**', 'languages/**', 'scripts/**', 'contracts/**', '.github/workflows/security-images.yml']
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify official Gitleaks release and scan source
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          mkdir -p /tmp/kra-source
+          git archive HEAD | tar -x -C /tmp/kra-source
+          /tmp/gitleaks dir --redact --no-banner --exit-code 1 /tmp/kra-source
+  image:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: python, context: server}
+          - {name: go, context: languages/go}
+          - {name: java, context: languages/java}
+          - {name: javascript, context: languages/javascript}
+          - {name: typescript, context: languages/typescript}
+          - {name: php, context: languages/php}
+          - {name: ruby, context: languages/ruby}
+          - {name: dotnet, context: languages/dotnet}
+          - {name: rust, context: languages/rust}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build exact candidate image
+        run: |
+          set -euo pipefail
+          docker build --pull -t "kra-${{ matrix.name }}:${{ github.sha }}" "${{ matrix.context }}"
+          docker image inspect --format 'ID={{.Id}} OS={{.Os}} ARCH={{.Architecture}}' "kra-${{ matrix.name }}:${{ github.sha }}"
+      - name: Verify official Trivy release and scan candidate image
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o /tmp/trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  /tmp/trivy.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/trivy.tar.gz -C /tmp trivy
+          /tmp/trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 "kra-${{ matrix.name }}:${{ github.sha }}"

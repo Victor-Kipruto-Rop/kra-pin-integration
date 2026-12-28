@@ -10,6 +10,6 @@ Every backend recognizes the repository's 22 stable catalog IDs. This is not liv
 | Live taxpayer data or mutations | Gated | Gated | Gated | Gated | Gated | Gated | Gated | Gated | Gated |
 | Production | Gated | Gated | Gated | Gated | Gated | Gated | Gated | Gated | Gated |
 
-Python additionally carries the direct OSCU operation inventory and a synthetic-only client/harness. It includes an atomic SQLite reservation journal with digest/state persistence to test duplicate and uncertain outcomes; never treat this as distributed production readiness. Other runtimes prevent duplicate live submissions by rejecting all writes before network access.
+All nine package the 23-operation OSCU automated-testing inventory with synthetic-only SDK fixture handling. Python also provides an API fixture harness. It includes an atomic SQLite reservation journal with digest/state persistence to test duplicate and uncertain outcomes; never treat this as distributed production readiness. Other runtimes prevent duplicate live submissions by rejecting all writes before network access.
 
 Per-operation response schema, taxpayer authority, real sandbox evidence, shared limits, durable write reconciliation and official production approval remain essential. Some language test runtimes and all Docker build/scan gates still need independent verification. See [production readiness](PRODUCTION_READINESS.md).

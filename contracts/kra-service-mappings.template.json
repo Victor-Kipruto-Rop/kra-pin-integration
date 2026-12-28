@@ -1,5 +1,5 @@
 {
-  "note": "Only non-empty paths backed by supplied official KRA Postman specifications are configured. All other paths remain empty and fail closed. The OAuth token endpoint is handled by the shared server-side token client.",
+  "note": "Historical supplied Postman request mappings only; not enabled at runtime. Official developer portal lists a different VAT exemption path; see public-contract-inventory.json. No path is a production approval.",
   "paths": {
     "pin-checker-by-pin": "",
     "pin-checker-by-id": "",

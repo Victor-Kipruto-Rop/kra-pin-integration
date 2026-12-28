@@ -65,3 +65,32 @@ async def test_unknown_operation_is_rejected_without_network_call():
     assert error.value.code == "oscu_operation_not_found"
     assert calls == []
     await client.aclose()
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(401),
+        httpx.Response(429),
+        httpx.Response(503),
+        httpx.Response(200, text=""),
+        httpx.Response(200, text="not-json"),
+    ],
+)
+async def test_mutation_unknown_never_retried(response):
+    calls = []
+
+    def fixture(request):
+        if request.url.path == "/v1/token/generate":
+            return httpx.Response(200, json={"access_token": "fixture", "expires_in": 3600})
+        calls.append(request)
+        return response
+
+    client = build(fixture)
+    try:
+        with pytest.raises(KraError) as exc:
+            await client.invoke("save-item", {}, {"tin": "fixture", "bhfId": "00", "cmcKey": "fixture"})
+        assert exc.value.code == "oscu_outcome_unknown"
+        assert len(calls) == 1
+    finally:
+        await client.aclose()

@@ -2,7 +2,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 process.env.PROXY_API_KEYS = 'ci-test-key';
 process.env.KRA_MOCK = 'true';
@@ -37,7 +37,7 @@ test('mock PIN works; malformed consent and body stay private', async () => {
 });
 test('live gate blocks duplicate filings without external call and enforces scopes', async () => {
   const {createServer,loadConfig} = await import('./server.js');
-  const key='synthetic-test-key-01234567890123456789', hash=createHash('sha256').update(key).digest('hex');
+  const key=randomBytes(32).toString('hex'), hash=createHash('sha256').update(key).digest('hex');
   const config=loadConfig({KRA_MOCK:'false',PROXY_API_KEYS:key,KRA_PIN_CONSUMER_KEY:'fake',KRA_PIN_CONSUMER_SECRET:'fake',PROXY_API_KEY_SCOPES_JSON:JSON.stringify({[hash]:['nil-return-filing','authorization']})});
   let calls=0;
   const transport: typeof fetch = async () => {calls++; return new Response(JSON.stringify({access_token:'fake-no-disclose',expires_in:3600}));};

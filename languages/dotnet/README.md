@@ -38,3 +38,21 @@ docker run --rm -p 127.0.0.1:8000:8000 -e KRA_ENVIRONMENT -e KRA_MOCK -e PROXY_A
 ```
 
 The test suite uses disposable random local keys and synthetic fixtures. It does not establish KRA connectivity or production readiness. No production approval is implied by this template.
+
+## Optional synthetic OSCU SDK
+
+`OscuClient.cs` loads the embedded 23-operation source inventory and exposes
+`KraProxy.Oscu.DirectOscuClient` with an explicitly constructed, sealed
+`OscuFixtureTransport` queue. It records fixture requests in memory for
+assertions. Provide only synthetic data and credentials. The SDK is not
+registered with the HTTP application, has no network transport and cannot
+make live KRA requests.
+
+The client validates documented context headers and object payloads; simulated
+mutations need explicit confirmation. Token failures occur before operation
+dispatch. Any failed, empty or malformed operation result after a simulated
+mutation is outcome-unknown; there are no retries. Structured fixture responses
+are not proof of an actual KRA business outcome, official contract, or certification.
+
+Run the standalone no-NuGet-package smoke project with `dotnet run -c Release
+--project tests/OscuSmoke/OscuSmoke.csproj` from this directory.

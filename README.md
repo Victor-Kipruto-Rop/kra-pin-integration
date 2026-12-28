@@ -18,7 +18,7 @@ Independent backend reference templates for the repository's 22 KRA service iden
 | C# / ASP.NET Core | `languages/dotnet/` | Offline mock PIN/ID and catalog guards only |
 | Rust / Axum | `languages/rust/` | Offline mock PIN/ID and catalog guards only |
 
-All nine recognize the same 22 catalog IDs. This is **route coverage**, not 22 operational KRA integrations. The mapping inventory includes two request examples from supplied Postman material; the remaining 19 nonauthorization paths are intentionally blank. Current implementations reject live taxpayer reads and writes (HTTP 501), including when path mappings are configured. OAuth metadata is only returned by the seven original runtimes in a configured, scoped sandbox; Rust and .NET are mock-only.
+All nine recognize the same 22 catalog IDs and package synthetic-only fixtures for the separate 23-operation OSCU automated-testing inventory. This is **route coverage**, not 22 operational KRA integrations. The historical mapping inventory includes two request examples from supplied Postman material; the remaining 19 nonauthorization paths are intentionally blank. The official VAT exemption path differs from that supplied mapping; see the [public contract inventory](docs/public-contract-discovery.md). Current implementations reject live taxpayer reads and writes (HTTP 501), including when path mappings are configured. OAuth metadata is only returned by the seven original runtimes in a configured, scoped sandbox; Rust and .NET are mock-only.
 
 ## Local example (Python)
 

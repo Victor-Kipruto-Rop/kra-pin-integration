@@ -46,8 +46,8 @@ openapi = (ROOT / "contracts/openapi.yaml").read_text(encoding="utf-8")
 for service_id in ids:
     assert f"              - {service_id}" in openapi, f"OpenAPI enum is missing {service_id}"
 
-status_doc = (ROOT / "docs/kra-service-contract-status.md").read_text(encoding="utf-8")
+status_doc = (ROOT / "docs/public-contract-discovery.md").read_text(encoding="utf-8")
 for service_id in ids:
-    assert f"`{service_id}`" in status_doc, f"Service status document is missing {service_id}"
+    assert f"| {service_id} |" in status_doc, f"Contract discovery document missing {service_id}"
 
 print(f"Validated {len(ids)} unique services, {len(expected_mapping_ids)} explicit upstream mapping slots, OpenAPI parity, and {len(runtime_files)} runtime registrations.")

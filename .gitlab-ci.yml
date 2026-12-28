@@ -18,7 +18,7 @@ catalog-contract:
   stage: validate
   image: python:3.12-slim
   script:
-    - python scripts/validate-catalog.py
+    - python scripts/validate-catalog.py && python scripts/validate-public-contract-inventory.py && python scripts/validate-oscu-contract.py
     - python -m py_compile scripts/validate-production-config.py
 
 python-tests:
@@ -33,7 +33,7 @@ python-tests:
 
 go-tests:
   stage: test
-  image: golang:1.22
+  image: golang:1.26.12
   script:
     - cd languages/go
     - go test ./...
@@ -47,14 +47,14 @@ java-tests:
 
 javascript-tests:
   stage: test
-  image: node:20
+  image: node:24.24.0
   script:
     - cd languages/javascript
     - npm test
 
 typescript-tests:
   stage: test
-  image: node:20
+  image: node:24.24.0
   script:
     - cd languages/typescript
     - npm ci --ignore-scripts --no-audit --no-fund

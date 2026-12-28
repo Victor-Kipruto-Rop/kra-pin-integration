@@ -1,0 +1,8 @@
+.PHONY: validate tests
+validate:
+	python3 scripts/validate-catalog.py
+	python3 scripts/validate-public-contract-inventory.py
+	python3 scripts/validate-oscu-contract.py
+
+tests:
+	bash scripts/ci-local.sh

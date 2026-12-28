@@ -1,6 +1,6 @@
 # Go service
 
-Go 1.22+ standard-library HTTP service. Run `go test ./...` then `go run .`.
+Go 1.26.12 standard-library HTTP service (the tested, supported prior stable release). The builder is pinned to the official Go 1.26.12 Alpine image manifest; update and re-test the patch version when security updates are released. Run `go test ./...` then `go run .`.
 Export the variables from `.env.example` in your environment; do not commit secrets.
 Use mock mode by default. Mock catalog calls intentionally return 501 instead of
 fabricating successful KRA operations. There is no mock PIN lookup in this Go

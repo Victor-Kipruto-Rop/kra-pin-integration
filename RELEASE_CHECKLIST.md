@@ -1,0 +1,31 @@
+# Ordered KRA integration release checklist
+
+Do not promote the candidate until every applicable mandatory gate has evidence. Offline preparation at later phases is allowed; it does not satisfy blocked earlier gates.
+
+## Phase 1 — Build and verification
+- [x] Reconcile compatible OSCU fixture work and retain fail-closed guards; nine runtimes and 22 catalog IDs, 23 OSCU inventory entries.
+- [x] Local unit/fixture and shared loopback mock tests, including PHP full PHPUnit and real Redis restart tests.
+- [x] Reproducible tested locks for Python, Node, PHP, Ruby, Rust; published Java packaged graph and verified Go tooling.
+- [x] Address identified dependency advisories; repeat local scans as recorded in VERIFICATION.md.
+- [x] Secret scan current source tree (no broad exclusions).
+- [ ] Exact hosted CI success; build all nine container images and scan exact image IDs/platform and upstream OS/runtime layers.
+- [ ] Finish exact release security review including framework, build/test/plugin and image dependency evidence.
+
+## Phase 2 — Official contracts
+- [x] Locate all 22 official public catalog documentation pages; record observed endpoints, conflicts and multi-operation distinctions in docs/public-contract-discovery.md.
+- [ ] Review complete versioned request/response schemas and semantic success/failure codes; confirm conflicting VAT/TCC descriptions, exact subscriptions and scopes with KRA.
+- [ ] Implement vetted per-operation request/response projection and cross-language contracts, preserving the deny-by-default gate until approved.
+
+## Phase 3 — Authorization and state
+- [x] Prepare scoped proxy policy, redacted errors, strict consent and Redis digest-only atomic reservation/rate-limit fixture.
+- [ ] Verify authenticated taxpayer/device/branch authority; real consent/legal basis and audit trail; key rotation/revocation; distributed state persistence and restore tests with approved retention and reconciliation policies.
+- [ ] Build idempotency integration with official response/outcome lookup and safe retry rules for actual mutations. No automatic uncertain replay.
+
+## Phase 4 — OSCU
+- [x] Nine fixture SDK/inventory parity; documented ordinary simulation vs GavaConnect automated testing separation.
+- [ ] Obtain authoritative current collection and full schemas; confirm all operation methods and mutation classifications, initialize approved device/test context, actual synthetic tests, KRA artifact verification and applicable certification.
+
+## Phase 5–7 — External acceptance and release
+- [ ] Authorized isolated KRA sandbox tests across enabled operations; independent counts/evidence, negative paths, bounded load, failure/recovery and cross-language parity.
+- [ ] Approve staging/prod separation, monitoring, operational security, privacy/legal review and backup/restore/rollback evidence.
+- [ ] KRA production approval for intended services and separate owner approval to merge/deploy reviewed artifacts. Production remains denied; do not skip a gate.
