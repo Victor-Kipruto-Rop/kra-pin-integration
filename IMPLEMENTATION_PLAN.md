@@ -49,3 +49,5 @@ before resuming writes. No key rotation, redeployment or queue retry may erase
 that boundary.
 
 No production switch or live taxpayer operation is enabled by this plan.
+
+Phase 7 local review and rehearsal are recorded in [the release review](docs/phase7-release-review.md). Resolve all outstanding mandatory evidence in that order; the template contains no approval or deployment credentials.

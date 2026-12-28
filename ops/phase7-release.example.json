@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "purpose": "Non-executable release evidence checklist; no production secrets or taxpayer data.",
+  "release_allowed": false,
+  "candidate_commit": null,
+  "reviewed_base_commit": null,
+  "gate_evidence": {
+    "hosted_ci_and_full_security_review": null,
+    "approved_service_subscriptions_and_versioned_contracts": null,
+    "authorized_subjects_consent_and_durable_provider_dispatch": null,
+    "oscu_scope_device_and_certification": null,
+    "actual_provider_sandbox_acceptance": null,
+    "isolated_operational_and_legal_acceptance": null,
+    "kra_production_approval": null,
+    "independent_final_review_and_pr_resolution": null,
+    "owner_merge_and_deployment_approval": null
+  },
+  "images": {
+    "python": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "javascript": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "typescript": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "go": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "java": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "php": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "ruby": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "rust": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    },
+    "dotnet": {
+      "digest": null,
+      "platform": null,
+      "build_evidence": null,
+      "scan_evidence": null,
+      "sbom_evidence": null
+    }
+  },
+  "approved_service_ids": [],
+  "approved_oscu_operation_ids": [],
+  "rollout_plan_evidence": null,
+  "rollback_rehearsal_evidence": null
+}

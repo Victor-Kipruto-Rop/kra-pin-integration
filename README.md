@@ -64,3 +64,7 @@ See [feature parity](FEATURE_PARITY.md), [security](docs/security.md), [complian
 Register through [KRA's developer portal](https://developer.go.ke/), get the current service specifications and app subscriptions, verify request/response schemas and permissions, and test with authorized synthetic sandbox data. Separate OSCU integration requires [KRA testing and certification](https://www.kra.go.ke/business/etims-electronic-tax-invoice-management-system/learn-about-etims/etims-system-to-system-integration). Never guess APIs or assume approval. Production startup is deliberately rejected until a reviewed release changes that policy with evidence.
 
 MIT license.
+
+### Release review
+
+The [Phase 7 review](docs/phase7-release-review.md) documents the exact earlier candidate, open PRs, locally verified denial behavior and release blockers. [Release evidence template](ops/phase7-release.example.json) is intentionally blank and cannot authorize a deployment.

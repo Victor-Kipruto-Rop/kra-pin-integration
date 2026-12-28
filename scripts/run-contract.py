@@ -124,3 +124,22 @@ finally:
     except subprocess.TimeoutExpired:
         os.killpg(process.pid, signal.SIGKILL)
         process.wait()
+
+
+# The same public executable must also fail closed when production is selected,
+# independently of the mock flag. This runs after the successful mock baseline
+# and after the original process group has been stopped.
+subprocess.run(
+    [
+        sys.executable,
+        str(root / "scripts/run-release-denial.py"),
+        "--cwd",
+        a.cwd,
+        *(["--php"] if Path(a.cwd).as_posix().rstrip("/") == "languages/php" else []),
+        "--",
+        *command,
+    ],
+    env=safe_env,
+    check=True,
+    timeout=125,
+)

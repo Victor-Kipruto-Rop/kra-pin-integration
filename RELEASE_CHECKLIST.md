@@ -48,4 +48,10 @@ Do not promote the candidate until every applicable mandatory gate has evidence.
 - [ ] Approve and provision real separate staging/prod infrastructure; verify exact containers, firewall/egress, TLS gateway, live secret-store rotation, operational security and on-call alert delivery; durable off-host backup and measured recovery/image rollback evidence; actual privacy/legal review and approval.
 
 ## Phase 7 — Production release
-- [ ] KRA production approval for intended services and separate owner approval to merge/deploy reviewed artifacts. Production remains denied; do not skip a gate.
+- [x] Review all 16 open PRs against the Phase 6 candidate; record 64 conflicting paths in legacy PR #16 and targeted dependency dispositions. Keep all PRs open and unchanged except the review candidate.
+- [x] Re-run 682 public mock checks and 27 local runtime startup/denial cases; add fail-closed release record, nine automated test groups and reviewed rollout/rollback runbook.
+- [ ] Resolve all outstanding earlier gates, including exact candidate hosted CI, nine image scans/SBOMs, KRA sandbox/OSCU evidence and operational/legal acceptance.
+- [ ] Obtain KRA written production approval for the intended services, integrator and deployment context.
+- [ ] Independently review exact candidate and immutable artifacts, reconcile PRs safely, and obtain separate owner approval for merge and controlled deployment.
+- [ ] Perform approved staging-first rollout, verified production read-only smoke and monitored activation; retain rollback and unknown-effect reconciliation evidence.
+- Production remains denied. See [Phase 7 release review](docs/phase7-release-review.md).

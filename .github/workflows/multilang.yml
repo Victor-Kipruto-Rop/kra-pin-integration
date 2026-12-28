@@ -21,6 +21,8 @@ jobs:
       - run: python scripts/validate-phase2-contracts.py
       - run: python scripts/validate-phase4-oscu.py
       - run: python scripts/validate-phase5-acceptance.py
+      - run: python scripts/validate-phase6-operations.py && python scripts/validate-phase7-release.py
+      - run: python -m unittest discover -s scripts/tests -p "test_phase7_*.py"
       - run: python -m py_compile scripts/validate-production-config.py
   python:
     runs-on: ubuntu-latest

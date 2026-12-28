@@ -15,4 +15,6 @@
 - Phase 5: 57 shared token vectors exercised in eight SDKs plus Python async, Rust remains pre-issued context only. 682 normal mock checks and two 342-call bounded HTTP fixture acceptance runs passed.
 - Phase 6: isolated mock bundle/Compose validation, TLS and credential isolation, nine-runtime redacted liveness, actual local Prometheus rule evaluation, four encrypted distinct-cluster restore/hold drills, and a Kenya compliance checklist. Actual staging/prod infrastructure, alert delivery, off-host recovery and legal approval are not yet established.
 
+- Phase 7: final local release review, 16 open PR dispositions, 682 repeated local mock checks, 27 public runtime readiness/denial cases, blocked release evidence template and tested refusal. Actual release remains blocked.
+
 No real KRA requests or taxpayer data were used to verify this candidate. Actual hosted CI, container scanning, approved KRA service contracts and sandbox/certification acceptance, production authority and operational/legal requirements remain open. See [feature parity](FEATURE_PARITY.md) and [production readiness](PRODUCTION_READINESS.md).
