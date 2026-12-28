@@ -8,9 +8,9 @@ This is a practical checklist, not legal advice. Have a Kenyan lawyer review you
   users and sending them to KRA, you are also a controller (or processor, if you do it for a client).
   Check whether you must register with the Office of the Data Protection Commissioner (ODPC).
 - **Lawful basis and consent.** Tell users why you verify their PIN and obtain consent or document
-  another lawful basis. The template's `consent` field makes your server confirm this per request.
+  another lawful basis. The template's `consent` field is only a caller assertion; it does not establish that valid consent was actually obtained. Record actual lawful authority separately.
 - **Minimisation.** Send KRA only what is needed. Store the outcome (found/not found, time, reference)
-  rather than KRA's full response. Leave `INCLUDE_RAW_RESPONSE=false` unless you need it.
+  rather than KRA's full response. Keep raw responses disabled; live taxpayer data processing is currently gated.
 - **Retention.** Decide how long you keep results, and delete them on schedule.
 - **Security.** Encrypt in transit and at rest, restrict access, and keep secrets out of Git and logs.
   Complete a data protection impact assessment where your processing warrants one.

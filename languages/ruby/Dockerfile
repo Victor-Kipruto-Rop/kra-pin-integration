@@ -1,7 +1,8 @@
 FROM ruby:3.3-alpine
 WORKDIR /app
 RUN apk add --no-cache build-base
-COPY Gemfile ./
+COPY Gemfile Gemfile.lock ./
+ENV BUNDLE_FROZEN=true
 RUN bundle install
 COPY . .
 USER 10001:10001

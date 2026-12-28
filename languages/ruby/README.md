@@ -1,15 +1,13 @@
 # Ruby / Rack service
 
-Requires Ruby 3.3+. Run `bundle install`, export variables from `.env.example`, then `bundle exec rackup -o 127.0.0.1 -p 8000`. Tests: `bundle exec rspec`. Demo PIN A000000000B; ID 00000000. Independent server-side KRA integration. Verify response field mappings in sandbox before production.
+Requires Ruby 3.3+. Run `bundle install`, export variables from `.env.example`, then `bundle exec rackup -o 127.0.0.1 -p 8000`. Tests: `bundle exec rspec`. Demo PIN A000000000B; ID 00000000. Demo results are synthetic, not KRA verification.
 
-## Full KRA catalog (22 services)
+## Full KRA catalog (22 service IDs)
 
-This template exposes POST /v1/kra/{service-id} for every service in the shared catalog. See the root README and contracts/kra-services.json for the complete ID list. Send X-API-Key and JSON { "consent": true, "payload": { ... } }. Mutating services require an Idempotency-Key header (16–128 characters).
+This template exposes POST /v1/kra/{service-id} for the shared catalog. Send X-API-Key, Content-Type: application/json, and JSON { "consent": true, "payload": { ... } }. Mutating services require an Idempotency-Key header (16–128 bytes); real mutations remain disabled until durable idempotency and approved KRA contracts exist. The service returns HTTP 501 for unsupported operations, not fabricated success.
 
-Configure KRA_SERVICE_PATHS_JSON and optionally KRA_SERVICE_METHODS_JSON from the current approved KRA API specifications. The adapter intentionally returns HTTP 501 for missing mappings instead of inventing upstream URLs or payloads. Mock mode also returns 501 for these real operations; it does not fake successful filings, TCC applications or PRNs.
+## Release safety
 
-For eTIMS OSCU automated testing, set KRA_ETIMS_BASE_URL to the exact HTTPS KRA host assigned in the official OSCU documentation/approval. The eTIMS service is not assumed to share the GavaConnect API host. Service-specific request/response schemas and live sandbox verification remain release gates.
+Production startup is disabled. In sandbox, mock mode permits synthetic PIN lookups on the two legacy PIN routes. With mock mode disabled, use high-entropy keys (at least 32 bytes), actual authorized KRA credentials, and `PROXY_API_KEY_SCOPES_JSON`: a JSON object keyed by full SHA-256 hex digest of each proxy key, with arrays of allowed stable service IDs. The authorization catalog operation may request a scoped sandbox OAuth token and returns metadata only. The token does not leave the server.
 
-### Upstream method and authorization safety
-
-The public proxy endpoint is always POST. Each verified KRA mapping may use GET (payload fields become query parameters) or POST (payload is sent as JSON); GET is rejected for mutating operations. The `authorization` catalog operation obtains the KRA bearer token internally and returns only authorization status metadata. The raw token is never returned to API clients.
+A configured mapping alone cannot establish verified response semantics, lawful taxpayer access, or tenant authorization. All live taxpayer reads and mutations intentionally fail closed pending those gates. The mapping variables are reserved for future verified contracts. Consent must be the literal Boolean true; malformed or oversized bodies are rejected, responses use no-store, and rate limiting is process-local. Do not use the local limiter for distributed enforcement.

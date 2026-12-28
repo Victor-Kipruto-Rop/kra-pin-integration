@@ -1,5 +1,8 @@
 # Per-service KRA implementation status
 
+> **Current hardening supersedes older examples below:** production startup and all live taxpayer reads/writes are blocked. The original seven runtimes support scoped sandbox OAuth metadata only; Rust and C# are offline mock-only. The direct OSCU client and probe may only be evaluated using synthetic transport fixtures. See the root README and production readiness gates.
+
+
 The proxy exposes stable service IDs for the full developer-catalog list. This document separates **catalog coverage** from **verified upstream implementation**.
 
 - Catalog registration: implemented in all seven templates.

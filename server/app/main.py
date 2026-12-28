@@ -1,75 +1,151 @@
 from __future__ import annotations
 
-import asyncio
-import hashlib
 import json
 import logging
+import secrets
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import __version__
 from .config import Settings, load_settings, validate_settings
+from .journal import Journal, digest, request_fingerprint
 from .kra_client import KraClient, KraError, MockKraClient, PinResult
-from .oscu_client import DirectOscuClient
+from .policy import SERVICES, key_identity, parse_scopes, valid_idempotency_key, validate_documented_payload
 from .ratelimit import RateLimiter
 from .schemas import PinByIdRequest, PinVerifyRequest, VerifyResponse, normalize_pin
-from .security import api_key_matches, mask_pin
+from .security import api_key_matches
 
 log = logging.getLogger("kra_pin")
+MAX_BODY = 65_536
+
+
+class BoundedRequest:
+    """Limit streamed request bytes before JSON parsing; do not echo request content."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            await self.app(scope, receive, send)
+            return
+        chunks, total = [], 0
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            total += len(chunk)
+            if total > MAX_BODY:
+                await JSONResponse({"detail": "Request too large"}, status_code=413)(scope, receive, send)
+                return
+            chunks.append(chunk)
+            if not message.get("more_body", False):
+                break
+        headers = dict(scope.get("headers", []))
+        content_type = headers.get(b"content-type", b"").split(b";", 1)[0].strip().lower()
+        if content_type != b"application/json":
+            await JSONResponse({"detail": "JSON content type required"}, status_code=415)(
+                scope, receive, send
+            )
+            return
+        raw = b"".join(chunks)
+
+        def unique_pairs(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("Duplicate JSON key")
+                result[key] = value
+            return result
+
+        def invalid_constant(_):
+            raise ValueError("Non-finite JSON number")
+
+        try:
+            parsed = json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=invalid_constant)
+            if not isinstance(parsed, dict):
+                raise ValueError("Expected JSON object")
+        except (ValueError, UnicodeError, RecursionError):
+            await JSONResponse({"detail": "Invalid JSON object"}, status_code=422)(scope, receive, send)
+            return
+        delivered = False
+
+        async def replay():
+            nonlocal delivered
+            if delivered:
+                return await receive()
+            delivered = True
+            return {"type": "http.request", "body": raw, "more_body": False}
+
+        await self.app(scope, replay, send)
 
 
 def create_app(settings: Settings | None = None, client=None, oscu_client=None) -> FastAPI:
     settings = settings or load_settings()
     validate_settings(settings)
     limiter = RateLimiter(settings.rate_limit_per_minute)
-    idempotency_cache: dict[str, tuple[str, dict | None]] = {}
-    idempotency_lock = asyncio.Lock()
-    service_mutates = {"authorization": False, "pin-checker-by-pin": False, "pin-checker-by-id": False, "fetch-taxpayer-obligations": False, "know-kra-tax-service-office": False, "tax-compliance-certificate-application": True, "tax-compliance-certificate-checker": False, "vat-exemption-checker": False, "it-exemption-checker": False, "nil-return-filing": True, "tot-return-filing": True, "income-tax-withholding-prn-generation": True, "vat-withholding-prn-generation": True, "rental-withholding-prn-generation": True, "excise-license-checker-by-pin": False, "excise-license-checker-by-certificate-number": False, "customs-declaration-status-checker": False, "customs-tax-calculator": False, "import-certificate-checker-by-pin": False, "import-certificate-checker-by-cert-number": False, "invoice-checker": False, "etims-oscu-integrator-automated-testing": True}
+    scopes = parse_scopes(settings.proxy_scopes_json, settings.proxy_api_keys, required=not settings.mock)
     kra = client or (MockKraClient() if settings.mock else KraClient(settings))
-    oscu = oscu_client or (DirectOscuClient(settings) if settings.etims_oscu_enabled else None)
+    # Direct OSCU is intentionally not remotely configurable. An injected synthetic
+    # client is permitted in mock mode for local contract tests only.
+    if oscu_client is not None and not settings.mock:
+        raise ValueError("Synthetic OSCU acceptance requires mock mode")
+    oscu = oscu_client
+    journal = Journal()
+    journal_secret = secrets.token_bytes(32)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        yield
-        await kra.aclose()
-        if oscu is not None:
-            await oscu.aclose()
+        try:
+            yield
+        finally:
+            await kra.aclose()
+            if oscu is not None:
+                await oscu.aclose()
+            journal.close()
 
-    app = FastAPI(
-        title="KRA PIN Integration Template",
-        version=__version__,
-        description="Unofficial server-side proxy for KRA GavaConnect PIN checks.",
-        lifespan=lifespan,
-    )
-
+    app = FastAPI(title="KRA integration template", version=__version__, lifespan=lifespan)
+    app.add_middleware(BoundedRequest)
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=list(settings.cors_origins),
             allow_methods=["GET", "POST"],
-            allow_headers=["X-API-Key", "Content-Type", "Idempotency-Key", "X-ETIMS-TIN", "X-ETIMS-BHF-ID", "X-ETIMS-CMC-KEY"],
+            allow_headers=["X-API-Key", "Content-Type", "Idempotency-Key"],
         )
 
-    async def guard(request: Request, x_api_key: str | None = Header(default=None)) -> str:
-        if settings.proxy_api_keys:
-            if not x_api_key or not api_key_matches(x_api_key, settings.proxy_api_keys):
-                raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key")
-            identity = hashlib.sha256(x_api_key.encode()).hexdigest()[:16]
-        else:
-            identity = request.client.host if request.client else "anonymous"
+    @app.middleware("http")
+    async def private_response(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    async def guard(x_api_key: str | None = Header(default=None)) -> str:
+        if not x_api_key or not api_key_matches(x_api_key, settings.proxy_api_keys):
+            raise HTTPException(401, "Invalid or missing X-API-Key")
+        identity = key_identity(x_api_key)
         if not limiter.allow(identity):
-            raise HTTPException(
-                status_code=429, detail="Rate limit exceeded", headers={"Retry-After": "60"}
-            )
+            raise HTTPException(429, "Rate limit exceeded", headers={"Retry-After": "60"})
         return identity
 
+    def authorize(identity: str, service: str) -> None:
+        if (not settings.mock or scopes) and service not in scopes.get(identity, frozenset()):
+            raise HTTPException(403, "Proxy key is not authorized for this service")
+
     def require_consent(consent: bool) -> None:
-        if settings.require_consent and not consent:
+        if consent is not True:
+            raise HTTPException(400, "consent must be true")
+
+    def require_mock() -> None:
+        if not settings.mock:
             raise HTTPException(
-                status_code=400, detail="consent must be true: the taxpayer must agree to this check"
+                501, "Live taxpayer access requires verified contracts and subject authorization"
             )
 
     def to_response(result: PinResult) -> VerifyResponse:
@@ -79,8 +155,12 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
             taxpayer_name=result.name,
             environment=settings.environment,
             mock=settings.mock,
-            raw=result.raw if settings.include_raw else None,
+            raw=None,
         )
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": "Invalid request body or headers"})
 
     @app.exception_handler(KraError)
     async def kra_error_handler(_: Request, exc: KraError) -> JSONResponse:
@@ -95,24 +175,21 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
 
     @app.post("/v1/pin/verify", response_model=VerifyResponse, tags=["pin"])
     async def verify_pin(body: PinVerifyRequest, identity: str = Depends(guard)) -> VerifyResponse:
+        authorize(identity, "pin-checker-by-pin")
         require_consent(body.consent)
+        require_mock()
         try:
             pin = normalize_pin(body.pin, settings.strict_pin_format)
         except ValueError as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        result = await kra.check_pin(pin)
-        log.info("pin_verify found=%s pin=%s caller=%s", result.found, mask_pin(pin), identity)
-        return to_response(result)
+            raise HTTPException(422, str(exc)) from exc
+        return to_response(await kra.check_pin(pin))
 
     @app.post("/v1/pin/verify-by-id", response_model=VerifyResponse, tags=["pin"])
-    async def verify_pin_by_id(
-        body: PinByIdRequest, identity: str = Depends(guard)
-    ) -> VerifyResponse:
+    async def verify_by_id(body: PinByIdRequest, identity: str = Depends(guard)) -> VerifyResponse:
+        authorize(identity, "pin-checker-by-id")
         require_consent(body.consent)
-        result = await kra.check_pin_by_id(body.taxpayer_id, body.taxpayer_type.upper())
-        log.info("pin_by_id found=%s caller=%s", result.found, identity)  # never log the ID
-        return to_response(result)
-
+        require_mock()
+        return to_response(await kra.check_pin_by_id(body.taxpayer_id, body.taxpayer_type.upper()))
 
     @app.post("/v1/kra/{service_id}", tags=["kra-services"])
     async def invoke_kra_service(
@@ -121,43 +198,24 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
         identity: str = Depends(guard),
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> dict:
-        if service_id not in service_mutates:
-            raise HTTPException(status_code=404, detail="Unknown KRA service")
-        if body.get("consent") is not True:
-            raise HTTPException(status_code=400, detail="consent must be true")
+        if service_id not in SERVICES:
+            raise HTTPException(404, "Unknown KRA service")
+        authorize(identity, service_id)
+        require_consent(body.get("consent"))
         payload = body.get("payload")
-        if not isinstance(payload, dict):
-            raise HTTPException(status_code=422, detail="payload must be a JSON object")
-        if service_mutates[service_id] and (
-            not idempotency_key or not 16 <= len(idempotency_key) <= 128
-        ):
-            raise HTTPException(
-                status_code=400,
-                detail="Idempotency-Key (16-128 chars) is required for this operation",
-            )
-        cache_key = hashlib.sha256(
-            f"{identity}:{service_id}:{idempotency_key}".encode()
-        ).hexdigest() if idempotency_key else None
-        fingerprint = hashlib.sha256(
-            json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
-        ).hexdigest()
+        if not isinstance(payload, dict) or set(body) != {"consent", "payload"}:
+            raise HTTPException(422, "Expected only consent and a JSON object payload")
+        if SERVICES[service_id] and not valid_idempotency_key(idempotency_key):
+            raise HTTPException(400, "Valid Idempotency-Key (16-128 characters) is required")
+        if not validate_documented_payload(service_id, payload):
+            raise HTTPException(422, "Payload does not match the documented request shape")
         if settings.mock:
+            raise HTTPException(501, "No fabricated mock response for this catalog operation")
+        if service_id != "authorization":
             raise HTTPException(
-                status_code=501,
-                detail="No fabricated filing/payment mock exists; configure a verified KRA sandbox mapping",
+                501, "Verified response contract, subject authority and release gates required"
             )
-        if cache_key:
-            # Serializes same-process duplicate submissions. Production must use a shared
-            # durable store (Redis/database) to coordinate multiple workers/replicas.
-            async with idempotency_lock:
-                prior = idempotency_cache.get(cache_key)
-                if prior:
-                    if prior[0] != fingerprint:
-                        raise HTTPException(status_code=409, detail="Idempotency-Key was already used with a different payload")
-                    return prior[1]
-                result = await kra.invoke_catalog_service(service_id, payload)
-                idempotency_cache[cache_key] = (fingerprint, result)
-                return result
+        # Only sandbox OAuth metadata is available when explicitly scoped. No token disclosed.
         return await kra.invoke_catalog_service(service_id, payload)
 
     @app.post("/v1/etims/oscu/{operation_id}", tags=["etims-oscu"])
@@ -171,37 +229,36 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> dict:
         if oscu is None:
-            raise HTTPException(status_code=503, detail="Direct eTIMS OSCU adapter is disabled")
-        if body.get("consent") is not True:
-            raise HTTPException(status_code=400, detail="consent must be true")
+            raise HTTPException(501, "Direct OSCU requires verified contracts and tenant authorization")
+        require_consent(body.get("consent"))
         payload = body.get("payload")
         if not isinstance(payload, dict):
-            raise HTTPException(status_code=422, detail="payload must be a JSON object")
+            raise HTTPException(422, "payload must be a JSON object")
         operation = oscu.operation(operation_id)
         if operation is None:
-            raise HTTPException(status_code=404, detail="Unknown direct OSCU operation")
-        if operation.get("mutates") and (not idempotency_key or not 16 <= len(idempotency_key) <= 128):
-            raise HTTPException(status_code=400, detail="Idempotency-Key (16-128 chars) is required")
-        cache_key = hashlib.sha256(f"oscu:{identity}:{operation_id}:{idempotency_key}".encode()).hexdigest() if idempotency_key else None
-        fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
-        tenant_headers = {"tin": x_etims_tin or "", "bhfId": x_etims_bhf_id or "", "cmcKey": x_etims_cmc_key or ""}
-        if cache_key:
-            async with idempotency_lock:
-                prior = idempotency_cache.get(cache_key)
-                if prior:
-                    if prior[0] != fingerprint:
-                        raise HTTPException(status_code=409, detail="Idempotency-Key was reused with a different payload")
-                    if prior[1] is None:
-                        raise HTTPException(status_code=409, detail="Previous OSCU request outcome is unknown; reconcile with KRA before retrying")
-                    return prior[1]
-                try:
-                    result = await oscu.invoke(operation_id, payload, tenant_headers)
-                except KraError as exc:
-                    if exc.code == "oscu_outcome_unknown":
-                        idempotency_cache[cache_key] = (fingerprint, None)
-                    raise
-                idempotency_cache[cache_key] = (fingerprint, result)
-                return result
-        return await oscu.invoke(operation_id, payload, tenant_headers)
+            raise HTTPException(404, "Unknown direct OSCU operation")
+        if operation.get("mutates") and not valid_idempotency_key(idempotency_key):
+            raise HTTPException(400, "Valid Idempotency-Key (16-128 characters) is required")
+        context = {"tin": x_etims_tin or "", "bhfId": x_etims_bhf_id or "", "cmcKey": x_etims_cmc_key or ""}
+        if not idempotency_key:
+            return await oscu.invoke(operation_id, payload, context)
+        if not valid_idempotency_key(idempotency_key):
+            raise HTTPException(400, "Invalid Idempotency-Key")
+        key = digest(journal_secret, ["oscu", identity, operation_id, idempotency_key])
+        fingerprint = request_fingerprint(journal_secret, payload, context)
+        state = journal.reserve(key, fingerprint)
+        if state == "conflict":
+            raise HTTPException(409, "Idempotency-Key reused with different payload or context")
+        if state == "completed":
+            return {"operation": operation_id, "environment": "sandbox", "mock": True, "replayed": True}
+        if state != "reserved":
+            raise HTTPException(409, "Previous outcome unresolved; do not resubmit")
+        try:
+            result = await oscu.invoke(operation_id, payload, context)
+        except BaseException:
+            journal.finish(key, fingerprint, "unknown")
+            raise
+        journal.finish(key, fingerprint, "completed")
+        return result
 
     return app

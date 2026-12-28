@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 _STRICT_PIN = re.compile(r"^[AP]\d{9}[A-Z]$")  # A = individual, P = non-individual
 _LOOSE_PIN = re.compile(r"^[A-Z0-9]{9,11}$")
@@ -20,17 +20,19 @@ def normalize_pin(pin: str, strict: bool) -> str:
 
 
 class PinVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
     pin: str = Field(max_length=20, examples=["A000000000B"])
-    consent: bool = Field(
+    consent: StrictBool = Field(
         default=False,
         description="True when the taxpayer has agreed to this verification (Data Protection Act, 2019).",
     )
 
 
 class PinByIdRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
     taxpayer_id: str = Field(min_length=5, max_length=20, pattern=r"^[A-Za-z0-9]+$")
     taxpayer_type: str = Field(default="KE", pattern=r"^[A-Za-z]{2}$")
-    consent: bool = False
+    consent: StrictBool = False
 
 
 class VerifyResponse(BaseModel):

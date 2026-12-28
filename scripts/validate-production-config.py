@@ -20,7 +20,7 @@ REQUIRED_UPSTREAM = set(SERVICES) - {"authorization"}
 
 
 def validate(env: dict[str, str]) -> list[str]:
-    errors: list[str] = []
+    errors: list[str] = ["Production release is blocked pending verified contracts, taxpayer authorization, security and operational approval"]
     if env.get("KRA_ENVIRONMENT") != "production":
         errors.append("KRA_ENVIRONMENT must be production")
     if env.get("KRA_MOCK", "true").lower() != "false":

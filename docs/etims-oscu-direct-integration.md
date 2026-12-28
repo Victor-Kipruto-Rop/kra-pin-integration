@@ -1,5 +1,8 @@
 # Direct eTIMS OSCU integration
 
+> **Current hardening supersedes older examples below:** production startup and all live taxpayer reads/writes are blocked. The original seven runtimes support scoped sandbox OAuth metadata only; Rust and C# are offline mock-only. The direct OSCU client and probe may only be evaluated using synthetic transport fixtures. See the root README and production readiness gates.
+
+
 This is the direct KRA eTIMS OSCU API, separate from GavaConnect. The supplied collection documents sandbox base URL `https://sbx.kra.go.ke/etims-oscu/api/v1`, a shared OAuth client-credentials token endpoint, and 23 POST operations. A separate Python reference adapter is implemented behind a disabled-by-default feature flag; live sandbox verification and certification remain pending.
 
 Use HTTP Basic credentials only server-side to obtain a bearer token from `GET https://sbx.kra.go.ke/v1/token/generate?grant_type=client_credentials`. Operations use bearer authentication. Most operations include `tin`, `bhfId`, `cmcKey`, and `apigee_app_id` headers; `initialize` documents only `apigee_app_id`.

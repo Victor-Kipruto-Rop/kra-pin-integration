@@ -1,42 +1,175 @@
-import http from 'node:http';import {createHash,timingSafeEqual} from 'node:crypto';import {pathToFileURL} from 'node:url';
-type Result={found:boolean;pin:string|null;taxpayer_name:string|null;environment:string;mock:boolean;raw:null};
-const env=process.env.KRA_ENVIRONMENT??'sandbox',mock=(process.env.KRA_MOCK??'true')==='true',base=env==='production'?'https://api.kra.go.ke':'https://sbx.kra.go.ke',keys=(process.env.PROXY_API_KEYS??'').split(',').map(x=>x.trim()).filter(Boolean),cache=new Map<string,{value:string;exp:number}>(),hits=new Map<string,number[]>(),idempotency=new Map<string,unknown>();
-if(!['sandbox','production'].includes(env))throw Error('KRA_ENVIRONMENT must be sandbox or production');if(mock&&env==='production')throw Error('Mock mode forbidden in production');if(!mock&&(!process.env.KRA_PIN_CONSUMER_KEY||!process.env.KRA_PIN_CONSUMER_SECRET))throw Error('KRA credentials required when mock mode is disabled');if(!keys.length)throw Error('PROXY_API_KEYS required');
-export const services:Record<string,boolean>={'authorization':false,'pin-checker-by-pin':false,'pin-checker-by-id':false,'fetch-taxpayer-obligations':false,'know-kra-tax-service-office':false,'tax-compliance-certificate-application':true,'tax-compliance-certificate-checker':false,'vat-exemption-checker':false,'it-exemption-checker':false,'nil-return-filing':true,'tot-return-filing':true,'income-tax-withholding-prn-generation':true,'vat-withholding-prn-generation':true,'rental-withholding-prn-generation':true,'excise-license-checker-by-pin':false,'excise-license-checker-by-certificate-number':false,'customs-declaration-status-checker':false,'customs-tax-calculator':false,'import-certificate-checker-by-pin':false,'import-certificate-checker-by-cert-number':false,'invoice-checker':false,'etims-oscu-integrator-automated-testing':true};
-const servicePaths:Record<string,string>=JSON.parse(process.env.KRA_SERVICE_PATHS_JSON??'{}'),serviceMethods:Record<string,string>=JSON.parse(process.env.KRA_SERVICE_METHODS_JSON??'{}');
-const etimsBase=process.env.KRA_ETIMS_BASE_URL??'';
+import http, { type IncomingMessage, type ServerResponse } from 'node:http';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
-function buildServiceUrl(base:string,path:string,payload:Record<string,unknown>,method:string):string{const u=new URL(base.replace(/\/+$/,'')+path);if(method==='GET')for(const [key,value] of Object.entries(payload)){if(value!==null&&typeof value==='object')throw Error('GET query parameters must be scalar');if(value!==null)u.searchParams.set(key,String(value));}return u.toString();}
-function stableJson(value:any):string{if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJson(value[k])).join(',')+'}';return JSON.stringify(value);}
-const send=(r:http.ServerResponse,s:number,d:unknown)=>{r.writeHead(s,{'content-type':'application/json'});r.end(JSON.stringify(d));};
-const auth=(k:string|undefined)=>!!k&&keys.some(v=>Buffer.byteLength(v)===Buffer.byteLength(k)&&timingSafeEqual(Buffer.from(v),Buffer.from(k)));
-function rate(k:string){let q=(hits.get(k)||[]).filter(t=>Date.now()-t<60000);if(q.length>=30)return false;q.push(Date.now());hits.set(k,q);return true;}
-async function read(req:http.IncomingMessage):Promise<any>{const chunks:Buffer[]=[];let size=0;for await(const c of req){const chunk=Buffer.isBuffer(c)?c:Buffer.from(c);size+=chunk.length;if(size>65536)throw Object.assign(Error('Request too large'),{status:413});chunks.push(chunk);}const value=JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');if(!value||typeof value!=='object'||Array.isArray(value))throw Error('JSON object required');return value;}
-async function token(k:string,s:string){let old=cache.get(k);if(old&&old.exp>Date.now()+60000)return old.value;let r=await fetch(base+'/v1/token/generate?grant_type=client_credentials',{headers:{authorization:'Basic '+Buffer.from(k+':'+s).toString('base64')},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('KRA token endpoint rejected credentials');let d:any=await r.json();if(!d.access_token)throw Error('Malformed token');cache.set(k,{value:d.access_token,exp:Date.now()+Number(d.expires_in??3600)*1000});return d.access_token;}
-export async function lookup(byId:boolean,v:string,type='KE'):Promise<Result>{if(mock){let found=byId?v==='00000000':v==='A000000000B';return {found,pin:found?'A000000000B':null,taxpayer_name:found?'DEMO T*****':null,environment:env,mock:true,raw:null};}let k=process.env[byId?'KRA_PIN_BY_ID_CONSUMER_KEY':'KRA_PIN_CONSUMER_KEY']??process.env.KRA_PIN_CONSUMER_KEY??'',s=process.env[byId?'KRA_PIN_BY_ID_CONSUMER_SECRET':'KRA_PIN_CONSUMER_SECRET']??process.env.KRA_PIN_CONSUMER_SECRET??'',t=await token(k,s),path=byId?'/checker/v1/pin':'/checker/v1/pinbypin',payload=byId?{TaxpayerType:type,TaxpayerID:v}:{KRAPIN:v},r=await fetch(base+path,{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)}),d:any=await r.json();if(r.status===404||String(d.errorCode)==='30002')return {found:false,pin:null,taxpayer_name:null,environment:env,mock:false,raw:null};let x=d.PINDATA??d,pin=x.KRAPIN??null,name=x.Name??null;if(!r.ok||(!pin&&!name))throw Error('Unexpected KRA response shape');return {found:true,pin,taxpayer_name:name,environment:env,mock:false,raw:null};}
-async function invokeService(req:http.IncomingMessage,res:http.ServerResponse,id:string,k:string){
- if(!Object.hasOwn(services,id))return send(res,404,{detail:'Unknown KRA service'});
- let body:any;try{body=await read(req);}catch(e){return send(res,(e as any)?.status??422,{detail:e instanceof SyntaxError?'Invalid JSON':'Invalid request body'});}
- if(body.consent!==true)return send(res,400,{detail:'consent must be true'});
- if(!body.payload||typeof body.payload!=='object'||Array.isArray(body.payload))return send(res,422,{detail:'payload must be a JSON object'});
- const idem=req.headers['idempotency-key'];if(services[id]&&(!idem||idem.length<16||idem.length>128))return send(res,400,{detail:'Idempotency-Key (16-128 chars) is required'});
- const idemKey=idem?createHash('sha256').update(k+':'+id+':'+idem).digest('hex'):null;
- const fingerprint=createHash('sha256').update(stableJson(body.payload)).digest('hex');
- if(idemKey&&idempotency.has(idemKey)){const prior:any=idempotency.get(idemKey);if(prior.fingerprint!==fingerprint)return send(res,409,{error:{code:'idempotency_conflict',message:'Idempotency-Key was already used with a different payload'}});return send(res,200,prior.data);}
- if(mock)return send(res,501,{error:{code:'mock_service_not_implemented',message:'Configure a verified KRA sandbox mapping; no mock filing or payment response is fabricated'}});
- const ck=process.env.KRA_PIN_CONSUMER_KEY??'',cs=process.env.KRA_PIN_CONSUMER_SECRET??'';
- if(id==='authorization'){try{await token(ck,cs);return send(res,200,{authorized:true,token_type:'Bearer'});}catch{return send(res,502,{error:{code:'authorization_failed',message:'KRA authorization failed'}});}}
- const path=servicePaths[id];if(!path||!path.startsWith('/')||path.startsWith('//'))return send(res,501,{error:{code:'service_not_configured',message:'No verified KRA endpoint mapping configured'}});
- const method=(serviceMethods[id]??'POST').toUpperCase();if(!['GET','POST'].includes(method)||(method==='GET'&&services[id]))return send(res,501,{detail:'Unsupported or unsafe configured HTTP method'});
- const upstreamBase=base;try{const u=new URL(upstreamBase);if(u.protocol!=='https:'||!u.hostname.endsWith('.kra.go.ke'))throw Error('invalid host');}catch{return send(res,501,{error:{code:'service_base_not_configured',message:'Set a verified HTTPS KRA base URL for this service'}});}
- try{let target:string;try{target=buildServiceUrl(upstreamBase,path,body.payload,method);}catch{return send(res,422,{detail:'GET query payload values must be scalar'});}let tok=await token(ck,cs),response=await fetch(target,{method,headers:{authorization:'Bearer '+tok,'content-type':'application/json'},...(method==='POST'?{body:JSON.stringify(body.payload)}:{}),signal:AbortSignal.timeout(20000)});
- if(response.status===401){cache.delete(ck);tok=await token(ck,cs);response=await fetch(target,{method,headers:{authorization:'Bearer '+tok,'content-type':'application/json'},...(method==='POST'?{body:JSON.stringify(body.payload)}:{}),signal:AbortSignal.timeout(20000)});}
- const raw=await response.text();let data:any;try{data=raw?JSON.parse(raw):{};}catch{return send(res,502,{error:{code:'invalid_upstream_response',message:'KRA returned non-JSON content'}});}
- if(!response.ok)return send(res,response.status===429?429:502,{error:{code:'kra_upstream_error',message:'KRA service request failed',upstream_status:response.status}});
- if(idemKey)idempotency.set(idemKey,{fingerprint,data});return send(res,200,data);
- }catch{return send(res,502,{error:{code:'upstream_error',message:'KRA service request failed'}});}
+export const services: Readonly<Record<string, boolean>> = Object.freeze({
+  'authorization': false, 'pin-checker-by-pin': false, 'pin-checker-by-id': false,
+  'fetch-taxpayer-obligations': false, 'know-kra-tax-service-office': false,
+  'tax-compliance-certificate-application': true, 'tax-compliance-certificate-checker': false,
+  'vat-exemption-checker': false, 'it-exemption-checker': false, 'nil-return-filing': true,
+  'tot-return-filing': true, 'income-tax-withholding-prn-generation': true,
+  'vat-withholding-prn-generation': true, 'rental-withholding-prn-generation': true,
+  'excise-license-checker-by-pin': false, 'excise-license-checker-by-certificate-number': false,
+  'customs-declaration-status-checker': false, 'customs-tax-calculator': false,
+  'import-certificate-checker-by-pin': false, 'import-certificate-checker-by-cert-number': false,
+  'invoice-checker': false, 'etims-oscu-integrator-automated-testing': true,
+});
+const MAX_BODY = 65_536;
+const MAX_TOKEN = 16_384;
+const digest = (key: string) => createHash('sha256').update(key).digest('hex');
+const object = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export type Config = {
+  mock: boolean; keys: string[]; scopes: Map<string, Set<string>>;
+  consumerKey: string; consumerSecret: string;
+};
+export function loadConfig(env: NodeJS.ProcessEnv): Config {
+  if ((env.KRA_ENVIRONMENT ?? 'sandbox') !== 'sandbox') throw Error('Only sandbox mode is available until release approval');
+  const mode = env.KRA_MOCK ?? 'true';
+  if (mode !== 'true' && mode !== 'false') throw Error('Invalid KRA_MOCK');
+  const mock = mode === 'true';
+  if ((env.REQUIRE_CONSENT ?? 'true') !== 'true') throw Error('Consent is mandatory');
+  const keys = (env.PROXY_API_KEYS ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!keys.length || new Set(keys).size !== keys.length || (!mock && keys.some(k => Buffer.byteLength(k) < 32))) {
+    throw Error('Valid unique proxy keys are required; live keys need at least 32 bytes');
+  }
+  const consumerKey = env.KRA_PIN_CONSUMER_KEY ?? '', consumerSecret = env.KRA_PIN_CONSUMER_SECRET ?? '';
+  if (!mock && (!consumerKey || !consumerSecret)) throw Error('Sandbox consumer credentials are required');
+  const raw: unknown = JSON.parse(env.PROXY_API_KEY_SCOPES_JSON ?? '{}');
+  if (!object(raw)) throw Error('Scope map must be an object');
+  const known = new Set(keys.map(digest));
+  const scopes = new Map<string, Set<string>>();
+  for (const [identity, ids] of Object.entries(raw)) {
+    if (!known.has(identity) || !Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !Object.hasOwn(services, id)) || new Set(ids).size !== ids.length) {
+      throw Error('Invalid scope map');
+    }
+    scopes.set(identity, new Set(ids as string[]));
+  }
+  if (!mock && scopes.size !== known.size) throw Error('Every live key requires explicit scopes');
+  return { mock, keys, scopes, consumerKey, consumerSecret };
 }
 
-export const server=http.createServer(async(req,res)=>{if(req.method==='GET'&&req.url==='/health')return send(res,200,{status:'ok',environment:env,mock,services:Object.keys(services).length});let k=req.headers['x-api-key'];if(req.method==='POST'&&req.url?.startsWith('/v1/kra/')){if(!auth(k))return send(res,401,{detail:'Invalid or missing X-API-Key'});let caller=createHash('sha256').update(k!).digest('hex').slice(0,16);if(!rate(caller))return send(res,429,{detail:'Rate limit exceeded'});return invokeService(req,res,decodeURIComponent(req.url.slice('/v1/kra/'.length)),k!);}if(req.method!=='POST'||!['/v1/pin/verify','/v1/pin/verify-by-id'].includes(req.url??''))return send(res,404,{detail:'Not found'});if(!auth(k))return send(res,401,{detail:'Invalid or missing X-API-Key'});let id=createHash('sha256').update(k!).digest('hex').slice(0,16);if(!rate(id))return send(res,429,{detail:'Rate limit exceeded'});try{let b=await read(req),byId=req.url!.endsWith('verify-by-id');if((process.env.REQUIRE_CONSENT??'true')!=='false'&&b.consent!==true)return send(res,400,{detail:'consent must be true'});let v=String(byId?b.taxpayer_id??'':b.pin??'').trim().toUpperCase();if(v.length<(byId?5:9)||v.length>20||!/^[A-Z0-9]+$/.test(v))return send(res,422,{detail:'Invalid identifier format'});return send(res,200,await lookup(byId,v,String(b.taxpayer_type??'KE').toUpperCase()));}catch(e){if((e as any)?.status===413)return send(res,413,{detail:'Request too large'});if(e instanceof SyntaxError)return send(res,422,{detail:'Invalid JSON'});return send(res,502,{error:{code:'upstream_error',message:'KRA request failed'}});}});
-server.requestTimeout=20000;server.headersTimeout=10000;server.maxHeadersCount=50;
-if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)server.listen(Number(process.env.PORT??8000),()=>console.log('KRA PIN TS listening'));
+class RequestError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+function send(res: ServerResponse, status: number, data: unknown) {
+  res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff', ...(status === 429 ? {'retry-after': '60'} : {}) });
+  res.end(JSON.stringify(data));
+}
+function read(req: IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const media = req.headers['content-type'];
+    if (typeof media !== 'string' || media.split(';')[0].trim().toLowerCase() !== 'application/json') {
+      req.resume(); reject(new RequestError(415, 'JSON content type required')); return;
+    }
+    const chunks: Buffer[] = []; let size = 0; let rejected = false;
+    req.on('data', (chunk: Buffer) => {
+      if (rejected) return;
+      size += chunk.length;
+      if (size > MAX_BODY) { rejected = true; chunks.length = 0; reject(new RequestError(413, 'Request too large')); }
+      else chunks.push(chunk);
+    });
+    req.on('error', () => reject(new RequestError(400, 'Request interrupted')));
+    req.on('end', () => {
+      if (rejected) return;
+      try {
+        const result: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if (!object(result)) throw Error('Expected JSON object');
+        resolve(result);
+      } catch { reject(new RequestError(422, 'Invalid JSON object')); }
+    });
+  });
+}
+function validPayload(id: string, payload: Record<string, unknown>): boolean {
+  const names = Object.keys(payload);
+  if (id === 'authorization') return names.length === 0;
+  if (id === 'fetch-taxpayer-obligations') return names.length === 1 && typeof payload.taxPayerPin === 'string' && /^[A-Za-z0-9]{1,20}$/.test(payload.taxPayerPin);
+  if (id === 'vat-exemption-checker') return names.length === 1 && typeof payload.VatExemptionCertificateNo === 'string' && !!payload.VatExemptionCertificateNo.trim();
+  return true;
+}
+function mockLookup(byId: boolean, value: string) {
+  const found = byId ? value === '00000000' : value === 'A000000000B';
+  return {found, pin: found ? 'A000000000B' : null, taxpayer_name: found ? 'DEMO T*****' : null,
+    environment: 'sandbox', mock: true, raw: null};
+}
+async function boundedToken(response: Response): Promise<{ value: string; expires: number }> {
+  if (!response.ok || !response.body) throw Error('Authorization rejected');
+  const reader = response.body.getReader(); const chunks: Uint8Array[] = []; let size = 0;
+  try {
+    while (true) {
+      const next = await reader.read(); if (next.done) break;
+      size += next.value.length; if (size > MAX_TOKEN) throw Error('Token response too large');
+      chunks.push(next.value);
+    }
+  } finally { await reader.cancel(); }
+  const data: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  if (!object(data) || typeof data.access_token !== 'string' || !data.access_token || data.access_token.length > 8192) throw Error('Invalid token');
+  const ttl = Number(data.expires_in ?? 3600);
+  if (!Number.isFinite(ttl) || ttl <= 0) throw Error('Invalid expiry');
+  return { value: data.access_token, expires: Date.now() + Math.min(ttl, 3600) * 1000 };
+}
+
+export function createServer(config: Config, transport: typeof fetch = fetch): http.Server {
+  const hits = new Map<string, number[]>();
+  let token: { value: string; expires: number } | undefined;
+  let pending: Promise<{ value: string; expires: number }> | undefined;
+  async function authorizeUpstream() {
+    if (token && token.expires > Date.now() + 60_000) return;
+    pending ??= transport('https://sbx.kra.go.ke/v1/token/generate?grant_type=client_credentials', {
+      headers: {authorization: 'Basic ' + Buffer.from(`${config.consumerKey}:${config.consumerSecret}`).toString('base64')},
+      redirect: 'error', signal: AbortSignal.timeout(15_000),
+    }).then(boundedToken);
+    try { token = await pending; } finally { pending = undefined; }
+  }
+  function authorize(identity: string, service: string) {
+    if ((!config.mock || config.scopes.size) && !config.scopes.get(identity)?.has(service)) {
+      throw new RequestError(403, 'Proxy key not authorized for this service');
+    }
+  }
+  const server = http.createServer(async (req, res) => {
+    try {
+      if (req.method === 'GET' && req.url === '/health') return send(res, 200, {status:'ok',environment:'sandbox',mock:config.mock,services:Object.keys(services).length});
+      const url = req.url ?? '';
+      const catalog = url.startsWith('/v1/kra/'), byId = url === '/v1/pin/verify-by-id';
+      if (req.method !== 'POST' || (!catalog && !byId && url !== '/v1/pin/verify')) throw new RequestError(404, 'Not found');
+      const key = req.headers['x-api-key'];
+      if (typeof key !== 'string' || !config.keys.some(k => Buffer.byteLength(k) === Buffer.byteLength(key) && timingSafeEqual(Buffer.from(k), Buffer.from(key)))) throw new RequestError(401, 'Invalid or missing X-API-Key');
+      const identity = digest(key), now = Date.now(), q = (hits.get(identity) ?? []).filter(t => now-t < 60_000);
+      if (q.length >= 30) throw new RequestError(429, 'Rate limit exceeded');
+      q.push(now); hits.set(identity, q);
+      const id = catalog ? url.slice('/v1/kra/'.length) : byId ? 'pin-checker-by-id' : 'pin-checker-by-pin';
+      if (!Object.hasOwn(services, id)) throw new RequestError(404, 'Unknown KRA service');
+      authorize(identity, id);
+      const body = await read(req);
+      if (body.consent !== true) throw new RequestError(400, 'consent must be true');
+      if (catalog) {
+        if (!object(body.payload) || Object.keys(body).some(k => k !== 'consent' && k !== 'payload')) throw new RequestError(422, 'Expected consent and object payload');
+        const idem = req.headers['idempotency-key'];
+        if (services[id] && (typeof idem !== 'string' || !/^[A-Za-z0-9._:-]{16,128}$/.test(idem))) throw new RequestError(400, 'Valid Idempotency-Key required');
+        if (!validPayload(id, body.payload)) throw new RequestError(422, 'Invalid documented payload shape');
+        if (config.mock || id !== 'authorization') throw new RequestError(501, 'Verified upstream contract and subject authority required; live writes unavailable');
+        await authorizeUpstream();
+        return send(res, 200, {authorized: true, token_type: 'Bearer'});
+      }
+      if (!config.mock) throw new RequestError(501, 'Live taxpayer access requires verified contract and subject authority');
+      const value = byId ? body.taxpayer_id : body.pin;
+      const allowed = byId ? ['taxpayer_id','taxpayer_type','consent'] : ['pin','consent'];
+      if (Object.keys(body).some(k => !allowed.includes(k)) || typeof value !== 'string') throw new RequestError(422, 'Invalid identifier');
+      const normalized = value.trim().toUpperCase();
+      const type = body.taxpayer_type ?? 'KE';
+      if (! (byId ? /^[A-Z0-9]{5,20}$/ : /^[A-Z0-9]{9,11}$/).test(normalized) || (byId && (typeof type !== 'string' || !/^[A-Za-z]{2}$/.test(type)))) throw new RequestError(422, 'Invalid identifier');
+      return send(res, 200, mockLookup(byId, normalized));
+    } catch (error) {
+      if (!res.headersSent) send(res, error instanceof RequestError ? error.status : 502,
+        {detail: error instanceof RequestError ? error.message : 'KRA request failed'});
+    }
+  });
+  server.requestTimeout = 20_000; server.headersTimeout = 10_000; server.maxHeadersCount = 50;
+  return server;
+}
+export const server = createServer(loadConfig(process.env));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  server.listen(Number(process.env.PORT ?? '8000'), () => console.log('KRA sandbox template listening'));
+}

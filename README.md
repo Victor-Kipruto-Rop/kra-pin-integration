@@ -1,160 +1,66 @@
-# KRA GavaConnect Integration — Seven-language templates
+# KRA GavaConnect integration templates
 
-> **Release status: NOT PRODUCTION READY — validation required.** See [Production Readiness](PRODUCTION_READINESS.md) for release gates and evidence requirements.
+> **Unofficial, non-production integration toolkit. No live taxpayer service or tax submission is certified or enabled.** [Release gates](PRODUCTION_READINESS.md)
 
-Unofficial, server-side integration templates for the 22 KRA developer-catalog services through approved GavaConnect integrations ([developer.go.ke](https://developer.go.ke)). This project is community software and is not affiliated with or endorsed by the Kenya Revenue Authority. It never scrapes iTax. Check current KRA terms and API documentation before going live.
+Independent backend reference templates for the repository's 22 KRA service identifiers. Use them to build and test your own authorized integration without putting KRA credentials in a browser or mobile application. This community project is not affiliated with KRA and does not scrape iTax.
 
-## Supported server implementations
+## Backends
 
-| Language | Directory | Technology |
+| Runtime | Location | Current runnable scope |
 |---|---|---|
-| Python (reference) | `server/` | FastAPI, httpx |
-| Go | `languages/go/` | Go 1.22+, net/http |
-| Java | `languages/java/` | Java 21, Spring Boot |
-| JavaScript | `languages/javascript/` | Node.js 20+, native HTTP/fetch |
-| TypeScript | `languages/typescript/` | Node.js 20+, strict TypeScript |
-| PHP | `languages/php/` | PHP 8.2+, cURL |
-| Ruby | `languages/ruby/` | Ruby 3.3+, Rack |
+| Python / FastAPI | `server/` | Mock PIN and ID; scoped sandbox token metadata |
+| Go / net/http | `languages/go/` | Mock catalog guard; scoped sandbox token metadata |
+| Java / Spring Boot | `languages/java/` | Mock PIN and ID; scoped sandbox token metadata |
+| JavaScript / Node.js | `languages/javascript/` | Mock PIN and ID; scoped sandbox token metadata |
+| TypeScript / Node.js | `languages/typescript/` | Mock PIN and ID; scoped sandbox token metadata |
+| PHP | `languages/php/` | Mock PIN and ID; scoped sandbox token metadata |
+| Ruby / Rack | `languages/ruby/` | Mock PIN and ID; scoped sandbox token metadata |
+| C# / ASP.NET Core | `languages/dotnet/` | Offline mock PIN/ID and catalog guards only |
+| Rust / Axum | `languages/rust/` | Offline mock PIN/ID and catalog guards only |
 
-Every language is an independent server application and calls KRA directly. The other services do not proxy through Python.
+All nine recognize the same 22 catalog IDs. This is **route coverage**, not 22 operational KRA integrations. The mapping inventory includes two request examples from supplied Postman material; the remaining 19 nonauthorization paths are intentionally blank. Current implementations reject live taxpayer reads and writes (HTTP 501), including when path mappings are configured. OAuth metadata is only returned by the seven original runtimes in a configured, scoped sandbox; Rust and .NET are mock-only.
 
-## Shared API
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/health` | Health and environment |
-| POST | `/v1/kra/{service-id}` | Invoke any of the 22 catalog services |
-| POST | `/v1/pin/verify` | Legacy convenience route in Python, Java, JavaScript, TypeScript, PHP and Ruby |
-| POST | `/v1/pin/verify-by-id` | Legacy convenience route in Python, Java, JavaScript, TypeScript, PHP and Ruby |
-
-Protected routes require `X-API-Key` and `consent: true` by default. Success response shape:
-
-```json
-{"found":true,"pin":"A000000000B","taxpayer_name":"DEMO T*****","environment":"sandbox","mock":true,"raw":null}
-```
-
-Example request:
+## Local example (Python)
 
 ```bash
-curl -X POST http://localhost:8000/v1/pin/verify \
-  -H "X-API-Key: dev-key" -H "Content-Type: application/json" \
+cd server
+python3.12 -m venv .venv
+. .venv/bin/activate
+pip install --require-hashes -r requirements-dev.lock
+export KRA_ENVIRONMENT=sandbox KRA_MOCK=true
+export PROXY_API_KEYS="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+uvicorn app.asgi:app --host 127.0.0.1 --port 8000
+```
+
+In another shell with the same disposable key exported:
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/pin/verify \
+  -H "X-API-Key: $PROXY_API_KEYS" -H 'Content-Type: application/json' \
   -d '{"pin":"A000000000B","consent":true}'
 ```
 
-## Run locally
+Synthetic data only. `A000000000B` and `00000000` are local fixtures, not real taxpayer records. A PIN lookup is not proof of identity or tax compliance. Each language has its own setup guide, Dockerfile and test suite. The local Compose files bind to loopback only.
 
-Start with one implementation at a time. Set `KRA_MOCK=true` and a non-empty `PROXY_API_KEYS`. Legacy PIN convenience routes in Python, Java, JavaScript, TypeScript, PHP and Ruby have demo values `A000000000B` and `00000000`. The Go template exposes the catalog dispatcher; generic catalog calls return 501 in mock mode rather than fabricating results.
+## Shared API and safety model
 
-- Python: follow [docs/getting-started.md](docs/getting-started.md).
-- Go: `cd languages/go && go test ./... && go run .`
-- Java: `cd languages/java && mvn test && mvn spring-boot:run`
-- JavaScript: `cd languages/javascript && npm test && npm start`
-- TypeScript: `cd languages/typescript && npm install && npm test && npm start`
-- PHP: `cd languages/php && composer install && composer test`; serve with `php -S 127.0.0.1:8000 -t public`.
-- Ruby: `cd languages/ruby && bundle install && bundle exec rspec && bundle exec rackup`.
+- `GET /health` reports process health and mock/sandbox status, not KRA connectivity.
+- `POST /v1/pin/verify` and `/v1/pin/verify-by-id`: synthetic fixtures where supported.
+- `POST /v1/kra/{service-id}`: explicit boolean consent and `{ "payload": {} }`; mutations also require an idempotency header. Unverified operations are blocked and never produce fabricated filing or payment success.
+- API keys are caller secrets. Scope configuration is `PROXY_API_KEY_SCOPES_JSON`: JSON object mapping SHA256 hex digest of the exact raw API key to an array of catalog IDs. Live authorization requires an explicit grant; Rust/.NET require scopes even for mock. Scope alone does not establish taxpayer authority.
+- Bounded request handling, process-local rate limits, no-store responses, redacted errors and no raw KRA payload sharing. Process-local controls are not distributed production protections.
+- In the Python synthetic OSCU test harness, a SQLite reservation journal binds operation payload and tenant headers, persists digest/state only, and does not automatically retry pending/unknown reservations. It is **not** a released distributed idempotency service; real mutations stay disabled.
 
-Copy each language's `.env.example` to `.env` or export variables in your shell/deployment secret manager. Never commit real credentials.
+[Shared API contract](contracts/openapi.yaml) · [catalog](contracts/kra-services.json) · [contract status](docs/kra-service-contract-status.md) · [OSCU inventory](contracts/etims-oscu-direct.endpoints.json)
 
-## Complete 22-service GavaConnect catalog
+## Validation
 
-Stable proxy IDs and operation classes are defined in `contracts/kra-services.json`.
+`python scripts/validate-catalog.py` checks the catalog, mapping provenance allowlist, schemas and runtime registrations. `python scripts/run-contract.py --legacy --cwd languages/javascript -- node src/server.js` launches a disposable mock instance and exercises the same synthetic HTTP cases across all 22 catalog operations, then stops it. Omit `--legacy` for Go. No external KRA operation is tested by these checks.
 
-| # | KRA service | Proxy service ID | Operation |
-|---:|---|---|---|
-| 1 | Authorization | authorization | Authentication |
-| 2 | PIN Checker by PIN | pin-checker-by-pin | Read |
-| 3 | PIN Checker BY ID | pin-checker-by-id | Read |
-| 4 | Fetch Taxpayer Obligations | fetch-taxpayer-obligations | Read |
-| 5 | Know KRA Tax Service Office | know-kra-tax-service-office | Read |
-| 6 | Tax Compliance Certificate Application | tax-compliance-certificate-application | Mutating |
-| 7 | Tax Compliance Certificate Checker | tax-compliance-certificate-checker | Read |
-| 8 | VAT Exemption Checker | vat-exemption-checker | Read |
-| 9 | IT Exemption checker | it-exemption-checker | Read |
-| 10 | NIL Return Filling | nil-return-filing | Mutating |
-| 11 | TOT Return Filing | tot-return-filing | Mutating |
-| 12 | Income Tax Withholding PRN Generation | income-tax-withholding-prn-generation | Mutating |
-| 13 | VAT Withholding PRN Generation | vat-withholding-prn-generation | Mutating |
-| 14 | Rental Withholding PRN Generation | rental-withholding-prn-generation | Mutating |
-| 15 | Excise License Checker By Pin | excise-license-checker-by-pin | Read |
-| 16 | Excise License Checker By Certificate Number | excise-license-checker-by-certificate-number | Read |
-| 17 | Customs Declaration Status Checker | customs-declaration-status-checker | Read |
-| 18 | Customs Tax Calculator | customs-tax-calculator | Read/calculation |
-| 19 | Import Certificate Checker by PIN | import-certificate-checker-by-pin | Read |
-| 20 | Import Certificate Checker by Cert Number | import-certificate-checker-by-cert-number | Read |
-| 21 | Invoice Checker | invoice-checker | Read |
-| 22 | eTIMS OSCU Integrator Automated Testing | etims-oscu-integrator-automated-testing | GavaConnect catalog operation |
+See [feature parity](FEATURE_PARITY.md), [security](docs/security.md), [compliance](docs/compliance.md), [production readiness](PRODUCTION_READINESS.md), [development status](IMPLEMENTATION_STATUS.md) and [contributing](CONTRIBUTING.md).
 
-### Unified invocation contract
+## Official integration prerequisites
 
-Every language exposes `POST /v1/kra/{service-id}`, protected by `X-API-Key`:
+Register through [KRA's developer portal](https://developer.go.ke/), get the current service specifications and app subscriptions, verify request/response schemas and permissions, and test with authorized synthetic sandbox data. Separate OSCU integration requires [KRA testing and certification](https://www.kra.go.ke/business/etims-electronic-tax-invoice-management-system/learn-about-etims/etims-system-to-system-integration). Never guess APIs or assume approval. Production startup is deliberately rejected until a reviewed release changes that policy with evidence.
 
-```json
-{
-  "consent": true,
-  "payload": {"service-specific": "fields come from the official KRA specification"}
-}
-```
-
-Mutating operations (TCC application, NIL/TOT filing, the three withholding PRN generators and eTIMS OSCU automated testing) require an `Idempotency-Key` header of 16–128 characters. Mock mode does not fabricate successful filing, application or PRN responses; unsupported mappings return HTTP 501.
-
-### Explicit upstream mappings
-
-Set `KRA_SERVICE_PATHS_JSON` to a JSON object mapping service IDs to exact paths from the current official KRA GavaConnect API documentation. Optionally set `KRA_SERVICE_METHODS_JSON` (default POST; GET and POST, according to the official service specification). An empty mapping is safe by default and returns 501 rather than guessing endpoint paths. Authorization uses the existing server-side OAuth client-credentials flow.
-
-Example structure only — these are placeholders, not real KRA paths:
-
-```json
-{
-  "pin-checker-by-pin": "/REPLACE_WITH_OFFICIAL_PATH",
-  "nil-return-filing": "/REPLACE_WITH_OFFICIAL_PATH",
-  "invoice-checker": "/REPLACE_WITH_OFFICIAL_PATH"
-}
-```
-
-## Separate direct eTIMS OSCU API
-
-The supplied Postman collection also documents **23 direct OSCU sandbox POST operations** at `https://sbx.kra.go.ke/etims-oscu/api/v1`. This is not the GavaConnect catalog endpoint above and is not wired into the seven-language dispatcher. See [direct OSCU integration notes](docs/etims-oscu-direct-integration.md) and the [machine-readable endpoint inventory](contracts/etims-oscu-direct.endpoints.json).
-
-The inventory captures the token endpoint, methods, paths and header context. A separate Python direct-OSCU sandbox adapter is now implemented; formal request/response schemas, live sandbox tests and applicable certification are still outstanding. The supplied collection contains malformed sample JSON and one malformed sales property; see the integration notes. Never reuse GavaConnect bearer tokens or proxy API keys for the direct OSCU host.
-
-
-### Direct OSCU adapter (Python reference)
-
-The Python server now exposes `POST /v1/etims/oscu/{operation_id}` when `ETIMS_OSCU_ENABLED=true`. Configure the separate sandbox application credentials and app ID in server environment variables; supply tenant context using `X-ETIMS-TIN`, `X-ETIMS-BHF-ID`, and `X-ETIMS-CMC-KEY`. Write operations require an `Idempotency-Key`. This adapter is sandbox-only, separate from GavaConnect, and has not yet been verified against live KRA sandbox credentials. See [direct OSCU integration notes](docs/etims-oscu-direct-integration.md).
-
-## KRA setup and verification
-
-1. Register at [developer.go.ke](https://developer.go.ke), create the developer application and subscribe to each KRA API your product needs.
-2. Obtain the current specification for every subscribed service, including method, path, request/response schemas, scopes and error codes.
-3. Configure sandbox credentials securely and test each read-only and mutating operation separately.
-4. For direct OSCU device-protocol integration, follow the separate KRA OSCU sandbox and certification process.
-5. Request production access from KRA and use separately issued production credentials.
-
-The PIN-specific legacy routes still contain example response mappings; confirm them against sandbox. Do not claim sandbox or production verification until it has actually succeeded.
-
-## Security and limitations
-
-- Consumer keys/secrets belong only on the server. Never embed them in browser or mobile applications.
-- Use TLS, high-entropy proxy API keys, secret management and rotation.
-- Do not log full PINs, national IDs, credentials, tokens or raw KRA payloads.
-- Collect and validate taxpayer consent in the calling application.
-- In-memory token caches and rate limiters are process-local. Use Redis or gateway enforcement for multiple replicas.
-- A PIN match is not proof of identity or tax compliance.
-- Mock tests are not KRA certification. Production use is subject to KRA approval and current terms.
-
-## Documentation
-
-- [Architecture](docs/architecture.md)
-- [OpenAPI contract](contracts/openapi.yaml)
-- [KRA 22-service integration guide](docs/kra-catalog-integration.md)
-- [Direct eTIMS OSCU integration](docs/etims-oscu-direct-integration.md)
-- [Direct OSCU endpoint inventory](contracts/etims-oscu-direct.endpoints.json)
-- [Language guides](docs/language-guides/README.md)
-- [Security](docs/security.md)
-- [Production readiness assessment](PRODUCTION_READINESS.md)
-- [Compliance](docs/compliance.md)
-- [Repository audit](AUDIT.md)
-- [Implementation plan](IMPLEMENTATION_PLAN.md)
-- [Feature parity](FEATURE_PARITY.md)
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). MIT license.
+MIT license.

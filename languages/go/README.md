@@ -1,15 +1,40 @@
 # Go service
 
-Go 1.22+ standard-library HTTP service. Run `go test ./...` then `go run .`. Configure variables from `.env.example`; mock PIN is `A000000000B`, mock ID `00000000`. Independent KRA integration. In-memory cache/rate limit is per process. Confirm KRA response mappings in sandbox before production.
+Go 1.22+ standard-library HTTP service. Run `go test ./...` then `go run .`.
+Export the variables from `.env.example` in your environment; do not commit secrets.
+Use mock mode by default. Mock catalog calls intentionally return 501 instead of
+fabricating successful KRA operations. There is no mock PIN lookup in this Go
+template.
 
-## Full KRA catalog (22 services)
+## Catalog and authorization
 
-This template exposes POST /v1/kra/{service-id} for every service in the shared catalog. See the root README and contracts/kra-services.json for the complete ID list. Send X-API-Key and JSON { "consent": true, "payload": { ... } }. Mutating services require an Idempotency-Key header (16–128 characters).
+All 22 catalog service identifiers are recognized by `POST /v1/kra/{service-id}`.
+Send a proxy `X-API-Key` and JSON `{"consent":true,"payload":{...}}`.
+Mutating services require an Idempotency-Key of 16–128 characters, but **all
+mutating operations are disabled** until durable distributed idempotency,
+tenant authorization and upstream outcome reconciliation are implemented and
+verified. Concurrent writes never reach KRA. Production startup is disabled.
 
-Configure KRA_SERVICE_PATHS_JSON and optionally KRA_SERVICE_METHODS_JSON from the current approved KRA API specifications. The adapter intentionally returns HTTP 501 for missing mappings instead of inventing upstream URLs or payloads. Mock mode also returns 501 for these real operations; it does not fake successful filings, TCC applications or PRNs.
+For a restricted, approved single-tenant sandbox authorization probe only:
 
-For eTIMS OSCU automated testing, set KRA_ETIMS_BASE_URL to the exact HTTPS KRA host assigned in the official OSCU documentation/approval. The eTIMS service is not assumed to share the GavaConnect API host. Service-specific request/response schemas and live sandbox verification remain release gates.
+- Select `KRA_MOCK=false` and use an authorized sandbox consumer credential.
+- Configure high-entropy proxy keys (at least 32 characters). Map each key's
+  full SHA-256 hexadecimal digest to an explicit array of permitted service IDs
+  in `PROXY_API_KEY_SCOPES_JSON`. No wildcard scope is supported. Example shape:
+  `{"<64-character-key-digest>":["pin-checker-by-pin"]}`.
+- Populate both `KRA_SERVICE_PATHS_JSON` and `KRA_SERVICE_METHODS_JSON` only
+  with verified KRA sandbox contract mappings; missing or unsafe values return
+  501. Even correctly mapped generic reads remain disabled (501) until the
+  official request/response contract and taxpayer authorization are verified.
+  The direct OSCU adapter is not implemented in Go.
+- Request and upstream response bodies are bounded, redirects are refused,
+  upstream error bodies are not relayed, and responses are marked no-store.
+  No raw taxpayer response relay exists.
+  The authorization service keeps upstream bearer tokens server-side.
 
-### Upstream method and authorization safety
-
-The public proxy endpoint is always POST. Each verified KRA mapping may use GET (payload fields become query parameters) or POST (payload is sent as JSON); GET is rejected for mutating operations. The `authorization` catalog operation obtains the KRA bearer token internally and returns only authorization status metadata. The raw token is never returned to API clients.
+Service scope alone is not taxpayer consent or tenant-level authorization.
+Do not expose this template to the public or process real taxpayer details
+without verified identity/authorization, audited request and response schemas,
+lawful processing and approved KRA terms. No generic live read is currently enabled. Rate limiting and token
+caching remain local to each process. Use a shared enforcement architecture
+before any authorized multi-replica deployment.

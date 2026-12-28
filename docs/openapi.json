@@ -1,57 +1,151 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "KRA PIN Integration Template",
-    "description": "Unofficial server-side proxy for KRA GavaConnect PIN checks.",
-    "version": "0.1.0"
+    "title": "KRA GavaConnect Multi-service Integration Proxy",
+    "version": "2.0.0",
+    "description": "Language-neutral sandbox template contract for 22 catalog IDs. Synthetic PIN routes are supported where implemented. Unverified taxpayer reads and writes are blocked. Scoped OAuth metadata is supported only by listed runtimes.\n"
   },
+  "servers": [
+    {
+      "url": "http://localhost:8000"
+    }
+  ],
   "paths": {
     "/health": {
       "get": {
-        "tags": [
-          "meta"
-        ],
-        "summary": "Health",
-        "operationId": "health_health_get",
+        "security": [],
         "responses": {
           "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Health Health Get"
+            "description": "Service health"
+          }
+        }
+      }
+    },
+    "/v1/kra/{serviceId}": {
+      "post": {
+        "operationId": "invokeKraCatalogService",
+        "summary": "Invoke one of the 22 KRA catalog services",
+        "description": "All requests require explicit taxpayer consent and scoped authentication. Unverified taxpayer reads and mutations fail closed with 501. Mutating requests must carry an idempotency key. Scoped sandbox authorization may return metadata only; never a bearer token. Rust and C# are offline only.\n",
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "authorization",
+                "pin-checker-by-pin",
+                "pin-checker-by-id",
+                "fetch-taxpayer-obligations",
+                "know-kra-tax-service-office",
+                "tax-compliance-certificate-application",
+                "tax-compliance-certificate-checker",
+                "vat-exemption-checker",
+                "it-exemption-checker",
+                "nil-return-filing",
+                "tot-return-filing",
+                "income-tax-withholding-prn-generation",
+                "vat-withholding-prn-generation",
+                "rental-withholding-prn-generation",
+                "excise-license-checker-by-pin",
+                "excise-license-checker-by-certificate-number",
+                "customs-declaration-status-checker",
+                "customs-tax-calculator",
+                "import-certificate-checker-by-pin",
+                "import-certificate-checker-by-cert-number",
+                "invoice-checker",
+                "etims-oscu-integrator-automated-testing"
+              ]
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Required for filing, certificate application, PRN generation and eTIMS testing operations.",
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "consent",
+                  "payload"
+                ],
+                "properties": {
+                  "consent": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "payload": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
                 }
               }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Scoped sandbox authorization metadata only (supported runtimes)"
+          },
+          "400": {
+            "description": "Consent missing or idempotency key required"
+          },
+          "409": {
+            "description": "Idempotency key was reused with a different payload"
+          },
+          "401": {
+            "description": "Invalid proxy key"
+          },
+          "403": {
+            "description": "Service scope denied"
+          },
+          "404": {
+            "description": "Unknown service"
+          },
+          "413": {
+            "description": "Request body too large"
+          },
+          "422": {
+            "description": "Invalid request body"
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "501": {
+            "description": "Unverified contract or operation blocked; no upstream taxpayer call"
+          },
+          "502": {
+            "description": "KRA upstream error"
+          },
+          "504": {
+            "description": "KRA upstream timeout"
           }
         }
       }
     },
     "/v1/pin/verify": {
       "post": {
-        "tags": [
-          "pin"
-        ],
-        "summary": "Verify Pin",
-        "operationId": "verify_pin_v1_pin_verify_post",
-        "parameters": [
+        "deprecated": true,
+        "security": [
           {
-            "name": "x-api-key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
+            "ApiKey": []
           }
         ],
         "requestBody": {
@@ -59,58 +153,59 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PinVerifyRequest"
+                "type": "object",
+                "required": [
+                  "pin",
+                  "consent"
+                ],
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VerifyResponse"
-                }
-              }
-            }
+            "description": "Synthetic PIN lookup result"
+          },
+          "501": {
+            "description": "Live taxpayer access gated"
+          },
+          "400": {
+            "description": "Consent missing"
+          },
+          "401": {
+            "description": "Invalid API key"
+          },
+          "403": {
+            "description": "Service scope denied"
           },
           "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "502": {
+            "description": "Upstream error"
           }
         }
       }
     },
     "/v1/pin/verify-by-id": {
       "post": {
-        "tags": [
-          "pin"
-        ],
-        "summary": "Verify Pin By Id",
-        "operationId": "verify_pin_by_id_v1_pin_verify_by_id_post",
-        "parameters": [
+        "deprecated": true,
+        "security": [
           {
-            "name": "x-api-key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Api-Key"
-            }
+            "ApiKey": []
           }
         ],
         "requestBody": {
@@ -118,199 +213,65 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PinByIdRequest"
+                "type": "object",
+                "required": [
+                  "taxpayer_id",
+                  "consent"
+                ],
+                "properties": {
+                  "taxpayer_id": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 20
+                  },
+                  "taxpayer_type": {
+                    "type": "string",
+                    "default": "KE"
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VerifyResponse"
-                }
-              }
-            }
+            "description": "Synthetic PIN lookup result"
+          },
+          "501": {
+            "description": "Live taxpayer access gated"
+          },
+          "400": {
+            "description": "Consent missing"
+          },
+          "401": {
+            "description": "Invalid API key"
+          },
+          "403": {
+            "description": "Service scope denied"
           },
           "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "502": {
+            "description": "Upstream error"
           }
         }
       }
     }
   },
   "components": {
-    "schemas": {
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
-      },
-      "PinByIdRequest": {
-        "properties": {
-          "taxpayer_id": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 5,
-            "pattern": "^[A-Za-z0-9]+$",
-            "title": "Taxpayer Id"
-          },
-          "taxpayer_type": {
-            "type": "string",
-            "pattern": "^[A-Za-z]{2}$",
-            "title": "Taxpayer Type",
-            "default": "KE"
-          },
-          "consent": {
-            "type": "boolean",
-            "title": "Consent",
-            "default": false
-          }
-        },
-        "type": "object",
-        "required": [
-          "taxpayer_id"
-        ],
-        "title": "PinByIdRequest"
-      },
-      "PinVerifyRequest": {
-        "properties": {
-          "pin": {
-            "type": "string",
-            "maxLength": 20,
-            "title": "Pin",
-            "examples": [
-              "A000000000B"
-            ]
-          },
-          "consent": {
-            "type": "boolean",
-            "title": "Consent",
-            "description": "True when the taxpayer has agreed to this verification (Data Protection Act, 2019).",
-            "default": false
-          }
-        },
-        "type": "object",
-        "required": [
-          "pin"
-        ],
-        "title": "PinVerifyRequest"
-      },
-      "ValidationError": {
-        "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
-        },
-        "type": "object",
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
-      },
-      "VerifyResponse": {
-        "properties": {
-          "found": {
-            "type": "boolean",
-            "title": "Found"
-          },
-          "pin": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pin"
-          },
-          "taxpayer_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Taxpayer Name",
-            "description": "As returned by KRA (usually masked)."
-          },
-          "environment": {
-            "type": "string",
-            "title": "Environment"
-          },
-          "mock": {
-            "type": "boolean",
-            "title": "Mock",
-            "default": false
-          },
-          "raw": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Raw",
-            "description": "Only when INCLUDE_RAW_RESPONSE=true."
-          }
-        },
-        "type": "object",
-        "required": [
-          "found",
-          "environment"
-        ],
-        "title": "VerifyResponse"
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
       }
     }
   }

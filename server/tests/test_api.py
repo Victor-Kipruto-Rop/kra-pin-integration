@@ -48,10 +48,9 @@ def test_consent_is_required(client):
     assert r.status_code == 400
 
 
-def test_consent_can_be_disabled():
-    with TestClient(make_app(require_consent=False)) as c:
-        r = c.post("/v1/pin/verify", json={"pin": "A000000000B"}, headers=KEY)
-        assert r.status_code == 200
+def test_consent_cannot_be_disabled():
+    with pytest.raises(ConfigError):
+        make_app(require_consent=False)
 
 
 def test_strict_format_rejects_bad_pin():
@@ -61,9 +60,7 @@ def test_strict_format_rejects_bad_pin():
 
 
 def test_verify_by_id(client):
-    r = client.post(
-        "/v1/pin/verify-by-id", json={"taxpayer_id": "00000000", "consent": True}, headers=KEY
-    )
+    r = client.post("/v1/pin/verify-by-id", json={"taxpayer_id": "00000000", "consent": True}, headers=KEY)
     assert r.status_code == 200 and r.json()["found"] is True
 
 
@@ -101,42 +98,89 @@ def test_unsafe_configuration_refuses_to_start(overrides):
         validate_settings(Settings(**overrides))
 
 
-def test_local_dev_can_run_unauthenticated():
-    validate_settings(Settings(mock=True, allow_unauthenticated=True))
+def test_local_dev_cannot_run_unauthenticated():
+    with pytest.raises(ConfigError):
+        validate_settings(Settings(mock=True, allow_unauthenticated=True))
 
-@pytest.mark.parametrize('service_id', [
-    'authorization','pin-checker-by-pin','pin-checker-by-id','fetch-taxpayer-obligations',
-    'know-kra-tax-service-office','tax-compliance-certificate-application',
-    'tax-compliance-certificate-checker','vat-exemption-checker','it-exemption-checker',
-    'nil-return-filing','tot-return-filing','income-tax-withholding-prn-generation',
-    'vat-withholding-prn-generation','rental-withholding-prn-generation',
-    'excise-license-checker-by-pin','excise-license-checker-by-certificate-number',
-    'customs-declaration-status-checker','customs-tax-calculator','import-certificate-checker-by-pin',
-    'import-certificate-checker-by-cert-number','invoice-checker','etims-oscu-integrator-automated-testing',
-])
+
+@pytest.mark.parametrize(
+    "service_id",
+    [
+        "authorization",
+        "pin-checker-by-pin",
+        "pin-checker-by-id",
+        "fetch-taxpayer-obligations",
+        "know-kra-tax-service-office",
+        "tax-compliance-certificate-application",
+        "tax-compliance-certificate-checker",
+        "vat-exemption-checker",
+        "it-exemption-checker",
+        "nil-return-filing",
+        "tot-return-filing",
+        "income-tax-withholding-prn-generation",
+        "vat-withholding-prn-generation",
+        "rental-withholding-prn-generation",
+        "excise-license-checker-by-pin",
+        "excise-license-checker-by-certificate-number",
+        "customs-declaration-status-checker",
+        "customs-tax-calculator",
+        "import-certificate-checker-by-pin",
+        "import-certificate-checker-by-cert-number",
+        "invoice-checker",
+        "etims-oscu-integrator-automated-testing",
+    ],
+)
 def test_all_catalog_routes_are_registered_in_mock_mode(client, service_id):
-    response = client.post(f'/v1/kra/{service_id}', json={'consent': True, 'payload': {}}, headers={**KEY, 'Idempotency-Key': 'test-idempotency-key-0001'})
+    response = client.post(
+        f"/v1/kra/{service_id}",
+        json={
+            "consent": True,
+            "payload": {"taxPayerPin": "A000000000B"}
+            if service_id == "fetch-taxpayer-obligations"
+            else {"VatExemptionCertificateNo": "demo"}
+            if service_id == "vat-exemption-checker"
+            else {},
+        },
+        headers={**KEY, "Idempotency-Key": "test-idempotency-key-0001"},
+    )
     assert response.status_code == 501
-    assert 'mock' in response.text.lower() or 'mapping' in response.text.lower()
+    assert "mock" in response.text.lower() or "mapping" in response.text.lower()
 
 
-def test_catalog_idempotency_replays_same_payload_and_rejects_conflicts():
-    class CatalogClient:
-        def __init__(self):
-            self.calls = 0
-        async def invoke_catalog_service(self, service_id, payload):
-            self.calls += 1
-            return {"service": service_id, "accepted": True}
+def test_live_catalog_mutations_are_gated():
+    import hashlib
+    import json
+
+    class NeverCalled:
+        async def invoke_catalog_service(self, *_):
+            pytest.fail("unverified upstream must not be invoked")
+
         async def aclose(self):
-            return None
+            pass
 
-    fake = CatalogClient()
-    app = create_app(Settings(mock=False, proxy_api_keys=("test-key",), pin_key="consumer", pin_secret="secret"), client=fake)
-    headers = {**KEY, "Idempotency-Key": "idempotency-test-0001"}
+    grants = json.dumps(
+        {hashlib.sha256(b"synthetic-testing-key-0123456789012345").hexdigest(): ["nil-return-filing"]}
+    )
+    app = create_app(
+        Settings(
+            mock=False,
+            proxy_api_keys=("synthetic-testing-key-0123456789012345",),
+            proxy_scopes_json=grants,
+            pin_key="consumer",
+            pin_secret="secret",
+        ),
+        client=NeverCalled(),
+    )
+    headers = {
+        "X-API-Key": "synthetic-testing-key-0123456789012345",
+        "Idempotency-Key": "idempotency-test-0001",
+    }
     with TestClient(app) as c:
-        first = c.post("/v1/kra/nil-return-filing", json={"consent": True, "payload": {"period": "2026"}}, headers=headers)
-        replay = c.post("/v1/kra/nil-return-filing", json={"consent": True, "payload": {"period": "2026"}}, headers=headers)
-        conflict = c.post("/v1/kra/nil-return-filing", json={"consent": True, "payload": {"period": "2025"}}, headers=headers)
-    assert first.status_code == replay.status_code == 200
-    assert conflict.status_code == 409
-    assert fake.calls == 1
+        response = c.post("/v1/kra/nil-return-filing", json={"consent": True, "payload": {}}, headers=headers)
+        assert response.status_code == 501
+        assert (
+            c.post(
+                "/v1/kra/authorization", json={"consent": True, "payload": {}}, headers=headers
+            ).status_code
+            == 403
+        )
