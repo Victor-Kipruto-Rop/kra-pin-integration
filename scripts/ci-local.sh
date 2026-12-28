@@ -16,9 +16,9 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 python3 scripts/run-contract.py --cwd languages/go -- "$work/kra-go"
 (cd languages/java && mvn -B package)
 python3 scripts/run-contract.py --legacy --cwd languages/java -- java -jar target/kra-pin-service-1.0.0.jar
-(cd languages/javascript && npm ci --ignore-scripts && npm test && npm audit --audit-level high)
+(cd languages/javascript && npm ci --ignore-scripts && npm test && node fixture-review/conformance.js && npm audit --audit-level high)
 python3 scripts/run-contract.py --legacy --cwd languages/javascript -- node src/server.js
-(cd languages/typescript && npm ci --ignore-scripts && npm test && npm audit --audit-level high)
+(cd languages/typescript && npm ci --ignore-scripts && npm test && node_modules/.bin/tsc -p fixture-review/tsconfig.json && node dist/fixture-review/conformance.js && cmp dist/fixture-review/conformance.js ../javascript/fixture-review/conformance.js && npm audit --audit-level high)
 python3 scripts/run-contract.py --legacy --cwd languages/typescript -- node dist/server.js
 (cd languages/php && composer install --no-interaction && composer audit --locked && composer test)
 python3 scripts/run-contract.py --legacy --cwd languages/php -- php -S '127.0.0.1:{port}' -t public public/index.php
@@ -26,6 +26,6 @@ python3 scripts/run-contract.py --legacy --cwd languages/php -- php -S '127.0.0.
 python3 scripts/run-contract.py --legacy --cwd languages/ruby -- bundle exec rackup -o 127.0.0.1 -p '{port}'
 (cd languages/rust && cargo fmt --check && cargo test --locked && cargo build --release --locked && python3 tests/smoke.py)
 python3 scripts/run-contract.py --legacy --cwd languages/rust -- ./target/release/kra-proxy
-(cd languages/dotnet && dotnet build -c Release && dotnet run --project tests/OscuSmoke/OscuSmoke.csproj -c Release && python3 tests/smoke.py)
+(cd languages/dotnet && dotnet build -c Release && dotnet run --project tests/OscuSmoke/OscuSmoke.csproj -c Release && dotnet run --project tests/Phase2Review/Phase2Review.csproj -c Release && python3 tests/smoke.py)
 python3 scripts/run-contract.py --legacy --cwd languages/dotnet -- dotnet bin/Release/net10.0/KraProxy.dll
 echo 'All synthetic language contract checks passed. No production or KRA certification implied.'

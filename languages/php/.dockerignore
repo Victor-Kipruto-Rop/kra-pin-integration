@@ -11,3 +11,5 @@
 **/.coverage
 **/coverage
 **/tmp
+offline/
+tests/OfflineReviewTest.php

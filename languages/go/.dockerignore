@@ -11,3 +11,5 @@
 **/.coverage
 **/coverage
 **/tmp
+offline_review/
+cmd/offline-review/

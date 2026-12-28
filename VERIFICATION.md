@@ -56,3 +56,43 @@ inventory and OSCU parity checks passed. New fixture code is independent of
 server deployments; no changes to any of the nine runtime paths, no outbound
 KRA calls, no live provider response evidence and no cross-language
 implementation claim for the three new projections. CI and Docker remain gates.
+
+## Phase 2 cross-language conformance follow-up
+
+All 22 catalog ID pages were reviewed: 21 non-OSCU public example field
+inventories plus the separate OSCU collection guide. See
+[redacted field evidence](contracts/phase2-public-field-evidence.json) and
+[review details](docs/phase2-contract-review.md). No real sample identifier,
+credential, taxpayer response or tax-rate claim is committed as a contract.
+This does not establish complete current provider schemas.
+
+The 52 shared portable synthetic vectors passed in each of nine language
+templates: 468 language/vector evaluations, with Python cross-version
+verification on 3.10.22, 3.11.18 and 3.12.16. Actual native checks:
+
+- Python: 52 vectors plus five malformed/oversized checks on each version;
+  lint and static catalog/inventory/OSCU checks passed.
+- Go 1.26.12: suite with race detection, vet, 52-vector CLI,
+  ten malformed request/response cases and additional strict regressions.
+- Java 21: full offline Maven package, 74 tests (57 new offline tests
+  including all 52 vectors and five malformed cases), no failures/skips.
+- Node 24.24.0 JavaScript and TypeScript: 52 vectors, nine malformed JSON
+  checks, four additional boundary/date checks each; strict TypeScript
+  compilation and generated JavaScript byte-for-byte match passed.
+- PHP 8.4.27: 82 PHPUnit tests, 128 assertions; includes 52 shared vectors,
+  malformed and status/escaped-key checks.
+- Ruby 3.3.8: 74 frozen RSpec examples, zero failures; includes 52 vectors
+  plus five malformed checks.
+- Rust 1.89.0: ten locked offline tests, 52 shared vectors inside one
+  integration test, raw/error/status/date checks, formatting verified.
+- .NET 10.0.405: 52 native vectors, five malformed cases, six extra strict
+  tests; 430 OSCU assertions and shared/HTTP mock smoke verification also
+  passed. Local web publish excluded the fixture project and data.
+
+The previous Python-only statement in the earlier follow-up is superseded.
+JavaScript is generated from TypeScript (not independently authored); other
+native evaluators have no Python coupling. All are isolated from runtime
+dispatch. No new production dependencies. Public field evidence includes
+unresolved shape and code discrepancies. Complete provider-approved schemas,
+actual authorization, live sandbox verification, the outstanding exact
+hosted CI/image evidence, and other release gates remain mandatory.

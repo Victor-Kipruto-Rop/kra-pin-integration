@@ -20,6 +20,21 @@ for service in inventory["services"]:
     assert record["source"] == service["documentation_url"]
     assert record["endpoints"] == service["observed_endpoints"]
     assert record["live_enabled"] is False
+evidence = json.loads((ROOT / "contracts/phase2-public-field-evidence.json").read_text())
+records = evidence["services"]
+assert len(records) == 22 and {r["id"] for r in records} == set(review)
+assert sum(r["review"] == "public_example_fields" for r in records) == 21
+assert sum(r["review"] == "separate_collection_guide" for r in records) == 1
+for record in records:
+    service = review[record["id"]]
+    assert record["documentation_url"] == service["source"]
+    assert record["observed_endpoints"] == service["endpoints"]
+    assert record["live_enabled"] is False
+    assert record["request_fields"] and record["response_fields"] and record["unresolved"]
+    assert (
+        record["review"] != "separate_collection_guide"
+        or record["id"] == "etims-oscu-integrator-automated-testing"
+    )
 fixture = json.loads((ROOT / "contracts/fixtures/phase2-vectors.json").read_text())
 assert fixture["synthetic_only"] is True and fixture["version"] == "2026-12-28.fixture.1"
 vectors = fixture["vectors"]
@@ -37,6 +52,7 @@ for raw in (b'{"k":1,"k":2}', b"[]", b'{"k":Infinity}', b"{" + b" " * 65536 + b"
         pass
     else:
         raise AssertionError("Invalid raw fixture accepted")
+print("21 public field reviews and separate OSCU collection guide validated.")
 print(
     f"{len(vectors)} portable synthetic vectors passed; "
     "5 malformed/oversized cases rejected; zero live services."

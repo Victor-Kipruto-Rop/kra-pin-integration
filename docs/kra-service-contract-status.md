@@ -4,4 +4,4 @@ The 22 catalog documentation pages have been located via the official public por
 
 The 23 OSCU operations are fixture-only and the [OSCU runbook](oscu-sandbox-validation-runbook.md) records the distinction between ordinary simulation and GavaConnect automated testing. No real KRA test data or response evidence was collected.
 
-The [Phase 2 review](phase2-contract-review.md) records six additional detailed example reviews and exposes three offline projections through a reference oracle and portable fixture vectors. This is not production runtime support or independent nine-language projection parity.
+The [Phase 2 review](phase2-contract-review.md) records 21 non-OSCU public field inventories, a separate OSCU collection guide, and three offline example projections tested against the same 52 portable vectors in all nine runtimes. The JavaScript fixture evaluator is generated from TypeScript. This is not production runtime support or provider certification.

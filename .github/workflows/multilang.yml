@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: {node-version: '24.24.0'}
-      - run: cd languages/javascript && npm ci --ignore-scripts && npm test
+      - run: cd languages/javascript && npm ci --ignore-scripts && npm test && node fixture-review/conformance.js
       - run: python3 scripts/run-contract.py --legacy --cwd languages/javascript -- node src/server.js
   typescript:
     runs-on: ubuntu-latest
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: {node-version: '24.24.0'}
-      - run: cd languages/typescript && npm ci --ignore-scripts && npm test
+      - run: cd languages/typescript && npm ci --ignore-scripts && npm test && node_modules/.bin/tsc -p fixture-review/tsconfig.json && node dist/fixture-review/conformance.js && cmp dist/fixture-review/conformance.js ../javascript/fixture-review/conformance.js
       - run: python3 scripts/run-contract.py --legacy --cwd languages/typescript -- node dist/server.js
   php:
     runs-on: ubuntu-latest
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with: {dotnet-version: '10.0.405'}
-      - run: cd languages/dotnet && dotnet build -c Release && dotnet run --project tests/OscuSmoke/OscuSmoke.csproj -c Release && python3 tests/smoke.py
+      - run: cd languages/dotnet && dotnet build -c Release && dotnet run --project tests/OscuSmoke/OscuSmoke.csproj -c Release && dotnet run --project tests/Phase2Review/Phase2Review.csproj -c Release && python3 tests/smoke.py
       - run: python3 scripts/run-contract.py --legacy --cwd languages/dotnet -- dotnet bin/Release/net10.0/KraProxy.dll
   rust:
     runs-on: ubuntu-latest

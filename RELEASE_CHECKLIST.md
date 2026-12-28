@@ -13,7 +13,8 @@ Do not promote the candidate until every applicable mandatory gate has evidence.
 
 ## Phase 2 — Official contracts
 - [x] Locate all 22 official public catalog documentation pages; record observed endpoints, conflicts and multi-operation distinctions in docs/public-contract-discovery.md.
-- [x] Review six public example documents in depth; add a 22-service review registry, three strictly offline reference projections and portable synthetic test vectors; record conflicts and missing schemas in docs/phase2-contract-review.md.
+- [x] Review 21 non-OSCU public field examples and separate OSCU collection guide; maintain redacted evidence for all 22 catalog IDs and record contradictions.
+- [x] Implement three strictly offline projections with 52 portable synthetic vectors across all nine language templates; preserve deny-by-default for other services. No production adapter is enabled.
 - [ ] Review complete versioned request/response schemas and semantic success/failure codes; confirm conflicting VAT/TCC descriptions, exact subscriptions and scopes with KRA.
 - [ ] Implement vetted per-operation request/response projection and cross-language contracts, preserving the deny-by-default gate until approved.
 

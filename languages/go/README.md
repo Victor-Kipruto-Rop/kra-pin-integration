@@ -38,3 +38,22 @@ without verified identity/authorization, audited request and response schemas,
 lawful processing and approved KRA terms. No generic live read is currently enabled. Rate limiting and token
 caching remain local to each process. Use a shared enforcement architecture
 before any authorized multi-replica deployment.
+
+## Phase 2 offline conformance fixtures
+
+The independent Go evaluator is a separate package (`offline_review`) and CLI;
+the HTTP server does not import it. It reads the canonical local review
+registry and synthetic vectors, never provider URLs or credentials.
+
+```sh
+go run ./cmd/offline-review --registry ../../contracts/phase2-contract-review.json --vectors ../../contracts/fixtures/phase2-vectors.json
+go test -race ./...
+```
+
+Only the three reviewed example projections are evaluated. Every other service
+is contract-unreviewed. JSON size, duplicate keys, invalid UTF-8 or surrogate
+escapes, unknown schema properties, non-exact status, subject echoes and
+invalid calendar dates fail closed. Projection results are synthetic-only
+and cannot establish live PIN verification, compliance, or current licence
+validity. The CLI reports a count; it never prints fixture payloads. Live
+HTTP reads/writes remain disabled.

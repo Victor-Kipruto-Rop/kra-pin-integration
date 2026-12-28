@@ -9,3 +9,8 @@ Live mode is sandbox only. Key scopes are supplied through PROXY_API_KEY_SCOPES_
 The authorization operation obtains and caches the KRA bearer token on the server; only status metadata is exposed. Never forward or log credentials or tokens. Configure upstream mappings only from verified specifications; no guessed paths are called by this guarded template.
 
 Rate limiting is process-local, 30 requests/minute per authenticated key. Requests are capped at 64 KiB; Spring listens on PORT (default 8000) to match the container configuration. TLS ingress, additional ingress limits, shared rate controls and audited data handling remain deployment requirements. No live KRA acceptance or certification is implied.
+
+## Phase 2 synthetic contract review
+
+From the repository checkout, run `cd languages/java && mvn -Dtest=OfflineReviewTest test`.
+The test-source-only native Jackson evaluator reads the shared `contracts/phase2-contract-review.json` and canonical vectors directly. It validates three documentation-derived example projections, denies every other service, and exercises all 52 vectors plus five invalid raw JSON cases. This does not enable or alter HTTP routes and requires no KRA credentials or network access. It is not a provider contract certification or permission to process real taxpayer data.

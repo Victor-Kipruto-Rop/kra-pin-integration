@@ -15,6 +15,11 @@ from typing import Any
 
 MAX_JSON_BYTES = 65_536
 REGISTRY = Path(__file__).with_name("phase2-contract-review.json")
+REVIEWED = {
+    "fetch-taxpayer-obligations": "obligation-list",
+    "know-kra-tax-service-office": "station",
+    "excise-license-checker-by-pin": "excise-list",
+}
 
 
 class InvalidFixture(ValueError):
@@ -117,6 +122,7 @@ def load_registry() -> dict[str, dict]:
     if records.get("version") != "2026-12-28.fixture.1":
         raise InvalidFixture("Unrecognized registry version")
     services: dict[str, dict] = {}
+    reviewed = set()
     for service in records["services"]:
         key = service["id"]
         if key in services or service.get("live_enabled") is not False:
@@ -125,11 +131,14 @@ def load_registry() -> dict[str, dict]:
             for field in ("request", "response", "negative_response"):
                 if field in service:
                     _check_schema(service[field])
-            if service.get("projection") not in {"obligation-list", "station", "excise-list"}:
+            if REVIEWED.get(key) != service.get("projection") or key not in REVIEWED:
                 raise InvalidFixture("Unknown projection")
+            reviewed.add(key)
             if "request" not in service or "response" not in service:
                 raise InvalidFixture("Incomplete fixture")
         services[key] = service
+    if len(services) != 22 or reviewed != REVIEWED.keys():
+        raise InvalidFixture("Incomplete registry")
     return services
 
 

@@ -1,0 +1,805 @@
+{
+  "reviewed_on": "2026-12-28",
+  "scope": "Public field observations, not a versioned provider specification. No sample identifiers, taxpayer data, bearer tokens or actual response evidence. All live operations disabled.",
+  "services": [
+    {
+      "id": "authorization",
+      "documentation_url": "https://developer.go.ke/apis/Authorization",
+      "observed_endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/token/generate?grant_type=client_credentials"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "grant_type (query)": "client_credentials",
+        "Authorization (header)": "Basic application credentials"
+      },
+      "response_fields": [
+        "access_token",
+        "expires_in",
+        "requestId",
+        "errorCode",
+        "errorMessage"
+      ],
+      "observed_semantic_codes": [
+        "errorCode string 401"
+      ],
+      "unresolved": [
+        "Example represents expires_in as string. Authorization page says an app is required, other pages say no separate app; verify subscription scope. Never expose the access token."
+      ]
+    },
+    {
+      "id": "pin-checker-by-pin",
+      "documentation_url": "https://developer.go.ke/apis/PIN_Validation_by_PIN",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/pinbypin"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "KRAPIN": "string; documented A/P prefix, 9 digits, trailing letter"
+      },
+      "response_fields": [
+        "ResponseCode",
+        "Message",
+        "Status",
+        "PINDATA.KRAPIN",
+        "PINDATA.TypeOfTaxpayer",
+        "PINDATA.Name",
+        "PINDATA.StatusOfPIN"
+      ],
+      "observed_semantic_codes": [
+        "ResponseCode string 23000 / OK",
+        "19005 / NOK"
+      ],
+      "unresolved": [
+        "PIN echo and status must be checked; positive validation does not imply active status. Confirm exact negative wire envelope and production double-slash discrepancy. Do not expose taxpayer names."
+      ]
+    },
+    {
+      "id": "pin-checker-by-id",
+      "documentation_url": "https://developer.go.ke/apis/DTD_PINChecker",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/pin"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "TaxpayerType": "string",
+        "TaxpayerID": "string"
+      },
+      "response_fields": [
+        "TaxpayerPIN",
+        "TaxpayerName",
+        "RequestId",
+        "ErrorCode",
+        "ErrorMessage",
+        "requestId",
+        "errorCode",
+        "errorMessage"
+      ],
+      "observed_semantic_codes": [
+        "ErrorCode string 30002",
+        "errorCode string 400"
+      ],
+      "unresolved": [
+        "Positive example has no code, status or request-ID echo. Error envelopes use inconsistent casing. Confirm full taxpayer type enum, subject binding and privacy authorization; do not disclose names/PIN without authority."
+      ]
+    },
+    {
+      "id": "fetch-taxpayer-obligations",
+      "documentation_url": "https://developer.go.ke/apis/TaxPayer_Tax_Obligations_Fetcher",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/checker/v1/obligation"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "taxPayerPin": "string"
+      },
+      "response_fields": [
+        "ResponseCode",
+        "ResponseMsg",
+        "Status",
+        "ObligationsList",
+        "ObligationsList[].obligationId",
+        "ObligationsList[].obligationName",
+        "ObligationsList[].obligationType"
+      ],
+      "observed_semantic_codes": [
+        "ResponseCode string 20000 / OK",
+        "20001 / NOK"
+      ],
+      "unresolved": [
+        "Successful response does not echo a taxpayer identifier; never infer authority or bind it to a different request.",
+        "An empty list is not a tax compliance finding."
+      ]
+    },
+    {
+      "id": "know-kra-tax-service-office",
+      "documentation_url": "https://developer.go.ke/apis/SUC-iTax-USSD_Know_Your_Station",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/checker/v1/station"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "kraPin": "string"
+      },
+      "response_fields": [
+        "ResponseCode",
+        "Message",
+        "Status",
+        "STATIONDATA.kraPin",
+        "STATIONDATA.stationName"
+      ],
+      "observed_semantic_codes": [
+        "ResponseCode string 84000 / OK",
+        "84002"
+      ],
+      "unresolved": [
+        "84002 is documented but its exact wire envelope is not shown; classify it as unresolved rather than invent a not-found schema."
+      ]
+    },
+    {
+      "id": "tax-compliance-certificate-application",
+      "documentation_url": "https://developer.go.ke/apis/TCC_Application",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/application/v1/tcc"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "TAXPAYERDETAILS.TaxpayerPIN": "string",
+        "TAXPAYERDETAILS.ReasonForTCC": "string (documented maximum 400)"
+      },
+      "response_fields": [
+        "RESPONSE.ResponseCode",
+        "RESPONSE.Message",
+        "RESPONSE.Status",
+        "RESPONSE.AckNumber",
+        "RESPONSE.TCCNumber"
+      ],
+      "observed_semantic_codes": [
+        "example ResponseCode string with leading space before 85000 / OK",
+        "85002"
+      ],
+      "unresolved": [
+        "Description and acknowledgment prose mention NIL filing; title/endpoint identify TCC.",
+        "Example success code has a leading space; do not trim and infer a successful filing.",
+        "A real submission and its acknowledgment require approved mutation outcome lookup."
+      ]
+    },
+    {
+      "id": "tax-compliance-certificate-checker",
+      "documentation_url": "https://developer.go.ke/apis/KRA-TCC-Validation-Sbx",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/kra-tcc/validate"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "kraPIN": "string",
+        "tccNumber": "string"
+      },
+      "response_fields": [
+        "ResponseCode",
+        "Message",
+        "Status",
+        "TCCData.KRAPIN",
+        "TCCData.TCCNumber",
+        "TCCData.TCCStatus",
+        "TCCData.TCCIssueDate",
+        "TCCData.TCCExpiryDate"
+      ],
+      "observed_semantic_codes": [
+        "ResponseCode string 83000 / OK",
+        "83002"
+      ],
+      "unresolved": [
+        "Validate both echoes; exact negative envelope and expiry/status semantics need confirmation. Never infer present compliance from an old example."
+      ]
+    },
+    {
+      "id": "vat-exemption-checker",
+      "documentation_url": "https://developer.go.ke/apis/VAT_Exemption_checker",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/vatexemption"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "VatExemptionCertificateNo": "string"
+      },
+      "response_fields": [
+        "response_message",
+        "response_code",
+        "response_status",
+        "vatExemptionCertificateDetails.taxPayerName",
+        "vatExemptionCertificateDetails.pinNo",
+        "vatExemptionCertificateDetails.vatExemptionCheckerDtls[].certiNo",
+        "vatExemptionCertificateDetails.vatExemptionCheckerDtls[].issueDt",
+        "vatExemptionCertificateDetails.vatExemptionCheckerDtls[].statusFlag"
+      ],
+      "observed_semantic_codes": [
+        "response_code string 83000 / OK",
+        "83002"
+      ],
+      "unresolved": [
+        "Historical path differs from public path.",
+        "Published request certificate and returned record identifiers differ; confirm correlation and result semantics."
+      ]
+    },
+    {
+      "id": "it-exemption-checker",
+      "documentation_url": "https://developer.go.ke/apis/IT-Exemption-checker",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/itexemption"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "pin": "string"
+      },
+      "response_fields": [
+        "response_message",
+        "response_code",
+        "status_code",
+        "cert_no",
+        "cert_expiry_date",
+        "cert_eff_date",
+        "cert_issue_date"
+      ],
+      "observed_semantic_codes": [
+        "response_code string 200",
+        "600",
+        "900"
+      ],
+      "unresolved": [
+        "Example has null status_code, lower-case certificate keys, mixed timestamp strings and numeric issue timestamp; table uses different casing. Clarify formats/time zone and negative envelopes; no PIN echo."
+      ]
+    },
+    {
+      "id": "nil-return-filing",
+      "documentation_url": "https://developer.go.ke/apis/iTax_NIL_Return",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/dtd/return/v1/nil"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "TAXPAYERDETAILS.TaxpayerPIN": "string",
+        "TAXPAYERDETAILS.ObligationCode": "string; public list 1 through 8",
+        "TAXPAYERDETAILS.Month": "two-digit string",
+        "TAXPAYERDETAILS.Year": "four-digit string"
+      },
+      "response_fields": [
+        "RESPONSE.ResponseCode",
+        "RESPONSE.Message",
+        "RESPONSE.Status",
+        "RESPONSE.AckNumber"
+      ],
+      "observed_semantic_codes": [
+        "example ResponseCode string with leading space before 82000 / OK",
+        "82002"
+      ],
+      "unresolved": [
+        "Do not trim ambiguous success code or acknowledgment and infer acceptance. Verify obligation taxonomy against the actual service and filing period, and authoritative reconciliation/duplicate submission contract."
+      ]
+    },
+    {
+      "id": "tot-return-filing",
+      "documentation_url": "https://developer.go.ke/apis/TOT_Return_Filing",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/filing/v1/tot/paymentregistration"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "TAXPAYERDETAILS.TaxpayerPIN": "string in example; field table uses TaxPayerPin",
+        "TAXPAYERDETAILS.Month": "string",
+        "TAXPAYERDETAILS.Year": "string",
+        "TAXPAYERDETAILS.GrossTurnover": "number in example"
+      },
+      "response_fields": [
+        "ResponseCode",
+        "Message",
+        "Status",
+        "AckNumber",
+        "PRN",
+        "ComputedTax",
+        "UtilizedCredit",
+        "TaxPayable",
+        "ErrorCode",
+        "ErrorMessage",
+        "RequestId"
+      ],
+      "observed_semantic_codes": [
+        "ResponseCode string 87000 / OK",
+        "ErrorCode string 87002"
+      ],
+      "unresolved": [
+        "Field table describes gross turnover as tax paid; example and tax-rate prose disagree. Do not implement tax calculations or filing based on outdated sample rates. Confirm amount type/scale/currency and actual filing/PRN state transition."
+      ]
+    },
+    {
+      "id": "income-tax-withholding-prn-generation",
+      "documentation_url": "https://developer.go.ke/apis/IT_Withholding",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtit"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "transactionHeader.withholderPin": "string",
+        "transactionHeader.transactionUniqueNo": "string",
+        "transactionHeader.noOfTransactions": "integer",
+        "transactionHeader.taxObligation": "string",
+        "transactionHeader.taxPeriodFrom": "datetime string",
+        "transactionHeader.taxPeriodTo": "datetime string",
+        "transactionHeader.totalGrossAmount": "number in table, string in example",
+        "transactionHeader.totalTaxAmount": "number in table, string in example",
+        "transactionDetails[].invoiceNo": "string",
+        "transactionDetails[].invoiceDate": "datetime string",
+        "transactionDetails[].paymentDate": "datetime string",
+        "transactionDetails[].grossAmount": "string in table",
+        "transactionDetails[].taxRate": "number",
+        "transactionDetails[].taxAmount": "number",
+        "transactionDetails[].natureOfTransaction": "string",
+        "transactionDetails[].residentialStatus": "string",
+        "transactionDetails[].country": "string",
+        "transactionDetails[].withholdeePin": "string",
+        "transactionDetails[].withholdeeName": "string",
+        "transactionDetails[].withholdeeEmail": "string",
+        "transactionDetails[].withholdeeAddress": "string"
+      },
+      "response_fields": [
+        "responseCode",
+        "responseDesc",
+        "status",
+        "responseData.prnNumber",
+        "responseData.prnDate",
+        "responseData.prnAmount",
+        "ErrorCode",
+        "ErrorMessage",
+        "RequestId"
+      ],
+      "observed_semantic_codes": [
+        "responseCode string 70000 / OK",
+        "ErrorCode string 70001"
+      ],
+      "unresolved": [
+        "Numeric header fields conflict with string example. Detail fields include personal data, verify lawful authority. Confirm applicable rate/code, scale, date rules, limits, duplicates and submission reconciliation."
+      ]
+    },
+    {
+      "id": "vat-withholding-prn-generation",
+      "documentation_url": "https://developer.go.ke/apis/VAT_Withholding",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtvat"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "transactionHeader.withholderPin": "string",
+        "transactionHeader.transactionUniqueNo": "string",
+        "transactionHeader.noOfTransactions": "integer",
+        "transactionHeader.taxObligation": "string WHTVAT",
+        "transactionHeader.taxPeriodFrom": "string",
+        "transactionHeader.taxPeriodTo": "string",
+        "transactionHeader.totalGrossAmount": "number in field table, string in example",
+        "transactionHeader.totalTaxAmount": "number in field table, string in example",
+        "transactionDetails[].withholdeePin": "string",
+        "transactionDetails[].invoiceNo": "string",
+        "transactionDetails[].invoiceDate": "string",
+        "transactionDetails[].paymentDate": "string",
+        "transactionDetails[].grossAmount": "string",
+        "transactionDetails[].taxRate": "number",
+        "transactionDetails[].taxAmount": "number"
+      },
+      "response_fields": [
+        "responseCode",
+        "responseDesc",
+        "status",
+        "responseData.prnNumber",
+        "responseData.prnDate",
+        "responseData.prnAmount",
+        "ErrorCode",
+        "ErrorMessage",
+        "RequestId"
+      ],
+      "observed_semantic_codes": [
+        "responseCode string 70000 / OK",
+        "ErrorCode string 70001"
+      ],
+      "unresolved": [
+        "Header amount types contradict example.",
+        "Confirm timezone, rounding, scale, batch limits and authenticated withholding authority; no guessed tax calculations or mutations.",
+        "Documented PRN generation is not payment or certificate issuance."
+      ]
+    },
+    {
+      "id": "rental-withholding-prn-generation",
+      "documentation_url": "https://developer.go.ke/apis/Rental_Withholding",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/generate/v1/prn/whtrental"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "transactionHeader.withholderPin": "string",
+        "transactionHeader.transactionUniqueNo": "string",
+        "transactionHeader.noOfTransactions": "integer",
+        "transactionHeader.taxObligation": "string",
+        "transactionHeader.taxPeriodFrom": "datetime string",
+        "transactionHeader.taxPeriodTo": "datetime string",
+        "transactionHeader.totalGrossAmount": "number in table, string in example",
+        "transactionHeader.totalTaxAmount": "number in table, string in example",
+        "transactionDetails[].invoiceNo": "string",
+        "transactionDetails[].invoiceDate": "datetime string",
+        "transactionDetails[].paymentDate": "datetime string",
+        "transactionDetails[].grossAmount": "string in table",
+        "transactionDetails[].taxRate": "number",
+        "transactionDetails[].taxAmount": "number",
+        "transactionDetails[].typeOfProperty": "string",
+        "transactionDetails[].landlordPin": "string",
+        "transactionDetails[].lrNumber": "string in field table/example",
+        "transactionDetails[].building": "string in field table/example",
+        "transactionDetails[].street": "string in field table/example",
+        "transactionDetails[].town": "string in field table/example"
+      },
+      "response_fields": [
+        "responseCode",
+        "responseDesc",
+        "status",
+        "responseData.prnNumber",
+        "responseData.prnDate",
+        "responseData.prnAmount",
+        "ErrorCode",
+        "ErrorMessage",
+        "RequestId"
+      ],
+      "observed_semantic_codes": [
+        "responseCode string 70000 / OK",
+        "ErrorCode string 70001"
+      ],
+      "unresolved": [
+        "Table says WHTVAT while example uses WHTRENT. Header and gross amount types disagree; initial shape omits property location fields. Example response amount does not reconcile to request. Confirm actual code/amount rules and mutation recovery."
+      ]
+    },
+    {
+      "id": "excise-license-checker-by-pin",
+      "documentation_url": "https://developer.go.ke/apis/DTD_ExciseLicenseCheckerByPin",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/ExciseLicenseByPin"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "PINNo": "string"
+      },
+      "response_fields": [
+        "ResponseCode",
+        "Message",
+        "Status",
+        "PIN_Details.PINNo",
+        "PIN_Details.TaxpayerName",
+        "PIN_Details.Trading_Business_Name",
+        "ExciseLicenceDetails",
+        "ExciseLicenceDetails[].isSmallBrewer",
+        "ExciseLicenceDetails[].Status",
+        "ExciseLicenceDetails[].ClassOfGoods",
+        "ExciseLicenceDetails[].ExciseLicenceNo",
+        "ExciseLicenceDetails[].DateOfIssue",
+        "ImportCertificateDetails"
+      ],
+      "observed_semantic_codes": [
+        "ResponseCode string 80000 / OK",
+        "80002"
+      ],
+      "unresolved": [
+        "80002 wire envelope not shown; unknown outcome.",
+        "The unrelated import-certificate list is accepted only when absent or empty; non-empty shape not established.",
+        "Success does not prove current license validity; do not expose the returned taxpayer/business names."
+      ]
+    },
+    {
+      "id": "excise-license-checker-by-certificate-number",
+      "documentation_url": "https://developer.go.ke/apis/DTD_ExciseLicenseCheckerByNumber",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/ExciseLicenseByNum"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "ExciseLicenceNo": "string"
+      },
+      "response_fields": [
+        "Status",
+        "ResponseCode",
+        "Message",
+        "ExciseLicenseDATA.Status",
+        "ExciseLicenseDATA.ClassOfGoods",
+        "ExciseLicenseDATA.TaxpayerName",
+        "ExciseLicenseDATA.DateOfIssue",
+        "ExciseLicenseDATA.ExciseLicenceNo",
+        "ExciseLicenseDATA.PINNo"
+      ],
+      "observed_semantic_codes": [
+        "ResponseCode string 80000 / OK",
+        "80002 / NOK"
+      ],
+      "unresolved": [
+        "Example requested and returned licence identifiers differ. Confirm correlation, actual negative shape and validity semantics. No identity disclosure."
+      ]
+    },
+    {
+      "id": "customs-declaration-status-checker",
+      "documentation_url": "https://developer.go.ke/apis/CBC_SimpleDeclarationChecker",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/simple/declaration"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "DeclarationNo": "string"
+      },
+      "response_fields": [
+        "response_code",
+        "status"
+      ],
+      "observed_semantic_codes": [
+        "response_code string R00002",
+        "R00001"
+      ],
+      "unresolved": [
+        "Example status is interim, not release/settlement. Exact negative envelope and no echo binding, confirm complete status list and access."
+      ]
+    },
+    {
+      "id": "customs-tax-calculator",
+      "documentation_url": "https://developer.go.ke/apis/CustomsTaxCalculator",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/searchByHSCode"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/searchByDesc"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/taxCalculator/details"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/taxCalculator/calculate"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "searchByHSCode.HSCode": "string minimum four digits",
+        "searchByDesc.desc": "string",
+        "details.nmctcode": "string shown in GET request body",
+        "calculate.value": "number",
+        "calculate.quantity": "number",
+        "calculate.currency": "string",
+        "calculate.movement": "IM or EX string",
+        "calculate.nmctcode": "string",
+        "calculate.complementary": "optional object"
+      },
+      "response_fields": [
+        "search.success",
+        "search.hscodesList[].nmctcode",
+        "search.hscodesList[].nmctdesc",
+        "search.hscodesList[].stmucode",
+        "search.hscodesList[].taxDetails",
+        "details.nmctcode",
+        "details.nmctdesc",
+        "details.stmucode",
+        "details.taxDetails[].taxType",
+        "details.taxDetails[].taxDesc",
+        "details.taxDetails[].taxRate",
+        "details.taxDetails[].calcMethod",
+        "details.taxDetails[].calcCurrency",
+        "details.taxDetails[].movementType",
+        "calculate.CustomsValueKes",
+        "calculate.CurrencyValue",
+        "calculate.Tax",
+        "calculate.Levies",
+        "calculate.IDF",
+        "calculate.RDL"
+      ],
+      "observed_semantic_codes": [
+        "search.success integer 1 or 0",
+        "documented HTTP 200/400/401 by operation"
+      ],
+      "unresolved": [
+        "Four independent operations, not a generic POST. Confirm GET body transport, search taxDetails shape and absent list behavior, complementary schema, currency/precision and exact error bodies. Do not treat indicative calculations as assessed liability."
+      ]
+    },
+    {
+      "id": "import-certificate-checker-by-pin",
+      "documentation_url": "https://developer.go.ke/apis/KRA_Import_Certificate_Checker_By_Pin",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/cbc/checker/v1/importcertificate/pin"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "pin_no": "string"
+      },
+      "response_fields": [
+        "response_message",
+        "response_code",
+        "response_status",
+        "importCertificate_Dtls.taxPayerName",
+        "importCertificate_Dtls.pinNo",
+        "importCertificate_Dtls.importCertDtls[].certiNo",
+        "importCertificate_Dtls.importCertDtls[].issueDt",
+        "importCertificate_Dtls.importCertDtls[].statusFlag",
+        "importCertificate_Dtls.importCertDtls[].productCode"
+      ],
+      "observed_semantic_codes": [
+        "response_code string 83000 / OK",
+        "83002"
+      ],
+      "unresolved": [
+        "Confirm fractional seconds/date/time zone beyond the field table, exact negative response and PIN echo. Status is document metadata, not a compliance determination."
+      ]
+    },
+    {
+      "id": "import-certificate-checker-by-cert-number",
+      "documentation_url": "https://developer.go.ke/apis/KRA_Import_Certificate_Checker_By_Number",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/cbc/checker/v1/importcertificate/num"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "certificate_no": "string"
+      },
+      "response_fields": [
+        "response_message",
+        "response_code",
+        "response_status",
+        "importCertificate_Dtls.taxPayerName",
+        "importCertificate_Dtls.pinNo",
+        "importCertificate_Dtls.importCertDtls[].certiNo",
+        "importCertificate_Dtls.importCertDtls[].issueDt",
+        "importCertificate_Dtls.importCertDtls[].statusFlag",
+        "importCertificate_Dtls.importCertDtls[].productCode"
+      ],
+      "observed_semantic_codes": [
+        "response_code string 83000 / OK",
+        "83002"
+      ],
+      "unresolved": [
+        "Example uses one matching record; confirm whether multiple records can be returned and exact ID echo rule. Error prose describes PIN not certificate; confirm code/envelope."
+      ]
+    },
+    {
+      "id": "invoice-checker",
+      "documentation_url": "https://developer.go.ke/apis/Invoice-Checker",
+      "observed_endpoints": [
+        {
+          "method": "POST",
+          "path": "/checker/v1/invoice"
+        }
+      ],
+      "live_enabled": false,
+      "review": "public_example_fields",
+      "request_fields": {
+        "invoiceNumber": "string",
+        "invoiceDate": "date string YYYY-MM-DD"
+      },
+      "response_fields": [
+        "responseCode",
+        "responseDesc",
+        "status",
+        "invoiceDetails.salesDate",
+        "invoiceDetails.transmissionDate",
+        "invoiceDetails.invoiceDate",
+        "invoiceDetails.totalItemCount",
+        "invoiceDetails.supplierPIN",
+        "invoiceDetails.supplierName",
+        "invoiceDetails.deviceSerialNumber",
+        "invoiceDetails.customerPin",
+        "invoiceDetails.customerName",
+        "invoiceDetails.controlUnitInvoiceNumber",
+        "invoiceDetails.traderSystemInvoiceNumber",
+        "invoiceDetails.totalInvoiceAmount",
+        "invoiceDetails.totalTaxableAmount",
+        "invoiceDetails.totalTaxAmount",
+        "invoiceDetails.exemptionCertificateNo",
+        "invoiceDetails.totalDiscountAmount",
+        "invoiceDetails.itemDetails"
+      ],
+      "observed_semantic_codes": [
+        "responseCode integer 40000 / OK",
+        "integer 40001 / ERROR",
+        "integer 40005",
+        "integer 50000"
+      ],
+      "unresolved": [
+        "Response example has a different date from request and an empty list with nonzero reported item count. Confirm full item schema, matching references, masking/nullable fields and amount/retry semantics."
+      ]
+    },
+    {
+      "id": "etims-oscu-integrator-automated-testing",
+      "documentation_url": "https://developer.go.ke/apis/KRA-ETIMS-SBX",
+      "observed_endpoints": [],
+      "live_enabled": false,
+      "review": "separate_collection_guide",
+      "request_fields": {
+        "collection": "per-operation request schemas required"
+      },
+      "response_fields": [
+        "per-operation response schemas required"
+      ],
+      "observed_semantic_codes": [],
+      "unresolved": [
+        "Separate automated testing-engine dummy context and ordinary simulation. All 23 operation inventory entries remain fixture-only pending provider collection, version, permission, artifact/certification and actual sandbox acceptance."
+      ]
+    }
+  ]
+}
