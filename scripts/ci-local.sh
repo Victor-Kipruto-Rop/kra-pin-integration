@@ -10,6 +10,7 @@ python3 scripts/validate-phase2-contracts.py
 python3 scripts/validate-oscu-contract.py
 python3 scripts/validate-phase4-oscu.py
 python3 scripts/validate-phase5-acceptance.py
+python3 scripts/validate-phase6-operations.py
 (cd server && python3 -m ruff check . && KRA_REQUIRE_REDIS_FIXTURE=1 python3 -m pytest -q)
 (cd languages/python && python3 -m pytest -q)
 python3 scripts/run-contract.py --legacy --cwd server -- python3 -m uvicorn app.asgi:app --host 127.0.0.1 --port '{port}'

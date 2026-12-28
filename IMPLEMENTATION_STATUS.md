@@ -11,4 +11,8 @@
 - Shared synthetic HTTP test harness exercises all catalog IDs, consent, authentication, idempotency header validation and fail-closed response semantics. Runtime-specific mock legacy routes are tested where present.
 - Python and Node dependency locks, Rust Cargo.lock, container definitions and CI jobs added/updated. PHP/Ruby/Java dependency and container scan evidence remains a release gate.
 
+- Phase 4: 23 OSCU method/path/header sets reviewed against the official public collection. All nine SDKs exercised redacted example shapes; no provider response examples or actual certification.
+- Phase 5: 57 shared token vectors exercised in eight SDKs plus Python async, Rust remains pre-issued context only. 682 normal mock checks and two 342-call bounded HTTP fixture acceptance runs passed.
+- Phase 6: isolated mock bundle/Compose validation, TLS and credential isolation, nine-runtime redacted liveness, actual local Prometheus rule evaluation, four encrypted distinct-cluster restore/hold drills, and a Kenya compliance checklist. Actual staging/prod infrastructure, alert delivery, off-host recovery and legal approval are not yet established.
+
 No real KRA requests or taxpayer data were used to verify this candidate. Actual hosted CI, container scanning, approved KRA service contracts and sandbox/certification acceptance, production authority and operational/legal requirements remain open. See [feature parity](FEATURE_PARITY.md) and [production readiness](PRODUCTION_READINESS.md).

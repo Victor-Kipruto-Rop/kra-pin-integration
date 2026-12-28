@@ -6,6 +6,7 @@ validate:
 	python3 scripts/validate-oscu-contract.py
 	python3 scripts/validate-phase4-oscu.py
 	python3 scripts/validate-phase5-acceptance.py
+	python3 scripts/validate-phase6-operations.py
 
 tests:
 	bash scripts/ci-local.sh

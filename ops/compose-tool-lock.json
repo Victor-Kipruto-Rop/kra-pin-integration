@@ -1,0 +1,8 @@
+{
+  "version": "5.8.1",
+  "platform": "linux-x86_64",
+  "release": "https://github.com/docker/compose/releases/tag/v5.8.1",
+  "binary": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64",
+  "binary_sha256": "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359",
+  "scope": "Local Compose configuration validation only; no Docker engine or container run"
+}

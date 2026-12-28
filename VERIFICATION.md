@@ -348,3 +348,67 @@ subscriptions, active test scopes, real provider responses, named TIS
 release verification, and applicable certification remain mandatory.
 Hosted CI and image build/security checks remain open; no production
 activation, main merge or deployment.
+
+## Phase 6 isolated operational readiness preparation (2026-12-28)
+
+Local-only operational evidence; no staging/production infrastructure was
+provisioned and no provider service was called.
+
+- **22 isolation tests** passed. Rendered two distinct private nine-runtime
+  mock Compose bundles, fresh per-runtime credentials, isolated projects,
+  loopback port bindings and restricted static container config. Verified
+  both with actual Docker Compose v5.8.1 `config --quiet`, after checking
+  official release SHA-256. No Docker engine/socket was available; not a proof
+  of actual container network isolation, resource limits, image runtime
+  compatibility, or production secret storage. Production render and
+  deployment preflight denied.
+- **Nine real Python mock HTTP key isolation/rotation checks** passed:
+  own scoped key succeeds, other instance's key fails, fresh mock instance
+  rejects old key, independent instance unaffected. No real key issued,
+  changed or obtained.
+- **Ten actual TLS/health checks** passed twice: separate temporary CA
+  and leaf, TLSv1.3 negotiated, verified CA/address, wrong CA/name rejected,
+  non-health paths and POST rejected, 503 on backend loss. No public listener,
+  persistent CA or private key retained. Health-only TLS fixture, not a
+  deployed authenticated production gateway.
+- Local redacted liveness monitor checked nine actual mock processes:
+  nine healthy, then exactly one failed observation after stopping an owned
+  Java fixture process; all stopped afterwards. Eleven monitor unit tests
+  pass (malformed/oversized/redirect/timeouts, stale, no-data, timestamp,
+  atomic private snapshot and fixed metric labels). Provider/dependency
+  status stays unknown. Official Prometheus v3.17.0 binary verified from
+  published asset hash, four rules checked, two rule test groups passed.
+  Actual isolated Prometheus scrape/rule execution observed all four
+  scripted failed/missing/invalid/stale alerts fire and clear. No external
+  alert routing or production monitoring installed.
+- **Four genuine 41-assertion backup/restore fixture runs** on PostgreSQL
+  17.12: authenticated AES-256-GCM archive, wrong-key/tamper rejected before
+  restore, distinct empty-cluster restore preserving all nine tables and
+  restricted auth/audit state; post-backup effect and revoked consent absent
+  from checkpoint as expected. Restore dispatch remains held across restart
+  (NOLOGIN, CONNECT revoked, EXECUTE revoked), no promotion path. Backup
+  0.097–0.111s, local restore/negative checks/restart 2.977–3.748s for these
+  tiny disposable fixtures; no production RPO/RTO claim. The three later runs
+  used independent clean CPython3.12 venv with hash-pinned cryptography
+  50.0.0/cffi 2.1.1/pycparser 3.0 wheels downloaded from official PyPI,
+  offline install and pip check passed. PyPI version JSON listed zero
+  advisories for these precise releases; no blanket OS/image/native
+  dependency security certification. No new application dependency.
+- Public Kenyan legal-source review and operational threat/controls matrix
+  documented. Actual controller/processor role, lawful authority,
+  registration/DPIA decisions, approved retention and legal sign-off
+  remain pending. No compliance/certification claim.
+
+All static validators, new script Ruff checks, and independent actual local
+rehearsal tests passed. Added isolated Phase 6 CI workflow for reproducible
+tests, with official hash-pinned local Compose and Prometheus tool versions.
+The workflow has not yet executed successfully on a hosted runner.
+See [operations](docs/phase6-operational-readiness.md),
+[monitoring](docs/phase6-monitoring.md),
+[recovery](docs/phase6-recovery.md) and [compliance](docs/compliance.md).
+Actual environment boundaries, exact images, operational secret-store/TLS,
+alert delivery, durable off-host backup/key recovery, actual image rollback
+and privacy/legal review remain mandatory. Production release remains
+blocked, no main merge or deployment.
+
+One initial Gitleaks generic-key match on the literal fixture database name adjacent to a no-password command-line option was resolved by using the internally generated fixture database environment field; recovery reran successfully and the source rescan returned zero findings. No broad scanner exception was added.

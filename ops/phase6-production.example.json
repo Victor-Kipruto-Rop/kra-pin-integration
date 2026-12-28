@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "mode": "production",
+  "live_enabled": false,
+  "deploy_allowed": false,
+  "purpose": "Non-executable readiness record only. No live service, host, key or secret values.",
+  "required_evidence": {
+    "isolated_host_and_registry": null,
+    "reviewed_image_digest_and_scan_per_runtime": null,
+    "approved_kra_subscription_and_release": null,
+    "reviewed_tls_and_egress_policy": null,
+    "approved_secrets_store_and_key_rotation": null,
+    "verified_tenant_authority_and_persistence": null,
+    "provider_safe_reconciliation": null,
+    "approved_retention_and_privacy_review": null,
+    "encrypted_off_host_backup_and_recovery": null,
+    "verified_monitoring_and_on_call": null,
+    "owner_approved_deployment_and_rollback": null
+  }
+}

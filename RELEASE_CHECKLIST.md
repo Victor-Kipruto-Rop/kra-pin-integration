@@ -40,6 +40,12 @@ Do not promote the candidate until every applicable mandatory gate has evidence.
 - [x] Explicit 22-service/23-OSCU acceptance matrix with all actual provider outcomes not-run. Separate evidence requirements for actual supported runtime/service pairs and TIS cycles.
 - [ ] Authorized actual provider sandbox positive/negative acceptance for each permitted service/runtime, verified scopes and genuine evidence; separately approved provider performance testing if applicable. Actual tests and certification remain blocked.
 
-## Phase 6–7 — Operational and production release
-- [ ] Approve staging/prod separation, monitoring, operational security, privacy/legal review and backup/restore/rollback evidence.
+## Phase 6 — Operational readiness
+- [x] Separate static private mock staging bundles with isolated networks/loopback ports, explicit no-pull images, synthetic scoped credentials and deny-by-default production record; 22 isolation tests and two official Compose CLI config checks.
+- [x] Local TLS and synthetic credential lifecycle rehearsal; nine-runtime redacted liveness; Prometheus stale/missing/failed rules and actual local scrape/recovery tests.
+- [x] Four disposable authenticated encrypted PostgreSQL backup/distinct restore rehearsals (41 checks each); restore stays held on post-checkpoint effect/revocation gaps.
+- [x] Kenyan privacy/legal checklist and operational risk review documented; actual compliance decision and release approval not assumed.
+- [ ] Approve and provision real separate staging/prod infrastructure; verify exact containers, firewall/egress, TLS gateway, live secret-store rotation, operational security and on-call alert delivery; durable off-host backup and measured recovery/image rollback evidence; actual privacy/legal review and approval.
+
+## Phase 7 — Production release
 - [ ] KRA production approval for intended services and separate owner approval to merge/deploy reviewed artifacts. Production remains denied; do not skip a gate.
