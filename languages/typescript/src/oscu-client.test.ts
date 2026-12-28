@@ -66,3 +66,55 @@ test('normal network transport is rejected', () => {
   assert.throws(() => new DirectOscuClient({consumerKey:'fixture',consumerSecret:'fixture',appId:'fixture'}), /synthetic/);
   assert.throws(() => new DirectOscuClient({consumerKey:'fixture',consumerSecret:'fixture',appId:'fixture',fetchImpl:globalThis.fetch}), /synthetic/);
 });
+
+import { readFileSync } from 'node:fs';
+type Phase4Entry = { id: string; method: string; path: string; headers: string[]; mutates: boolean; payload: Record<string, unknown> };
+const phase4: { base_url: string; operations: Phase4Entry[] } = JSON.parse(readFileSync(new URL('../../../contracts/fixtures/phase4-oscu-examples.json', import.meta.url), 'utf8'));
+const context = { tin: 'fixture-value', bhfId: 'fixture-value', cmcKey: 'fixture-context' };
+for (const entry of phase4.operations) {
+  test('Phase4 example wire: ' + entry.id, async () => {
+    const calls: string[] = [];
+    const fetchImpl: typeof fetch = async (input, init = {}) => {
+      const url = String(input);
+      calls.push(url);
+      const headers = new Headers(init.headers);
+      if (url.includes('/v1/token/generate')) {
+        assert.equal(init.method, 'GET');
+        assert.equal(url, 'https://sbx.kra.go.ke/v1/token/generate?grant_type=client_credentials');
+        assert.match(headers.get('authorization') ?? '', /^Basic /);
+        return Response.json({ access_token: 'fixture-token' });
+      }
+      assert.equal(url, phase4.base_url + entry.path);
+      assert.equal(init.method, entry.method);
+      assert.deepEqual(JSON.parse(String(init.body)), entry.payload);
+      assert.equal(headers.get('authorization'), 'Bearer fixture-token');
+      assert.equal(headers.get('apigee_app_id'), 'fixture-app');
+      for (const [name, value] of Object.entries(context)) {
+        assert.equal(headers.get(name), entry.headers.includes(name) ? value : null);
+      }
+      return Response.json({ fixture: true });
+    };
+    const sdk = new DirectOscuClient({ consumerKey: 'fixture-key', consumerSecret: 'fixture-secret', appId: 'fixture-app', fetchImpl });
+    if (entry.mutates) {
+      await assert.rejects(sdk.invoke(entry.id, entry.payload, context), /confirmation/);
+      assert.equal(calls.length, 0);
+    }
+    assert.deepEqual(await sdk.invoke(entry.id, entry.payload, context, { confirmMutation: entry.mutates }), { fixture: true });
+    assert.equal(calls.length, 2);
+  });
+  if (entry.mutates) {
+    for (const [status, body] of [[401, '{}'], [429, '{}'], [503, '{}'], [200, 'not-json'], [200, ''], [200,'x'.repeat(65537)]] as [number, string][]) {
+      test('Phase4 mutation uncertainty: ' + entry.id + ' ' + status + ' ' + body.length, async () => {
+        let dispatches = 0;
+        const fetchImpl: typeof fetch = async input => {
+          if (String(input).includes('/v1/token/generate')) return Response.json({ access_token: 'fixture-token' });
+          dispatches++;
+          return new Response(body, { status });
+        };
+        const sdk = new DirectOscuClient({ consumerKey: 'fixture-key', consumerSecret: 'fixture-secret', appId: 'fixture-app', fetchImpl });
+        await assert.rejects(sdk.invoke(entry.id, entry.payload, context, {confirmMutation:true}), e => e instanceof Error && (e as Error & { code?: string; outcomeUnknown?: boolean }).code === 'oscu_outcome_unknown' && (e as Error & { outcomeUnknown?: boolean }).outcomeUnknown === true);
+        assert.equal(dispatches, 1);
+      });
+    }
+  }
+}

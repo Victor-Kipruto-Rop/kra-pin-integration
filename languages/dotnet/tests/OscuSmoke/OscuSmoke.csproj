@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../../KraProxy.csproj" />
     <None Include="../../etims_oscu_endpoints.json" Link="inventory.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../contracts/fixtures/phase4-oscu-examples.json" Link="phase4-oscu-examples.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

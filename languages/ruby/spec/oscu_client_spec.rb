@@ -34,8 +34,8 @@ RSpec.describe KraPin::DirectOscuClient do
 
   it 'uses the fixed sandbox token and operation URLs with bearer authentication' do
     calls = []
-    transport = lambda do |url, headers, body, timeout|
-      calls << [url, headers, body, timeout]
+    transport = lambda do |url, headers, body, timeout, method|
+      calls << [url, headers, body, timeout, method]
       if url.include?('/v1/token/generate')
         { status: 200, body: '{"access_token":"token","expires_in":3600}' }
       else
@@ -47,6 +47,7 @@ RSpec.describe KraPin::DirectOscuClient do
     expect(calls[0][0]).to eq('https://sbx.kra.go.ke/v1/token/generate?grant_type=client_credentials')
     expect(calls[1][0]).to eq('https://sbx.kra.go.ke/etims-oscu/api/v1/branchList')
     expect(calls[1][1]['Authorization']).to eq('Bearer token')
+    expect(calls.map(&:last)).to eq(%w[GET POST])
   end
 
   it 'marks mutating server errors and malformed responses as unknown outcomes' do
@@ -54,7 +55,7 @@ RSpec.describe KraPin::DirectOscuClient do
       { status: 503, body: '{"error":"temporary"}' },
       { status: 200, body: 'not-json' }
     ].each do |operation_response|
-      transport = lambda do |url, _headers, _body, _timeout|
+      transport = lambda do |url, _headers, _body, _timeout, _method|
         if url.include?('/v1/token/generate')
           { status: 200, body: '{"access_token":"token","expires_in":3600}' }
         else

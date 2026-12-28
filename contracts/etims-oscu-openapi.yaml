@@ -3,7 +3,7 @@ info:
   title: KRA GavaConnect OSCU automated-testing inventory
   version: 1.0.0
   description: >
-    Documentation inventory from supplied automated-testing Postman collection; not an executable client contract.
+    Documentation inventory from the official public automated-testing Postman collection reviewed 2026-12-28; not an executable client contract.
     Request and response schemas are intentionally generic until KRA supplies
     formal specifications. This is not a KRA certification statement.
 servers:

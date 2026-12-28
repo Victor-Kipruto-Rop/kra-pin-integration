@@ -56,3 +56,12 @@ are not proof of an actual KRA business outcome, official contract, or certifica
 
 Run the standalone no-NuGet-package smoke project with `dotnet run -c Release
 --project tests/OscuSmoke/OscuSmoke.csproj` from this directory.
+
+The smoke suite loads all 23 redacted request examples from the Phase 4
+collection fixture, compares method, path, headers and exact serialized payload
+against the inventory, and exercises explicit confirmation and failure/no-replay
+on all 11 write operations. The example fixture includes malformed raw JSON
+and a non-variable branch header from the source collection. These are retained
+as evidence of documentation limitations, not treated as validated provider
+schemas. The sample success envelope is synthetic; the source collection
+contains no response examples.

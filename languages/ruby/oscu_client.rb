@@ -11,7 +11,8 @@ module KraPin
     end
   end
 
-  # Server-side client for KRA direct eTIMS OSCU sandbox operations.
+  # Offline fixture-only client for KRA direct eTIMS OSCU example operations.
+  # The injected transport receives URL, headers, body, timeout, and HTTP method.
   class DirectOscuClient
     TOKEN_URL = 'https://sbx.kra.go.ke/v1/token/generate?grant_type=client_credentials'
     API_BASE = 'https://sbx.kra.go.ke/etims-oscu/api/v1'
@@ -36,6 +37,7 @@ module KraPin
     def invoke(operation_id, payload, tenant_context = {}, confirm_mutation: false)
       operation = @operations[operation_id]
       raise ArgumentError, 'Unknown OSCU operation ID' unless operation
+      raise ArgumentError, 'Unsupported fixture HTTP method' unless operation.fetch('method') == 'POST'
       raise ArgumentError, 'payload must be a JSON object' unless payload.is_a?(Hash)
       if operation.fetch('mutates') && confirm_mutation != true
         raise ArgumentError, 'Operation may mutate KRA state; explicit confirmation required'
@@ -58,7 +60,7 @@ module KraPin
       raise ArgumentError, 'OSCU request exceeds size limit' if encoded_payload.bytesize > MAX_REQUEST_BYTES
       headers['Authorization'] = "Bearer #{access_token}"
       begin
-        response = request("#{API_BASE}#{operation.fetch('path')}", headers, encoded_payload)
+        response = request("#{API_BASE}#{operation.fetch('path')}", headers, encoded_payload, operation.fetch('method'))
       rescue StandardError => error
         if operation.fetch('mutates')
           raise OscuError.new('oscu_outcome_unknown', 'KRA OSCU request outcome is unknown; reconcile before resubmitting', outcome_unknown: true), cause: error
@@ -70,8 +72,8 @@ module KraPin
         @token_expires_at = 0
       end
       unless response[:status].between?(200, 299)
-        if operation.fetch('mutates') && response[:status] >= 500
-          raise OscuError.new('oscu_outcome_unknown', 'KRA OSCU returned a server error; reconcile before resubmitting', outcome_unknown: true)
+        if operation.fetch('mutates')
+          raise OscuError.new('oscu_outcome_unknown', 'KRA OSCU returned an unverified HTTP outcome; reconcile before resubmitting', outcome_unknown: true)
         end
         raise OscuError.new('oscu_request_rejected', "KRA OSCU rejected request (HTTP #{response[:status]})")
       end
@@ -94,7 +96,7 @@ module KraPin
     def access_token
       return @access_token if @access_token && Time.now.to_i < @token_expires_at - 60
       basic = Base64.strict_encode64("#{@consumer_key}:#{@consumer_secret}")
-      response = request(TOKEN_URL, { 'Authorization' => "Basic #{basic}", 'Accept' => 'application/json' }, nil)
+      response = request(TOKEN_URL, { 'Authorization' => "Basic #{basic}", 'Accept' => 'application/json' }, nil, 'GET')
       unless response[:status].between?(200, 299)
         raise OscuError.new('oscu_auth_failed', 'KRA rejected OSCU token request')
       end
@@ -111,8 +113,8 @@ module KraPin
       raise OscuError.new('oscu_auth_failed', 'KRA returned an invalid OSCU token response'), cause: error
     end
 
-    def request(url, headers, body)
-      response = @transport.call(url, headers, body, @timeout)
+    def request(url, headers, body, method)
+      response = @transport.call(url, headers, body, @timeout, method)
       unless response.is_a?(Hash) && response[:status].is_a?(Integer) && response[:status].between?(100, 599) &&
              response[:body].is_a?(String) && response[:body].bytesize <= MAX_RESPONSE_BYTES
         raise ArgumentError, 'Invalid or oversized OSCU fixture response'

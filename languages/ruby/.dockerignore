@@ -21,3 +21,5 @@ spec/phase3_fixture_spec.rb
 phase3_fixture_http.rb
 phase3_fixture_http_launcher.rb
 spec/phase3_fixture_http_spec.rb
+
+spec/oscu_phase4_examples_spec.rb

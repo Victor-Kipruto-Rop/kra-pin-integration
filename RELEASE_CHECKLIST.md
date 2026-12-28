@@ -29,7 +29,10 @@ Do not promote the candidate until every applicable mandatory gate has evidence.
 
 ## Phase 4 — OSCU
 - [x] Nine fixture SDK/inventory parity; documented ordinary simulation vs GavaConnect automated testing separation.
-- [ ] Obtain authoritative current collection and full schemas; confirm all operation methods and mutation classifications, initialize approved device/test context, actual synthetic tests, KRA artifact verification and applicable certification.
+- [x] Download current official automated-testing collection, verify all 23 method/path/active-header sets and compare the current guide to OSCU/TIS v2.0 PDF references. Record source fingerprints and unresolved differences.
+- [x] Verify all 23 redacted example payloads and 11 provisional mutation paths across nine native fixture SDKs. See docs/phase4-oscu-contract-review.md.
+- [ ] Obtain current simulation collection and applicable validation rules, complete versioned request/response schemas and verified error/mutation/outcome semantics.
+- [ ] Establish approved integrator/business type, device/tenant/branch/test context and valid cycle; actual sandbox tests, genuine TIS artifacts, KRA review and applicable certification. No real services enabled.
 
 ## Phase 5–7 — External acceptance and release
 - [ ] Authorized isolated KRA sandbox tests across enabled operations; independent counts/evidence, negative paths, bounded load, failure/recovery and cross-language parity.

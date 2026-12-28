@@ -2,6 +2,9 @@ package ke.co.krapin.oscu;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,7 +27,10 @@ public final class DirectOscuClient {
     private final String consumerSecret;
     private final String appId;
     private final HttpClient http;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private static final int MAX_BODY = 65_536;
+    private final ObjectMapper mapper = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
     private final Map<String, JsonNode> operations = new HashMap<>();
     private String accessToken;
     private Instant tokenExpiresAt = Instant.EPOCH;
@@ -70,10 +76,12 @@ public final class DirectOscuClient {
             headers.put(name, value);
         }
 
+        byte[] requestBody = mapper.writeValueAsBytes(payload);
+        if (requestBody.length > MAX_BODY) throw new IllegalArgumentException("Synthetic payload exceeds fixture limit");
         String token = token();
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(API_BASE + operation.path("path").asText()))
                 .timeout(Duration.ofSeconds(20))
-                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(payload)));
+                .POST(HttpRequest.BodyPublishers.ofByteArray(requestBody));
         headers.forEach(builder::header);
         builder.header("Authorization", "Bearer " + token);
         HttpResponse<String> response;
@@ -89,13 +97,15 @@ public final class DirectOscuClient {
         }
         if (response.statusCode() == 401) { synchronized (this) { accessToken = null; tokenExpiresAt = Instant.EPOCH; } }
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            if (operation.path("mutates").asBoolean() && response.statusCode() >= 500) {
+            if (operation.path("mutates").asBoolean()) {
                 throw new UnknownOutcomeException();
             }
             throw new IOException("KRA OSCU rejected request (HTTP " + response.statusCode() + ")");
         }
         try {
-            JsonNode result = response.body() == null || response.body().isBlank() ? null : mapper.readTree(response.body());
+            String raw = response.body();
+            JsonNode result = raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > MAX_BODY
+                    ? null : mapper.readTree(raw);
             if (result == null || !result.isObject()) throw new IllegalArgumentException("Expected JSON object");
             return result;
         } catch (Exception ex) {
@@ -114,7 +124,15 @@ public final class DirectOscuClient {
                 .GET().build();
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IOException("KRA rejected OSCU token request");
-        JsonNode body = mapper.readTree(response.body());
+        JsonNode body;
+        try {
+            String raw = response.body();
+            if (raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > MAX_BODY)
+                throw new IllegalArgumentException();
+            body = mapper.readTree(raw);
+        } catch (Exception e) {
+            throw new IOException("Invalid synthetic OSCU token response");
+        }
         String token = body.isObject() && body.path("access_token").isTextual() ? body.path("access_token").asText() : "";
         if (token.isBlank()) throw new IOException("KRA returned an invalid OSCU token response");
         long ttl = body.path("expires_in").asLong(0);

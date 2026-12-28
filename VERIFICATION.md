@@ -248,3 +248,44 @@ unverified. The actual KRA sandbox authorization, provider service and
 response contracts, legal/consent requirements, production runtime dispatch
 activation, deployment and recovery evidence remain gated. Read the
 [protected HTTP integration](docs/phase3-protected-http.md) for details.
+
+## Phase 4 official OSCU collection and offline conformance (2026-12-28)
+
+Retrieved the official public automated-testing Postman collection from
+GavaConnect's download button; verified its SHA-256 and all 23 POST
+method/path/active-header sets plus the token GET. Compared its documented
+simulation counterparts to the official OSCU/TIS v2.0 PDFs. 18 exact simulation
+endpoint sections identified, 11 raw request examples invalid due to comments,
+zero saved response examples. All 23 JSON example shapes extracted after
+comment-only removal with every scalar replaced by a synthetic value.
+The malformed insurance-related sales key and fixed sales branch-header
+discrepancy are preserved as unresolved evidence. See
+[Phase 4 contract review](docs/phase4-oscu-contract-review.md).
+
+All nine native SDKs passed the 23 redacted example through actual synthetic
+transport callbacks (207 operation examples across nine implementations).
+All 11 provisional writes' confirmation and non-replay behavior tested across
+each runtime; no actual KRA connection or taxpayer effects. Counts are local:
+- Python 3.10.22, 3.11.18, 3.12.16: 115 server and 100 SDK tests each
+  (645 executions total), including real isolated PostgreSQL and Redis tests;
+  all passed. Async server transport tested independently across all 23.
+- JavaScript 107 tests; TypeScript 105 tests and strict build passed.
+- Go all 23, 66 missing-context and 11 confirmation preflight cases,
+  88 uncertain-write cases; race suite and vet passed.
+- Java 121 Maven tests, executable package, 121 uncertain-write scenarios
+  across the 11 writes; strict response parsing/non-2xx ambiguity corrected.
+- PHP 188 tests / 802 assertions, 88 uncertain-write cases; native fixture
+  callback now exposes HTTP method explicitly.
+- Ruby 134 frozen RSpec tests including 88 uncertain-write cases; all
+  non-2xx write outcomes classified unknown and no automatic retry.
+- Rust 20 locked offline tests, 121 uncertain-write cases.
+- .NET 1,007 offline OSCU assertions, 176 uncertain-write cases, public
+  Release publish excludes test fixtures and existing mock HTTP smoke passed.
+
+The corpus is deliberately an example transport test, not a versioned
+request/response schema or a certification artifact. No new dependencies.
+No approved eTIMS sandbox device or current automated testing session,
+actual service response evidence, applicable test cases, TIS artifacts,
+KRA verification or certification. No production activation, main merge or
+deployment. Mandatory earlier hosted CI and nine-image security gates remain
+open. The ordered checklist and milestone issues retain all pending steps.

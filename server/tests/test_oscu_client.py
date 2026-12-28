@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -92,5 +95,40 @@ async def test_mutation_unknown_never_retried(response):
             await client.invoke("save-item", {}, {"tin": "fixture", "bhfId": "00", "cmcKey": "fixture"})
         assert exc.value.code == "oscu_outcome_unknown"
         assert len(calls) == 1
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize(
+    "case",
+    json.loads(
+        (Path(__file__).resolve().parents[2] / "contracts/fixtures/phase4-oscu-examples.json").read_text()
+    )["operations"],
+    ids=lambda case: case["id"],
+)
+async def test_official_example_shape_through_async_mock_transport(case):
+    context = {"tin": "fixture-value", "bhfId": "fixture-value", "cmcKey": "fixture-context"}
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if request.url.path == "/v1/token/generate":
+            assert request.method == "GET"
+            assert request.url.params["grant_type"] == "client_credentials"
+            return httpx.Response(200, json={"access_token": "fixture-token", "expires_in": 3600})
+        assert request.method == case["method"]
+        assert str(request.url) == "https://sbx.kra.go.ke/etims-oscu/api/v1" + case["path"]
+        assert request.headers["authorization"] == "Bearer fixture-token"
+        assert request.headers["apigee_app_id"] == "local-app"
+        assert json.loads(request.content) == case["payload"]
+        for name, value in context.items():
+            assert request.headers.get(name) == (value if name in case["headers"] else None)
+        return httpx.Response(200, json={"fixture": True})
+
+    client = build(handler)
+    try:
+        response = await client.invoke(case["id"], case["payload"], context)
+        assert response["data"] == {"fixture": True}
+        assert len(calls) == 2
     finally:
         await client.aclose()

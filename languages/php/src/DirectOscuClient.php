@@ -15,7 +15,7 @@ final class DirectOscuClient
     private ?string $accessToken = null;
     private int $tokenExpiresAt = 0;
 
-    /** @param callable|null $transport Test transport: fn(url, headers, body, timeout): array{status:int,body:string} */
+    /** @param callable|null $transport Synthetic transport: fn(url, headers, body, timeout, method): array{status:int,body:string} */
     public function __construct(
         private readonly string $consumerKey,
         private readonly string $consumerSecret,
@@ -55,7 +55,7 @@ final class DirectOscuClient
         $headers['Authorization'] = 'Bearer ' . $this->accessToken();
         $encoded = json_encode($payload, JSON_THROW_ON_ERROR);
         try {
-            $response = $this->request(self::API_BASE . $operation['path'], $headers, $encoded);
+            $response = $this->request(self::API_BASE . $operation['path'], $headers, $encoded, $operation['method']);
         } catch (\Throwable $error) {
             if ($operation['mutates']) {
                 throw new OscuUnknownOutcomeException('KRA OSCU request outcome is unknown; reconcile before resubmitting', 0, $error);
@@ -91,7 +91,7 @@ final class DirectOscuClient
         $response = $this->request(self::TOKEN_URL, [
             'Authorization' => 'Basic ' . $basic,
             'Accept' => 'application/json',
-        ], null);
+        ], null, 'GET');
         if ($response['status'] < 200 || $response['status'] >= 300) throw new RuntimeException('KRA rejected OSCU token request');
         $body = json_decode($response['body'], true);
         $token = $body['access_token'] ?? null;
@@ -102,10 +102,11 @@ final class DirectOscuClient
         return $token;
     }
 
-    private function request(string $url, array $headers, ?string $body): array
+    private function request(string $url, array $headers, ?string $body, string $method): array
     {
         if (!is_callable($this->transport)) throw new RuntimeException('Explicit synthetic OSCU transport required');
-        $response = ($this->transport)($url, $headers, $body, $this->timeoutSeconds);
+        if (!in_array($method, ['GET','POST'], true)) throw new RuntimeException('Unsupported synthetic fixture method');
+        $response = ($this->transport)($url, $headers, $body, $this->timeoutSeconds, $method);
         if (!is_array($response) || !is_int($response['status'] ?? null)
             || $response['status'] < 100 || $response['status'] > 599
             || !is_string($response['body'] ?? null) || strlen($response['body']) > self::MAX_RESPONSE_BYTES) {

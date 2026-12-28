@@ -19,6 +19,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: python scripts/validate-catalog.py && python scripts/validate-public-contract-inventory.py && python scripts/validate-oscu-contract.py
       - run: python scripts/validate-phase2-contracts.py
+      - run: python scripts/validate-phase4-oscu.py
       - run: python -m py_compile scripts/validate-production-config.py
   python:
     runs-on: ubuntu-latest
