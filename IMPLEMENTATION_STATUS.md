@@ -18,3 +18,5 @@
 - Phase 7: final local release review, 16 open PR dispositions, 682 repeated local mock checks, 27 public runtime readiness/denial cases, blocked release evidence template and tested refusal. Actual release remains blocked.
 
 No real KRA requests or taxpayer data were used to verify this candidate. Actual hosted CI, container scanning, approved KRA service contracts and sandbox/certification acceptance, production authority and operational/legal requirements remain open. See [feature parity](FEATURE_PARITY.md) and [production readiness](PRODUCTION_READINESS.md).
+
+Subsequent Phase 1 follow-up: actual upstream OS scans and compiler compatibility work are recorded in [the supply-chain review](docs/phase1-supply-chain-follow-up.md). Hosted CI billing lock, final container builds/scans and actual patched OS acceptance remain blocking; verified Python Alpine and Rust replacement bases prepared.

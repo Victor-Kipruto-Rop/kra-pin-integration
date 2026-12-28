@@ -1,0 +1,266 @@
+{
+  "sources": [
+    {
+      "series": "noble",
+      "pocket": "updates",
+      "error": null
+    },
+    {
+      "series": "noble",
+      "pocket": "security",
+      "error": null
+    },
+    {
+      "series": "resolute",
+      "pocket": "updates",
+      "error": null
+    },
+    {
+      "series": "resolute",
+      "pocket": "security",
+      "error": null
+    }
+  ],
+  "comparison": [
+    {
+      "series": "noble",
+      "package": "apt",
+      "minimum": "2.8.4ubuntu0.1",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.8.4ubuntu0.1"
+        },
+        {
+          "pocket": "security",
+          "version": "2.8.4ubuntu0.1"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "libapt-pkg6.0t64",
+      "minimum": "2.8.4ubuntu0.1",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.8.4ubuntu0.1"
+        },
+        {
+          "pocket": "security",
+          "version": "2.8.4ubuntu0.1"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "libbrotli1",
+      "minimum": "1.1.0-2ubuntu0.1",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "1.1.0-2ubuntu0.1"
+        },
+        {
+          "pocket": "security",
+          "version": "1.1.0-2ubuntu0.1"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "libc-bin",
+      "minimum": "2.39-0ubuntu8.13",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.39-0ubuntu8.14"
+        },
+        {
+          "pocket": "security",
+          "version": "2.39-0ubuntu8.14"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "libc6",
+      "minimum": "2.39-0ubuntu8.13",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.39-0ubuntu8.14"
+        },
+        {
+          "pocket": "security",
+          "version": "2.39-0ubuntu8.14"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "libssl3t64",
+      "minimum": "3.0.13-0ubuntu3.16",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "3.0.13-0ubuntu3.18"
+        },
+        {
+          "pocket": "security",
+          "version": "3.0.13-0ubuntu3.18"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "locales",
+      "minimum": "2.39-0ubuntu8.13",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.39-0ubuntu8.14"
+        },
+        {
+          "pocket": "security",
+          "version": "2.39-0ubuntu8.14"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "login",
+      "minimum": "1:4.13+dfsg1-4ubuntu3.4",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "1:4.13+dfsg1-4ubuntu3.4"
+        },
+        {
+          "pocket": "security",
+          "version": "1:4.13+dfsg1-4ubuntu3.4"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "openssl",
+      "minimum": "3.0.13-0ubuntu3.16",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "3.0.13-0ubuntu3.18"
+        },
+        {
+          "pocket": "security",
+          "version": "3.0.13-0ubuntu3.18"
+        }
+      ]
+    },
+    {
+      "series": "noble",
+      "package": "passwd",
+      "minimum": "1:4.13+dfsg1-4ubuntu3.4",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "1:4.13+dfsg1-4ubuntu3.4"
+        },
+        {
+          "pocket": "security",
+          "version": "1:4.13+dfsg1-4ubuntu3.4"
+        }
+      ]
+    },
+    {
+      "series": "resolute",
+      "package": "libc-bin",
+      "minimum": "2.43-2ubuntu2.8",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.43-2ubuntu2.9"
+        },
+        {
+          "pocket": "security",
+          "version": "2.43-2ubuntu2.9"
+        }
+      ]
+    },
+    {
+      "series": "resolute",
+      "package": "libc-gconv-modules-extra",
+      "minimum": "2.43-2ubuntu2.8",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.43-2ubuntu2.9"
+        },
+        {
+          "pocket": "security",
+          "version": "2.43-2ubuntu2.9"
+        }
+      ]
+    },
+    {
+      "series": "resolute",
+      "package": "libc6",
+      "minimum": "2.43-2ubuntu2.8",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.43-2ubuntu2.9"
+        },
+        {
+          "pocket": "security",
+          "version": "2.43-2ubuntu2.9"
+        }
+      ]
+    },
+    {
+      "series": "resolute",
+      "package": "locales",
+      "minimum": "2.43-2ubuntu2.8",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "2.43-2ubuntu2.9"
+        },
+        {
+          "pocket": "security",
+          "version": "2.43-2ubuntu2.9"
+        }
+      ]
+    },
+    {
+      "series": "resolute",
+      "package": "login.defs",
+      "minimum": "1:4.17.4-2ubuntu3.2",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "1:4.17.4-2ubuntu3.2"
+        },
+        {
+          "pocket": "security",
+          "version": "1:4.17.4-2ubuntu3.2"
+        }
+      ]
+    },
+    {
+      "series": "resolute",
+      "package": "passwd",
+      "minimum": "1:4.17.4-2ubuntu3.2",
+      "observed_qualifying_versions": [
+        {
+          "pocket": "updates",
+          "version": "1:4.17.4-2ubuntu3.2"
+        },
+        {
+          "pocket": "security",
+          "version": "1:4.17.4-2ubuntu3.2"
+        }
+      ]
+    }
+  ]
+}

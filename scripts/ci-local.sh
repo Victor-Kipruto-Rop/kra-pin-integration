@@ -12,6 +12,8 @@ python3 scripts/validate-phase4-oscu.py
 python3 scripts/validate-phase5-acceptance.py
 python3 scripts/validate-phase6-operations.py
 python3 scripts/validate-phase7-release.py
+python3 scripts/validate-container-bases.py
+python3 -m unittest discover -s scripts/tests -p test_container_bases.py
 python3 -m unittest discover -s scripts/tests -p "test_phase7_*.py"
 (cd server && python3 -m ruff check . && KRA_REQUIRE_REDIS_FIXTURE=1 python3 -m pytest -q)
 (cd languages/python && python3 -m pytest -q)

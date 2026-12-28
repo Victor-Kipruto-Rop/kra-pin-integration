@@ -37,7 +37,7 @@ jobs:
           pg_bin=$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1)")
           test -x "$pg_bin/postgres"
           echo "PHASE3_PG_BIN=$pg_bin" >> "$GITHUB_ENV"
-      - run: rustup toolchain install 1.89.0 --profile minimal --component rustfmt
+      - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt
       - name: Python locked fixture driver
         working-directory: server
         run: |
@@ -86,9 +86,9 @@ jobs:
       - name: Rust locked native fixture
         working-directory: languages/rust
         run: |
-          cargo +1.89.0 fmt --check
-          cargo +1.89.0 test --locked --example phase3_fixture
-          cargo +1.89.0 build --locked --example phase3_fixture
+          cargo +1.100.1 fmt --check
+          cargo +1.100.1 test --locked --example phase3_fixture
+          cargo +1.100.1 build --locked --example phase3_fixture
       - name: C# locked native fixture
         working-directory: languages/dotnet
         run: |

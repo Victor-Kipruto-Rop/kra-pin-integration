@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "scope": "Public upstream linux/amd64 base image OS package vulnerability reports and OS-only SBOMs, not final application container scans.",
+  "scanner": "Trivy 0.77.0",
+  "database_updated_at": "2026-12-28T01:20:46.319750264Z",
+  "database_downloaded_at": "2026-12-28T06:05:15.325428042Z",
+  "database_next_update": "2026-12-29T01:20:46.319750034Z",
+  "bases": [
+    {
+      "reference": "python:3.12-slim",
+      "index_digest": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+      "linux_amd64_manifest_digest": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+      "selected_for_candidate": false,
+      "os": {
+        "Family": "debian",
+        "Name": "13.8"
+      },
+      "os_packages": 87,
+      "severity_counts": {
+        "LOW": 68,
+        "HIGH": 53,
+        "MEDIUM": 83,
+        "UNKNOWN": 29
+      },
+      "high_critical_with_vendor_fix": 0,
+      "high_critical_no_vendor_fix_listed": 53,
+      "distinct_high_critical_ids": 16,
+      "sbom_components": 88,
+      "sbom_filename": "00-base-os.cdx.json",
+      "sbom_sha256": "2841991fd7d1c195dc9c85b5b8bc3de7db26a914dbd970a9df655eed11c4c492",
+      "raw_vulnerability_report_sha256": "c3fcb37892da03fdd2aa6bc97a033d8d00523e79af4596e9e902755ca7017552"
+    },
+    {
+      "reference": "mcr.microsoft.com/dotnet/sdk:10.0",
+      "index_digest": "sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60",
+      "linux_amd64_manifest_digest": "sha256:18f02aea0d72255a99c7477c33cd4455edc1aa2bc610ac60278fe56d0880d9ca",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "ubuntu",
+        "Name": "24.04"
+      },
+      "os_packages": 124,
+      "severity_counts": {
+        "MEDIUM": 56,
+        "LOW": 5
+      },
+      "high_critical_with_vendor_fix": 0,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 0,
+      "sbom_components": 125,
+      "sbom_filename": "01-base-os.cdx.json",
+      "sbom_sha256": "b815ec0a984cefef30f9d0dcc612ccdf5da2404d3ffe01d59b101dc9233ca210",
+      "raw_vulnerability_report_sha256": "58765766e79aadc4ac1b5530e1d841beb3ad98896d62f36777ae49658af885d5"
+    },
+    {
+      "reference": "mcr.microsoft.com/dotnet/aspnet:10.0",
+      "index_digest": "sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb",
+      "linux_amd64_manifest_digest": "sha256:3ffdf0657148df352d2154424a051dc1db6be4ace53f55399a683ca78d44d2d6",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "ubuntu",
+        "Name": "24.04"
+      },
+      "os_packages": 97,
+      "severity_counts": {
+        "MEDIUM": 35,
+        "LOW": 5
+      },
+      "high_critical_with_vendor_fix": 0,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 0,
+      "sbom_components": 98,
+      "sbom_filename": "02-base-os.cdx.json",
+      "sbom_sha256": "6ff21f27c630dac7a743b92f0b956bec0e423a94303405e1327a2773b28c31e9",
+      "raw_vulnerability_report_sha256": "9a120ae8794352d1b230800dc676207ba1eb8c278b23d44039d7dfcba4d3091d"
+    },
+    {
+      "reference": "golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe",
+      "index_digest": "sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe",
+      "linux_amd64_manifest_digest": "sha256:22fd5e8c283a9b316d354936249e36b061c10f6861331230732988d7c39ad3af",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "os_packages": 17,
+      "severity_counts": {
+        "HIGH": 3,
+        "MEDIUM": 6,
+        "LOW": 3
+      },
+      "high_critical_with_vendor_fix": 3,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 1,
+      "sbom_components": 18,
+      "sbom_filename": "03-base-os.cdx.json",
+      "sbom_sha256": "9cf3b6bc8b70d2f83e9dae047f5325e94da8b84529037ffac8dee9f16f6e22fc",
+      "raw_vulnerability_report_sha256": "417547edd77bb073840dc73a4e6717cbd189aa01b9d1fc5a2a48bab057547323"
+    },
+    {
+      "reference": "gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab",
+      "index_digest": "sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab",
+      "linux_amd64_manifest_digest": "sha256:52dcfbabb7457ea47c82f6e13af8c8a4a1d9f7b0145142b3ecab20f2b888411d",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "debian",
+        "Name": "12.15"
+      },
+      "os_packages": 5,
+      "severity_counts": {
+        "UNKNOWN": 4
+      },
+      "high_critical_with_vendor_fix": 0,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 0,
+      "sbom_components": 6,
+      "sbom_filename": "04-base-os.cdx.json",
+      "sbom_sha256": "82c3291a8ca645c8515a01999c35b5759bd0ab25c692bc6885756b3755413194",
+      "raw_vulnerability_report_sha256": "ca54ff94bd02835c62e1a78d5e0c222839f1f6473a1f871c31c88daf95ac09a6"
+    },
+    {
+      "reference": "maven:3.9-eclipse-temurin-21",
+      "index_digest": "sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320",
+      "linux_amd64_manifest_digest": "sha256:80034909d9a9f0b89d3d2c583f07f3b7650309bc4e6b886ad5b860b9e1bfa439",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "ubuntu",
+        "Name": "24.04"
+      },
+      "os_packages": 159,
+      "severity_counts": {
+        "HIGH": 10,
+        "MEDIUM": 518,
+        "LOW": 63
+      },
+      "high_critical_with_vendor_fix": 10,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 5,
+      "sbom_components": 160,
+      "sbom_filename": "05-base-os.cdx.json",
+      "sbom_sha256": "2d960ceb0c4f5d6e8e70bcdd7c6b54358a430b2cae3b4d9fd65e6d39f70e687f",
+      "raw_vulnerability_report_sha256": "4be3cae4c8b84c0f204c9027391e0ab514e432f1dd93dfb7c76ab6ad2a6cb50c"
+    },
+    {
+      "reference": "eclipse-temurin:21-jre",
+      "index_digest": "sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
+      "linux_amd64_manifest_digest": "sha256:aefbdc418c9bc16e06e91394d74dfd3bb2084a59b9e6c0f4e2a87beff5d5cc0e",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "ubuntu",
+        "Name": "26.04"
+      },
+      "os_packages": 140,
+      "severity_counts": {
+        "MEDIUM": 215,
+        "LOW": 12,
+        "HIGH": 6
+      },
+      "high_critical_with_vendor_fix": 6,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 2,
+      "sbom_components": 141,
+      "sbom_filename": "06-base-os.cdx.json",
+      "sbom_sha256": "d12d9cfb4876ec896c140697a4eec11b5f42671357807742b71e417ba804b461",
+      "raw_vulnerability_report_sha256": "0273e79f1417a89d26caea0bbc51ea1394b9c928b804d3198c29784e3545740a"
+    },
+    {
+      "reference": "node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f",
+      "index_digest": "sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f",
+      "linux_amd64_manifest_digest": "sha256:315dfd2667ee8871f17e3ff68ceb3712a85c42f50356853103d1d341e7b5fb70",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "os_packages": 19,
+      "severity_counts": {
+        "HIGH": 3,
+        "MEDIUM": 6,
+        "LOW": 3
+      },
+      "high_critical_with_vendor_fix": 3,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 1,
+      "sbom_components": 20,
+      "sbom_filename": "07-base-os.cdx.json",
+      "sbom_sha256": "6ae34cfe79fbce2135740736744d55049ea348013afc3f99e3c8bab9a26ff017",
+      "raw_vulnerability_report_sha256": "b1810364b44a8bde50f96a2d90579143b7aa7ee6370189c189fa8a6038ca21ca"
+    },
+    {
+      "reference": "php:8.3-cli-alpine",
+      "index_digest": "sha256:b81219eb5ea552160b50778b391694647dd49b75436365358052e1cbb01359a6",
+      "linux_amd64_manifest_digest": "sha256:802098aa6d87e9ae8f57b66e3ef87df2d14b688c677ec8a299ce1997d41b2eae",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "os_packages": 41,
+      "severity_counts": {
+        "HIGH": 3,
+        "MEDIUM": 6,
+        "LOW": 3
+      },
+      "high_critical_with_vendor_fix": 3,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 1,
+      "sbom_components": 42,
+      "sbom_filename": "08-base-os.cdx.json",
+      "sbom_sha256": "94c47b1d3551cd759bd9d285ca3c49d8c1031aae3cc35d27c8528256d1d25ca8",
+      "raw_vulnerability_report_sha256": "01283c6728efa499abd3b8f2ed89cb8fd2de3212778b4e81f5b494e57a9cea97"
+    },
+    {
+      "reference": "ruby:3.3-alpine",
+      "index_digest": "sha256:6a1f01fd95af6c4664654f3db2f152e21ee9ee4af4428221f7548bbffc88ab77",
+      "linux_amd64_manifest_digest": "sha256:e1a08cb6886ba78206c4c05905198e37cb005092439aac357f2bafd6eff5e3d6",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "os_packages": 21,
+      "severity_counts": {
+        "HIGH": 3,
+        "MEDIUM": 6,
+        "LOW": 3
+      },
+      "high_critical_with_vendor_fix": 3,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 1,
+      "sbom_components": 22,
+      "sbom_filename": "09-base-os.cdx.json",
+      "sbom_sha256": "df80a690104f1d4bddf0451ca2678e376238f833f4c7c7be9757a125bd7eaf78",
+      "raw_vulnerability_report_sha256": "78dd001af13c026305bc5509bcc000fbb5327ab05e45cbcf6d565d4b2aac0869"
+    },
+    {
+      "reference": "rust:1.89.0-bookworm",
+      "index_digest": "sha256:948f9b08a66e7fe01b03a98ef1c7568292e07ec2e4fe90d88c07bb14563c84ff",
+      "linux_amd64_manifest_digest": "sha256:c9ac3fa8945b61dede1e4500d25028aa8fd8a8fe46365fcf9c0422f8d999b9b0",
+      "selected_for_candidate": false,
+      "os": {
+        "Family": "debian",
+        "Name": "12.12"
+      },
+      "os_packages": 413,
+      "severity_counts": {
+        "HIGH": 2805,
+        "LOW": 3318,
+        "MEDIUM": 8668,
+        "UNKNOWN": 534,
+        "CRITICAL": 230
+      },
+      "high_critical_with_vendor_fix": 2404,
+      "high_critical_no_vendor_fix_listed": 631,
+      "distinct_high_critical_ids": 1467,
+      "sbom_components": 414,
+      "sbom_filename": "10-base-os.cdx.json",
+      "sbom_sha256": "2ada1f70c9c4f0e0b445c8d064802ce45164b0a79c1f733e12f15ea1dcad55fe",
+      "raw_vulnerability_report_sha256": "e84bf06d58bf2f99858998ab9b060d110f08eda64e7b135fcb22c07954792a6e"
+    },
+    {
+      "reference": "debian:bookworm-slim",
+      "index_digest": "sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+      "linux_amd64_manifest_digest": "sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b",
+      "selected_for_candidate": false,
+      "os": {
+        "Family": "debian",
+        "Name": "12.15"
+      },
+      "os_packages": 88,
+      "severity_counts": {
+        "LOW": 89,
+        "MEDIUM": 102,
+        "HIGH": 11,
+        "UNKNOWN": 10,
+        "CRITICAL": 1
+      },
+      "high_critical_with_vendor_fix": 0,
+      "high_critical_no_vendor_fix_listed": 12,
+      "distinct_high_critical_ids": 8,
+      "sbom_components": 89,
+      "sbom_filename": "11-base-os.cdx.json",
+      "sbom_sha256": "d7b89c27a8a6dbb823e7a2a90bdd4a153eb58066b1b904c880fbb8719c52b528",
+      "raw_vulnerability_report_sha256": "9b06d3c882aa9a6d7377675e58928f5f17b1512466654d2e46f507e7a603a1f3"
+    },
+    {
+      "reference": "rust:1.100.1-alpine3.25",
+      "index_digest": "sha256:1906bb6dd3d6de828a5b0707f06fb35c1f1de4e79c3bceb0193df54e7caa6d32",
+      "linux_amd64_manifest_digest": "sha256:6e755102b9e4a18a3c93569df0ea75c38881c9d1e4d82d46521835dc09e16095",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "os_packages": 31,
+      "severity_counts": {
+        "HIGH": 3,
+        "MEDIUM": 6,
+        "LOW": 3
+      },
+      "high_critical_with_vendor_fix": 3,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 1,
+      "sbom_components": 32,
+      "sbom_filename": "12-base-os.cdx.json",
+      "sbom_sha256": "fe094b02f0a9c1a57e9e812c725f0977cdfb9bd8dd4253b08de45d33cd19150a",
+      "raw_vulnerability_report_sha256": "eaa6ba79053ecd9c30ac085b3f12ce8c406c1621d47fe90b42f735ebbd6ab411"
+    },
+    {
+      "reference": "python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
+      "index_digest": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
+      "linux_amd64_manifest_digest": "sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10",
+      "selected_for_candidate": true,
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "os_packages": 38,
+      "severity_counts": {
+        "HIGH": 4,
+        "MEDIUM": 6,
+        "LOW": 3,
+        "UNKNOWN": 1
+      },
+      "high_critical_with_vendor_fix": 4,
+      "high_critical_no_vendor_fix_listed": 0,
+      "distinct_high_critical_ids": 2,
+      "sbom_components": 39,
+      "sbom_filename": "13-base-os.cdx.json",
+      "sbom_sha256": "79b6b9e001552bbd5af12eddab8d0237f47ebcdfc3057145806c1c79d0c95431",
+      "raw_vulnerability_report_sha256": "562a924b8c2de26b9571c9f9912056a1cd95ffbc59404636d7cb76771f11c19e"
+    }
+  ]
+}

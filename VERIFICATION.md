@@ -437,3 +437,35 @@ production runtime dependency or dispatch authorization changed.
 KRA's written production scope, actual provider acceptance, OSCU certification,
 hosted CI, nine immutable image builds/scans/SBOMs, operational/legal review,
 independent final approval and owner authorized rollout remain mandatory.
+
+## Phase 1 supply-chain follow-up (2026-12-28)
+
+Confirmed the preceding head GitHub Actions run annotation: account locked
+due to a billing issue; all five workflows failed before recording any
+of their 25 job steps. No billing change. Read-only official registry
+metadata and actual remote Trivy OS scans of 12 original bases plus replacement Rust and Python bases: 14 upstream OS-only SBOMs; exact DB timestamp,
+digests and vulnerability counts recorded. Older Rust builder had 3,035
+HIGH/CRITICAL package findings including 230 critical; newer verified
+Alpine builder has three fixable HIGH and zero critical. Replaced Debian
+Rust runtime with the already-reviewed shared Distroless static base.
+Added BusyBox/Ubuntu patch floors for known fixable findings (official
+public indexes observed); Python's 53 HIGH with no vendor fix listed
+were identified in the old Debian base. Replaced it with the verified Alpine base (four fixable HIGH, zero critical). The selected upstream bases total 35 fixable HIGH, zero CRITICAL and five UNKNOWN; final patched builds/scans remain unverified. Eleven unique base images pinned with strict inventory
+validator; five test groups pass; no actual final-image build or scan.
+
+TypeScript 7.1.2 initially failed strict build; with explicit Node 24 types
+and noEmitOnError, 163 tests, 52 fixture vectors plus 13 extra checks,
+byte-identical JS/TS output, and npm audit zero passed. Retained Node 24
+types and PHPUnit 11.5 after compatibility investigation. Rust 1.100.1
+official toolchain hashes verified, 22 locked offline tests, static musl
+build with no interpreter or NEEDED dependency and 76 local mock checks
+plus three refusal checks passed. Current compiler 1.101.0 also passed
+14 standard tests and static musl build. Actual shared 393 native/402
+HTTP state assertions and 342 bounded acceptance requests re-run using
+new TS and Rust fixtures, all pass. All provider calls remain disabled.
+The exact public Alpine Python base runtime was extracted from four digest-verified public layers and run directly through musl (not Docker). All runtime/dev hash-locked binary wheels resolved, 76 mock checks plus three refusal checks, 173 server including required local PostgreSQL and Redis and 159 SDK tests passed. New hosted image workflow records exact source/image/platform, creates
+vulnerability inventory and final/builder SBOM artifacts while retaining
+the unsuppressed HIGH/CRITICAL scan gate, pending actual execution.
+
+See [full follow-up](docs/phase1-supply-chain-follow-up.md) and
+[upstream OS evidence](docs/evidence/phase1-upstream-os.json).

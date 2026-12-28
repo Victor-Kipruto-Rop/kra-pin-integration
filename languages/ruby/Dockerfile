@@ -1,4 +1,6 @@
-FROM ruby:3.3-alpine
+FROM ruby:3.3-alpine@sha256:6a1f01fd95af6c4664654f3db2f152e21ee9ee4af4428221f7548bbffc88ab77
+# Fix upstream Alpine busybox vulnerabilities at build time; retain scan gate.
+RUN apk add --no-cache 'busybox>=1.38.0-r12' 'busybox-binsh>=1.38.0-r12' 'ssl_client>=1.38.0-r12'
 WORKDIR /app
 RUN apk add --no-cache build-base
 COPY Gemfile Gemfile.lock ./

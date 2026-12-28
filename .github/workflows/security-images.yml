@@ -2,9 +2,9 @@ name: Container and Secret Security
 on:
   workflow_dispatch:
   push:
-    paths: ['server/**', 'languages/**', 'scripts/**', 'contracts/**', '.github/workflows/security-images.yml']
+    paths: ['server/**', 'languages/**', 'scripts/**', 'contracts/**', 'ops/container-base-lock.json', '.github/workflows/security-images.yml']
   pull_request:
-    paths: ['server/**', 'languages/**', 'scripts/**', 'contracts/**', '.github/workflows/security-images.yml']
+    paths: ['server/**', 'languages/**', 'scripts/**', 'contracts/**', 'ops/container-base-lock.json', '.github/workflows/security-images.yml']
 permissions:
   contents: read
 jobs:
@@ -30,27 +30,82 @@ jobs:
       matrix:
         include:
           - {name: python, context: server}
-          - {name: go, context: languages/go}
-          - {name: java, context: languages/java}
+          - {name: go, context: languages/go, builder: build}
+          - {name: java, context: languages/java, builder: build}
           - {name: javascript, context: languages/javascript}
-          - {name: typescript, context: languages/typescript}
+          - {name: typescript, context: languages/typescript, builder: build}
           - {name: php, context: languages/php}
           - {name: ruby, context: languages/ruby}
-          - {name: dotnet, context: languages/dotnet}
-          - {name: rust, context: languages/rust}
+          - {name: dotnet, context: languages/dotnet, builder: build}
+          - {name: rust, context: languages/rust, builder: builder}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Build exact candidate image
+      - name: Validate pinned upstream base identities
+        run: python3 scripts/validate-container-bases.py
+      - name: Build exact linux/amd64 images and record immutable local identity
+        env:
+          NAME: ${{ matrix.name }}
+          CONTEXT: ${{ matrix.context }}
+          BUILDER: ${{ matrix.builder }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          docker build --pull -t "kra-${{ matrix.name }}:${{ github.sha }}" "${{ matrix.context }}"
-          docker image inspect --format 'ID={{.Id}} OS={{.Os}} ARCH={{.Architecture}}' "kra-${{ matrix.name }}:${{ github.sha }}"
-      - name: Verify official Trivy release and scan candidate image
+          mkdir -p release-image-evidence
+          source_sha=$(git rev-parse HEAD)
+          test "$source_sha" = "$GITHUB_SHA"
+          build_image() {
+            kind=$1
+            shift
+            tag="kra-$NAME-$kind:$source_sha"
+            docker build --pull --platform linux/amd64 "$@" -t "$tag" "$CONTEXT"
+            docker image inspect --format '{{.Id}} {{.Os}} {{.Architecture}}' "$tag" > "$RUNNER_TEMP/kra-$kind.identity"
+            read -r image_id os arch < "$RUNNER_TEMP/kra-$kind.identity"
+            test "$os/$arch" = linux/amd64
+            python3 - "$source_sha" "$PR_HEAD" "$PR_BASE" "$kind" "$image_id" "$tag" <<'PYJSON' > "release-image-evidence/$kind.identity.json"
+          import json, re, sys
+          source, head, base, kind, image_id, tag = sys.argv[1:]
+          assert re.fullmatch(r"[0-9a-f]{40}", source)
+          assert all(not sha or re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (head, base))
+          assert re.fullmatch(r"sha256:[0-9a-f]{64}", image_id)
+          print(json.dumps({"checked_out_commit": source, "pr_head_commit": head or None, "pr_base_commit": base or None, "kind": kind, "local_image_id": image_id, "local_tag": tag, "platform": "linux/amd64", "registry_digest": None}, indent=2))
+          PYJSON
+          }
+          build_image final
+          if [ -n "$BUILDER" ]; then build_image builder --target "$BUILDER"; fi
+      - name: Verify Trivy and generate exact-image vulnerability report and SBOM
         run: |
           set -euo pipefail
-          curl -fsSL https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o /tmp/trivy.tar.gz
-          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  /tmp/trivy.tar.gz' | sha256sum -c -
-          tar -xzf /tmp/trivy.tar.gz -C /tmp trivy
-          /tmp/trivy image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 "kra-${{ matrix.name }}:${{ github.sha }}"
+          curl -fsSL https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o "$RUNNER_TEMP/trivy.tar.gz"
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  $RUNNER_TEMP/trivy.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP" trivy
+          status=0
+          for identity in release-image-evidence/*.identity.json; do
+            kind=$(basename "$identity" .identity.json)
+            tag=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["local_tag"])' "$identity")
+            expected=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["local_image_id"])' "$identity")
+            test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$expected"
+            # Publish only vulnerability inventory/SBOM; never persist raw secret findings.
+            "$RUNNER_TEMP/trivy" image --image-src docker --scanners vuln --list-all-pkgs --format json --output "release-image-evidence/$kind.vulnerabilities.json" --exit-code 0 "$tag"
+            python3 - "$identity" "release-image-evidence/$kind.vulnerabilities.json" <<'PYVERIFY'
+          import json, sys
+          identity, report = (json.load(open(p)) for p in sys.argv[1:])
+          assert report["Metadata"]["ImageID"] == identity["local_image_id"], "Trivy report did not identify the built image"
+          assert report.get("Results"), "Missing scanner results"
+          PYVERIFY
+            "$RUNNER_TEMP/trivy" convert --format cyclonedx --output "release-image-evidence/$kind.sbom.cdx.json" "release-image-evidence/$kind.vulnerabilities.json"
+            "$RUNNER_TEMP/trivy" image --image-src docker --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 "$tag" || status=1
+            test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$expected"
+          done
+          "$RUNNER_TEMP/trivy" --version > release-image-evidence/scanner-version.txt
+          exit "$status"
+      - name: Retain exact-image evidence even when the scan fails
+        if: ${{ always() && hashFiles('release-image-evidence/*.identity.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kra-image-evidence-${{ matrix.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-image-evidence/
+          retention-days: 7
+          if-no-files-found: error

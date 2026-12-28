@@ -8,6 +8,8 @@ Do not promote the candidate until every applicable mandatory gate has evidence.
 - [x] Reproducible tested locks for Python, Node, PHP, Ruby, Rust; published Java packaged graph and verified Go tooling.
 - [x] Address identified dependency advisories; repeat local scans as recorded in VERIFICATION.md.
 - [x] Secret scan current source tree (no broad exclusions).
+- [x] Verify immutable upstream base image manifests/configs, 14 actual upstream OS scans and OS-only SBOMs; replace old Rust builder/runtime and Python base; review TypeScript/PHP/Node dependency compatibility and add fixable patch floors. [Follow-up](docs/phase1-supply-chain-follow-up.md).
+- [ ] Confirm actual patch package versions inside built images, resolve or independently review all blocking findings (the selected upstream bases have 35 fixable HIGH and five UNKNOWN, not yet verified patched) and complete final plus builder-stage scans/SBOMs.
 - [ ] Exact hosted CI success; build all nine container images and scan exact image IDs/platform and upstream OS/runtime layers.
 - [ ] Finish exact release security review including framework, build/test/plugin and image dependency evidence.
 

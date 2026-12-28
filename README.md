@@ -68,3 +68,8 @@ MIT license.
 ### Release review
 
 The [Phase 7 review](docs/phase7-release-review.md) documents the exact earlier candidate, open PRs, locally verified denial behavior and release blockers. [Release evidence template](ops/phase7-release.example.json) is intentionally blank and cannot authorize a deployment.
+
+The [Phase 1 supply-chain follow-up](docs/phase1-supply-chain-follow-up.md)
+records upstream OS scans, compiler upgrades, pinned base images and the
+remaining exact-image security gate. Base-image scans are not application
+image scans. The release remains disabled.

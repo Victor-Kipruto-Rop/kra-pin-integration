@@ -1,0 +1,491 @@
+{
+  "scope": "Immutable official upstream base image indexes and linux/amd64 manifest/config identities. No final application image build or scan.",
+  "bases": [
+    {
+      "reference": "python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
+      "files": [
+        "server/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:476ed2f6db5e28512992986a819b1a64f62c594b677abd61d48148ecea427e07"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:af94de6f917c225a83e2f74be4b9882c86c922a6d8a5cc85743bee4f6f3c1a28"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:62dfff558065d2b648ff3cf8e22c3222b92f21d68006d2f3b6e3201260407f14"
+        },
+        {
+          "os": "linux",
+          "architecture": "386",
+          "digest": "sha256:8a0cd61d7a1e9d9c226ef67987baa84ae45bdde3b03859e8a48869c5db9209bf"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:6cfd57cb004e351f6feac4e82dde0577743b3c6db977fe93549a6bf189afedc6"
+        },
+        {
+          "os": "linux",
+          "architecture": "riscv64",
+          "digest": "sha256:859a3069b0994f4cbb5dac2ddafc5617ce53fe02301c4613dd5ab934f1067acc"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:de4a320e0db76976cc8b6432da4bfebd9cf3ca8571aef16e5a31658354d83a06"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10",
+        "config_digest": "sha256:89566be1960185b4cdb3d5c2173d134ad681de75909305f41d554cfeca76aa13",
+        "layer_count": 4,
+        "compressed_layer_bytes": 18088707
+      }
+    },
+    {
+      "reference": "mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60",
+      "files": [
+        "languages/dotnet/Dockerfile"
+      ],
+      "registry": "mcr.microsoft.com",
+      "digest": "sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60",
+      "media_type": "application/vnd.docker.distribution.manifest.list.v2+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:18f02aea0d72255a99c7477c33cd4455edc1aa2bc610ac60278fe56d0880d9ca"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:f86d75703526b14395aeddb31049b71753678791796c9ace7e01247843d38d50"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:5dd961a2b035edcc3f808761686e6ef00cf877e15bd14cd634666e6aae277808"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:18f02aea0d72255a99c7477c33cd4455edc1aa2bc610ac60278fe56d0880d9ca",
+        "config_digest": "sha256:17cb40630f63643d1bf2c9e7ed8d74b2ca5d63e7749a9478fd51da123346a4e2",
+        "layer_count": 11,
+        "compressed_layer_bytes": 356629323
+      }
+    },
+    {
+      "reference": "mcr.microsoft.com/dotnet/aspnet:10.0@sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb",
+      "files": [
+        "languages/dotnet/Dockerfile"
+      ],
+      "registry": "mcr.microsoft.com",
+      "digest": "sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb",
+      "media_type": "application/vnd.docker.distribution.manifest.list.v2+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:3ffdf0657148df352d2154424a051dc1db6be4ace53f55399a683ca78d44d2d6"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:1095146e7d7c7fa85806f85ff0a4f207374377bdeb5ee5bec9602682b2bf27c0"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:f8e536c17935307981375d303ba99678cafe6190df09dda9278914eee4d3a72a"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:3ffdf0657148df352d2154424a051dc1db6be4ace53f55399a683ca78d44d2d6",
+        "config_digest": "sha256:4f4324cffadddf77d9fddfcf088e73b2a180edc9854256da13d59f9ff463edce",
+        "layer_count": 6,
+        "compressed_layer_bytes": 97654147
+      }
+    },
+    {
+      "reference": "golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe",
+      "files": [
+        "languages/go/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:22fd5e8c283a9b316d354936249e36b061c10f6861331230732988d7c39ad3af"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:1e06cbecfb85ee44fe9bbf4522aac183c9b937f9251ea671b2bec9267d91b9ee"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:9d533e579ecafa1234a1f0176bade13112fc233890a21334136cf92bdf0ebdf6"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:8c0efc95db37abb6926bc0470d8889050d3a4d77bf6fe4caa8574ec9ae495df8"
+        },
+        {
+          "os": "linux",
+          "architecture": "386",
+          "digest": "sha256:1122b45cfffb016e470ba1a37620ef91f1ebfcc099b243a29791332ebae6fdc4"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:a84d7666053612b436b627bca7e25953cbaae1f12d51f8329422a3c77f92cf64"
+        },
+        {
+          "os": "linux",
+          "architecture": "riscv64",
+          "digest": "sha256:6b22bb17a480f6f56a8bf4e43ae9a7a614bd65b6a79648511a8315e195193088"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:daffd09a8695bd1ba0082d185e62700a01425c82553508c17fe8b23a16b23377"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:22fd5e8c283a9b316d354936249e36b061c10f6861331230732988d7c39ad3af",
+        "config_digest": "sha256:f20ed8c9bcf7f6b833b53a410c3aae3af8e806e676d3171afd3b7d68d367e21b",
+        "layer_count": 5,
+        "compressed_layer_bytes": 71652091
+      }
+    },
+    {
+      "reference": "gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab",
+      "files": [
+        "languages/go/Dockerfile",
+        "languages/rust/Dockerfile"
+      ],
+      "registry": "gcr.io",
+      "digest": "sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:52dcfbabb7457ea47c82f6e13af8c8a4a1d9f7b0145142b3ecab20f2b888411d"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:06c3c14b7fa252d9f4285242d2d665ce3b51f74b02d3c529464f220f2912aecb"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:ed55430d277931fc5a82b9994d26933d21dca79b95f4e4290168c4d894da7b3a"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:f8f7116c7de2f0c41b95a8dd068b9a0afb099c0663c9b75192e935d1b8ac4f15"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:9154fe977c987d184361dcf0943da6a06505723bf9e9e25289407d434decd6d4"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:52dcfbabb7457ea47c82f6e13af8c8a4a1d9f7b0145142b3ecab20f2b888411d",
+        "config_digest": "sha256:12aa113e298cbae388b298c0dc163fa1547beba948153b23eb9094e16a07a770",
+        "layer_count": 12,
+        "compressed_layer_bytes": 715727
+      }
+    },
+    {
+      "reference": "maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320",
+      "files": [
+        "languages/java/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:80034909d9a9f0b89d3d2c583f07f3b7650309bc4e6b886ad5b860b9e1bfa439"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:71a6832f657180ea206901ffc548c0e73a257cb09b4912619177586d0268d59c"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:52e459d6b53bfd6a9966702a108bbb64ad349e5e1c6a9b3cf0a3e8c222cdad91"
+        },
+        {
+          "os": "linux",
+          "architecture": "riscv64",
+          "digest": "sha256:e4f9e0a2500ad297398e86dd737f3e8f4546dfd2c35a8e5da7a1cf2bd5a27876"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:7d68fdc9ab02c35a73e66d6f2808c299b9f0140ca1b79b65fd4a732e01722f42"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:80034909d9a9f0b89d3d2c583f07f3b7650309bc4e6b886ad5b860b9e1bfa439",
+        "config_digest": "sha256:be15c983f424d4cc583651a8af84fb8acc43c96a8306b7e8f8a8e93d5d93f7fb",
+        "layer_count": 9,
+        "compressed_layer_bytes": 245164495
+      }
+    },
+    {
+      "reference": "eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
+      "files": [
+        "languages/java/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:aefbdc418c9bc16e06e91394d74dfd3bb2084a59b9e6c0f4e2a87beff5d5cc0e"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:a537de6c822c90df73cdb163e26947a99d80ee0488ce7904bd33ac8ccddcafc0"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:610b28b12af92776e46754d4c1892023a2ec3d33f6a584ffd4b7229b5e927aec"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:eacbbf718ddd1b183fe27f47b6f5dd8e263ac60c71bddba93a72e5a0ced104fc"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:aefbdc418c9bc16e06e91394d74dfd3bb2084a59b9e6c0f4e2a87beff5d5cc0e",
+        "config_digest": "sha256:3565e6ff9a80f9e426cd5299764a05dbe9212ba52a99f66b6839a9f40e7f3b67",
+        "layer_count": 6,
+        "compressed_layer_bytes": 115535994
+      }
+    },
+    {
+      "reference": "node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f",
+      "files": [
+        "languages/javascript/Dockerfile",
+        "languages/typescript/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:315dfd2667ee8871f17e3ff68ceb3712a85c42f50356853103d1d341e7b5fb70"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:d113b57989a96e3d0815c7ac54fd3f86d3e65abfb60bba336fd39f9a7db1a31c"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:074f05600235c9c983972210b59ba15dcba4154d0013dcbb3e7c96fb0e1d0537"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:315dfd2667ee8871f17e3ff68ceb3712a85c42f50356853103d1d341e7b5fb70",
+        "config_digest": "sha256:a014356ac290deb1b3b77b4fc574dee9fe24f6dda5edca85aaf6dbaf19d3d5d8",
+        "layer_count": 4,
+        "compressed_layer_bytes": 62806275
+      }
+    },
+    {
+      "reference": "php:8.3-cli-alpine@sha256:b81219eb5ea552160b50778b391694647dd49b75436365358052e1cbb01359a6",
+      "files": [
+        "languages/php/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:b81219eb5ea552160b50778b391694647dd49b75436365358052e1cbb01359a6",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:802098aa6d87e9ae8f57b66e3ef87df2d14b688c677ec8a299ce1997d41b2eae"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:f5b3b3ce5e63fab74c52adb5f6e3c0667d592e2732c2c2cf4277e33f39eeb4e2"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:441ae7e905c8f5d95ab8050c9f417d5cd11017603465f142bb92362e3c504be9"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:20b5b53901a4d790d744ebc3ef76da5a747ce0449a8ac18144d9b163de379d6f"
+        },
+        {
+          "os": "linux",
+          "architecture": "386",
+          "digest": "sha256:43d18173940affd1dd6f42a5d73a3ca588a9e5dcaa2daf6038e9361ec4c02871"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:b325749323d02b3febb87b0c7960d3837a07e24af4d3b17d065655d63f16d19c"
+        },
+        {
+          "os": "linux",
+          "architecture": "riscv64",
+          "digest": "sha256:d7bbba3e411c8fb185c4fd04d0a90d89b0dfa003e984f0ead93e4d20f53bc5f2"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:323ea0d36276a701705ba488490b16cee745c2380a46002b771ee8300ac04a2c"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:802098aa6d87e9ae8f57b66e3ef87df2d14b688c677ec8a299ce1997d41b2eae",
+        "config_digest": "sha256:d57b3270357e6fcdc916780ef4e52a468270f238e66efecf2cfd592d63395db2",
+        "layer_count": 10,
+        "compressed_layer_bytes": 37824889
+      }
+    },
+    {
+      "reference": "ruby:3.3-alpine@sha256:6a1f01fd95af6c4664654f3db2f152e21ee9ee4af4428221f7548bbffc88ab77",
+      "files": [
+        "languages/ruby/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:6a1f01fd95af6c4664654f3db2f152e21ee9ee4af4428221f7548bbffc88ab77",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:e1a08cb6886ba78206c4c05905198e37cb005092439aac357f2bafd6eff5e3d6"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:53cfb6d601b0cf8d944f6f7236418510bd217d9297636b8d69cfee3ee2a1f8ca"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "digest": "sha256:ff84a3b5c7377bfaddf95b4a3dd9501c02d60b3b9f3134d8160af95ccc98f142"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:40ae88884443aeab067677035f276f40588ae8958a709181b0725fe4e2cc0900"
+        },
+        {
+          "os": "linux",
+          "architecture": "386",
+          "digest": "sha256:fff0d48b892b09ad01028338d969d2473f02ea5fa3dfe8e3736deec436eccf5c"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:c55b01e323d6c775ff92fe5934d5abdcc424771e1456faa1512f061f4bb06109"
+        },
+        {
+          "os": "linux",
+          "architecture": "riscv64",
+          "digest": "sha256:3acb1fb24fec0569ce763b0f5e79f9ea5084778f20751d9e7bc2068f5f803ad3"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "digest": "sha256:d29b8cd85ad88bd1669f74622d43cb373bec90841201208237217b6f39927960"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:e1a08cb6886ba78206c4c05905198e37cb005092439aac357f2bafd6eff5e3d6",
+        "config_digest": "sha256:c116a701c009e22ccf15ea51163ef94df0490f302ab2fceea7bb02648a308e94",
+        "layer_count": 4,
+        "compressed_layer_bytes": 39473843
+      }
+    },
+    {
+      "reference": "rust:1.100.1-alpine3.25@sha256:1906bb6dd3d6de828a5b0707f06fb35c1f1de4e79c3bceb0193df54e7caa6d32",
+      "files": [
+        "languages/rust/Dockerfile"
+      ],
+      "registry": "registry-1.docker.io",
+      "digest": "sha256:1906bb6dd3d6de828a5b0707f06fb35c1f1de4e79c3bceb0193df54e7caa6d32",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:6e755102b9e4a18a3c93569df0ea75c38881c9d1e4d82d46521835dc09e16095"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:9e01e2262610f9bd0fb7b5c1eb7306e2312c23d80443eeee8aff10445d0159e6"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "digest": "sha256:72a44113cf801657fd7802f10fc776670a913200b1318d28f21f059347d4d869"
+        },
+        {
+          "os": "linux",
+          "architecture": "riscv64",
+          "digest": "sha256:6f2419b6dd851926862bdeb71cefaaaf4d36d6bafc3d07fb6c7039dcda0e8237"
+        }
+      ],
+      "linux_amd64": {
+        "manifest_digest": "sha256:6e755102b9e4a18a3c93569df0ea75c38881c9d1e4d82d46521835dc09e16095",
+        "config_digest": "sha256:8d6483d7ec41457c44df0d47ff4ed575601bfc60d82f29a4eb37363d39d8e18e",
+        "layer_count": 3,
+        "compressed_layer_bytes": 354186924
+      }
+    }
+  ],
+  "schema_version": 1,
+  "verified_on": "2026-12-28"
+}

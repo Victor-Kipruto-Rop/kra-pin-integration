@@ -75,3 +75,5 @@ Evidence must name the exact release commit, dates, approved scope, artifact ref
 7. Save the reviewed change and operational evidence, verify post-release scope and alert delivery, close issues only on evidence. If no scoped service is approved, remain disabled.
 
 No release, deployment, production credentials, taxpayer operations, provider certification or closing of issues is authorized by these documents.
+
+Subsequent [Phase 1 supply-chain follow-up](phase1-supply-chain-follow-up.md) confirms the hosted billing lock, evaluates all three deferred major dependency changes, adopts tested TypeScript 7 with Node 24 types, and records actual upstream OS scan findings and candidate patches. This historical review is not superseded as a production approval; no release gate has been skipped.
