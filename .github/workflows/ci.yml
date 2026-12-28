@@ -25,4 +25,16 @@ jobs:
             3.12) pip install --require-hashes -r requirements-dev.lock ;;
           esac
       - run: ruff check .
+      - name: Install isolated state-test runtimes
+        if: matrix.python == '3.12'
+        run: |
+          if ! command -v redis-server >/dev/null || ! find /usr/lib/postgresql -name initdb -type f -print -quit 2>/dev/null | grep -q .; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql redis-server
+          fi
+          pg_bin=$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1)")
+          test -x "$pg_bin/postgres"
+          echo "KRA_POSTGRES_FIXTURE_BIN=$pg_bin" >> "$GITHUB_ENV"
+          echo "KRA_REQUIRE_POSTGRES_FIXTURE=1" >> "$GITHUB_ENV"
+          echo "KRA_REQUIRE_REDIS_FIXTURE=1" >> "$GITHUB_ENV"
       - run: pytest -q

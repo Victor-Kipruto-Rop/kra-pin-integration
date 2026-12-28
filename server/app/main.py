@@ -3,15 +3,18 @@ from __future__ import annotations
 import json
 import logging
 import secrets
+import sqlite3
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from . import __version__
 from .config import Settings, load_settings, validate_settings
+from .fixture_authority import AuthorizationDenied, Context, FixtureAuthority
 from .journal import Journal, digest, request_fingerprint
 from .kra_client import KraClient, KraError, MockKraClient, PinResult
 from .policy import SERVICES, key_identity, parse_scopes, valid_idempotency_key, validate_documented_payload
@@ -85,7 +88,13 @@ class BoundedRequest:
         await self.app(scope, replay, send)
 
 
-def create_app(settings: Settings | None = None, client=None, oscu_client=None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    client=None,
+    oscu_client=None,
+    *,
+    fixture_authority: FixtureAuthority | None = None,
+) -> FastAPI:
     settings = settings or load_settings()
     validate_settings(settings)
     limiter = RateLimiter(settings.rate_limit_per_minute)
@@ -95,6 +104,8 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
     # client is permitted in mock mode for local contract tests only.
     if oscu_client is not None and not settings.mock:
         raise ValueError("Synthetic OSCU acceptance requires mock mode")
+    if fixture_authority is not None and (not settings.mock or oscu_client is None):
+        raise ValueError("Durable fixture authority requires an injected synthetic OSCU client")
     oscu = oscu_client
     journal = Journal()
     journal_secret = secrets.token_bytes(32)
@@ -127,6 +138,12 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
         return response
 
     async def guard(x_api_key: str | None = Header(default=None)) -> str:
+        if fixture_authority is not None:
+            # The injected store rechecks the key, grant and consent atomically at dispatch.
+            # Never persist the supplied credential or use it with the legacy route guards.
+            if not x_api_key:
+                raise HTTPException(401, "Invalid or missing X-API-Key")
+            return x_api_key
         if not x_api_key or not api_key_matches(x_api_key, settings.proxy_api_keys):
             raise HTTPException(401, "Invalid or missing X-API-Key")
         identity = key_identity(x_api_key)
@@ -135,6 +152,8 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
         return identity
 
     def authorize(identity: str, service: str) -> None:
+        if fixture_authority is not None:
+            raise HTTPException(501, "Only explicitly authorized synthetic OSCU exercises are enabled")
         if (not settings.mock or scopes) and service not in scopes.get(identity, frozenset()):
             raise HTTPException(403, "Proxy key is not authorized for this service")
 
@@ -227,12 +246,16 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
         x_etims_bhf_id: str | None = Header(default=None, alias="X-ETIMS-BHF-ID"),
         x_etims_cmc_key: str | None = Header(default=None, alias="X-ETIMS-CMC-KEY"),
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+        fixture_device: str | None = Header(default=None, alias="X-Fixture-Device"),
+        fixture_purpose: str | None = Header(default=None, alias="X-Fixture-Purpose"),
     ) -> dict:
         if oscu is None:
             raise HTTPException(501, "Direct OSCU requires verified contracts and tenant authorization")
+        if fixture_authority is None:
+            authorize(identity, "etims-oscu-integrator-automated-testing")
         require_consent(body.get("consent"))
         payload = body.get("payload")
-        if not isinstance(payload, dict):
+        if not isinstance(payload, dict) or set(body) != {"consent", "payload"}:
             raise HTTPException(422, "payload must be a JSON object")
         operation = oscu.operation(operation_id)
         if operation is None:
@@ -240,6 +263,51 @@ def create_app(settings: Settings | None = None, client=None, oscu_client=None) 
         if operation.get("mutates") and not valid_idempotency_key(idempotency_key):
             raise HTTPException(400, "Valid Idempotency-Key (16-128 characters) is required")
         context = {"tin": x_etims_tin or "", "bhfId": x_etims_bhf_id or "", "cmcKey": x_etims_cmc_key or ""}
+        if fixture_authority is not None:
+            # Never treat caller-provided device/branch identifiers or consent=true as proof.
+            # The store requires a pre-provisioned, exact synthetic grant and consent.
+            try:
+                if not x_etims_cmc_key or not x_etims_cmc_key.startswith("fixture-"):
+                    raise ValueError("Synthetic context required")
+                dispatch = await run_in_threadpool(
+                    fixture_authority.dispatch,
+                    identity,
+                    "oscu:" + operation_id,
+                    Context(x_etims_tin or "", x_etims_bhf_id or "", fixture_device or ""),
+                    fixture_purpose or "",
+                    {"payload": payload, "context": context},
+                    idempotency_key,
+                )
+            except AuthorizationDenied:
+                raise HTTPException(401, "Invalid or revoked credential") from None
+            except sqlite3.Error:
+                raise HTTPException(503, "Authorization state unavailable") from None
+            except ValueError:
+                raise HTTPException(422, "Invalid synthetic request context") from None
+            if dispatch.state == "denied":
+                raise HTTPException(403, "Subject, operation or consent not authorized")
+            if dispatch.state == "rate-limited":
+                raise HTTPException(429, "Rate limit exceeded", headers={"Retry-After": "60"})
+            if dispatch.state in {"completed", "reconciled-applied"}:
+                return {"operation": operation_id, "mock": True, "replayed": True}
+            if dispatch.state not in {"authorized", "reserved"}:
+                raise HTTPException(409, "Operation already reserved or outcome unresolved; do not resubmit")
+            try:
+                result = await oscu.invoke(operation_id, payload, context)
+                # A nonempty object or HTTP success alone does not establish an outcome.
+                # Strict acceptance consumes only the explicitly synthetic result contract.
+                if result != {"operation": operation_id, "mock": True, "outcome": "fixture-accepted"}:
+                    raise KraError(502, "oscu_outcome_unknown", "Unconfirmed synthetic outcome")
+            except BaseException:
+                if dispatch.state == "reserved":
+                    await run_in_threadpool(fixture_authority.finish, dispatch, "unknown")
+                raise
+            if dispatch.state == "reserved":
+                try:
+                    await run_in_threadpool(fixture_authority.finish, dispatch, "completed")
+                except (AuthorizationDenied, sqlite3.Error):
+                    raise HTTPException(503, "Outcome unresolved; do not resubmit") from None
+            return result
         if not idempotency_key:
             return await oscu.invoke(operation_id, payload, context)
         if not valid_idempotency_key(idempotency_key):

@@ -96,3 +96,38 @@ dispatch. No new production dependencies. Public field evidence includes
 unresolved shape and code discrepancies. Complete provider-approved schemas,
 actual authorization, live sandbox verification, the outstanding exact
 hosted CI/image evidence, and other release gates remain mandatory.
+
+## Phase 3 local reference evidence (2026-12-28)
+
+The stricter explicitly injected synthetic OSCU HTTP harness exercises exact
+subject/branch/device/purpose authority, separately recorded consent,
+credential rotation and revocation, durable stable-tenant idempotency,
+concurrent quota, conservative unknown outcomes, denied unauthorized scopes,
+and fail-closed state-store failure. A nonempty but unclassified fixture
+response is not treated as success. SQLite test audit chain and raw state
+checks confirm that fixture identifiers and secrets are not stored in clear.
+
+A new PostgreSQL reference migration was applied on PostgreSQL 17.12
+(Debian signed package) in a fresh, password-protected loopback cluster.
+Separate dispatch, provisioning and review roles were tested, including
+negative table/function access, trusted fixture provision/consent, exact
+authority, concurrent cross-principal tenant-scoped reservation (one winner
+among 16), tenant isolation, digest ticket ownership, conflict, rechecking
+revoked/rotated credentials, consent/authority/principal revocation,
+shared quota and audit records. Restart preserved uncertain outcomes;
+reconciliation did not permit automatic resubmission. A separate actual
+Redis 8.0.2 AOF-backed loopback restart/quota test also passed.
+
+Full Python suite with both mandatory native fixtures: **90 passed** on
+each of Python 3.10.22, 3.11.18 and 3.12.16 (270 test executions; no skips).
+Ruff lint/format and all four shared catalog/contract inventory validators
+passed. Deprecation warnings from Starlette's test client and Python 3.10
+telemetry were observed. No new library dependency, no real taxpayer input
+and no external KRA call. Hosted CI now requires the native state tests in
+its Python 3.12 job; hosted execution remains unverified.
+
+This is an offline Phase 3 implementation increment, not an operational
+production connector. The PostgreSQL reference is not wired into the
+nine production runtimes; real subject/consent authority, official outcome
+lookups, secure deployment, retention/recovery and all earlier release
+gates remain mandatory. See [Phase 3 reference](docs/phase3-state-reference.md).
