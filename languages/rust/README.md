@@ -50,3 +50,9 @@ let response = client.invoke(
 ).unwrap();
 assert!(response.synthetic);
 ```
+
+## Phase 3 synthetic PostgreSQL control-plane fixture
+
+`examples/phase3_fixture.rs` is a test-only NDJSON adapter using the pinned native Rust PostgreSQL driver (dev dependency). It is **not** an HTTP endpoint or production control plane. Build with `cargo build --locked --example phase3_fixture` and execute the built example through the shared disposable PostgreSQL fixture runner. The runner must supply the exact fixture-only environment: `KRA_PHASE3_FIXTURE=1`, `KRA_PHASE3_HOST=127.0.0.1`, an explicit `KRA_PHASE3_PORT`, `KRA_PHASE3_DATABASE=kra_phase3_fixture`, `KRA_PHASE3_USER=fixture_dispatch_login`, and an opaque ephemeral `KRA_PHASE3_PASSWORD`. Use a canonical decimal port (no leading zeroes) and a valid UTF-8 password of 1–4096 bytes without NUL. Ambient PG-prefixed variables are rejected. Each line must have a terminating LF and contain at most 8192 bytes excluding LF. No password or raw errors are printed. Use only synthetic digest identifiers supplied by the trusted fixture runner; do not accept caller-provided digests in a real product. The driver invokes only parameterized `kra_fixture.dispatch` and `kra_fixture.finish`; it validates the effective database, current/session user, server address and port within the transaction, and reports results only after explicit commit acknowledgment. It does not retry failed operations or integrate with KRA.
+
+Unit-check the bounded parser and configuration with `cargo test --locked --example phase3_fixture`. Actual database acceptance requires the independently provisioned synthetic fixture database.

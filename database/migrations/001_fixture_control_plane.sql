@@ -190,6 +190,26 @@ BEGIN
     RETURN true;
 END $$;
 
+-- Crash recovery is separate from the original worker's completion ticket.
+-- This does not attest that the worker stopped: the trusted fixture reviewer
+-- must independently establish quiescence and supply a recorded evidence digest.
+-- It never permits another reservation or transport retry.
+CREATE FUNCTION kra_fixture.abandon_pending(
+    p_tenant kra_fixture.digest, p_operation kra_fixture.operation, p_idem_key kra_fixture.digest,
+    p_confirmed_abandoned boolean, p_review_actor kra_fixture.digest, p_evidence kra_fixture.digest
+) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,kra_fixture AS $$
+BEGIN
+    IF p_confirmed_abandoned IS DISTINCT FROM true OR p_review_actor IS NULL OR p_evidence IS NULL THEN
+        RAISE EXCEPTION 'Confirmed abandonment evidence required';
+    END IF;
+    UPDATE kra_fixture.reservation r SET state='unknown', updated_at=clock_timestamp()
+        WHERE r.tenant=p_tenant AND r.operation=p_operation AND r.idem_key=p_idem_key AND r.state='pending';
+    IF NOT FOUND THEN RETURN false; END IF;
+    INSERT INTO kra_fixture.audit(event,actor,target,evidence)
+        VALUES ('reservation.abandoned-pending',p_review_actor,p_idem_key,p_evidence);
+    RETURN true;
+END $$;
+
 -- Separate trusted review identity; verified real provider lookup remains a
 -- release gate. Both outcomes block subsequent automatic dispatch.
 CREATE FUNCTION kra_fixture.reconcile(

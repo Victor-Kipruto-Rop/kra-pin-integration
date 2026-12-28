@@ -49,9 +49,9 @@ Synthetic data only. `A000000000B` and `00000000` are local fixtures, not real t
 - `POST /v1/kra/{service-id}`: explicit boolean consent and `{ "payload": {} }`; mutations also require an idempotency header. Unverified operations are blocked and never produce fabricated filing or payment success.
 - API keys are caller secrets. Scope configuration is `PROXY_API_KEY_SCOPES_JSON`: JSON object mapping SHA256 hex digest of the exact raw API key to an array of catalog IDs. Live authorization requires an explicit grant; Rust/.NET require scopes even for mock. Scope alone does not establish taxpayer authority.
 - Bounded request handling, process-local rate limits, no-store responses, redacted errors and no raw KRA payload sharing. Process-local controls are not distributed production protections.
-- The explicitly injected Python Phase 3 synthetic OSCU harness adds durable SQLite authority, scoped key lifecycle, consent, audit and reservations. A separate PostgreSQL transaction reference and isolated Redis tests verify local shared-state behavior. None is connected to live KRA or released for production; pending and unknown mutations never automatically retry.
+- The explicitly injected Python Phase 3 synthetic OSCU harness adds durable SQLite authority, scoped key lifecycle, consent, audit and reservations. All nine native adapters now share an isolated PostgreSQL transaction reference, with cross-runtime concurrency and crash recovery tests; isolated Redis tests verify separate state behavior. None is connected to live KRA or released for production; pending and unknown mutations never automatically retry.
 
-[Ordered implementation plan](IMPLEMENTATION_PLAN.md) · [Phase 3 state reference](docs/phase3-state-reference.md) · [Shared API contract](contracts/openapi.yaml) · [catalog](contracts/kra-services.json) · [contract status](docs/kra-service-contract-status.md) · [OSCU inventory](contracts/etims-oscu-direct.endpoints.json)
+[Ordered implementation plan](IMPLEMENTATION_PLAN.md) · [Phase 3 state reference](docs/phase3-state-reference.md) · [Nine-runtime state conformance](docs/phase3-nine-runtime-integration.md) · [Shared API contract](contracts/openapi.yaml) · [catalog](contracts/kra-services.json) · [contract status](docs/kra-service-contract-status.md) · [OSCU inventory](contracts/etims-oscu-direct.endpoints.json)
 
 ## Validation
 

@@ -14,3 +14,22 @@ Rate limiting is process-local, 30 requests/minute per authenticated key. Reques
 
 From the repository checkout, run `cd languages/java && mvn -Dtest=OfflineReviewTest test`.
 The test-source-only native Jackson evaluator reads the shared `contracts/phase2-contract-review.json` and canonical vectors directly. It validates three documentation-derived example projections, denies every other service, and exercises all 52 vectors plus five invalid raw JSON cases. This does not enable or alter HTTP routes and requires no KRA credentials or network access. It is not a provider contract certification or permission to process real taxpayer data.
+
+## Phase 3 isolated PostgreSQL control-plane fixture
+
+The native Java PostgreSQL adapter lives **only in test sources** and is not registered with Spring HTTP routes. It has no provider transport and cannot perform a live tax operation. Run against the dedicated disposable PostgreSQL fixture with the migration, restricted fixture role and SCRAM authentication; do not point it at an application or production database.
+
+From this directory:
+
+```sh
+mvn test-compile
+mvn -Dtest=FixtureCliTest test
+# Supply fixture environment variables through the isolated runner (not shell history).
+scripts/phase3-fixture.sh
+```
+
+The launcher checks the exact SHA-256s in `phase3-fixture.sha256` before starting the NDJSON CLI. It uses the same Maven repository as the build (set `MAVEN_REPO` for a non-default location). The required explicit environment is `KRA_PHASE3_FIXTURE=1`, `KRA_PHASE3_HOST=127.0.0.1`, `KRA_PHASE3_PORT`, `KRA_PHASE3_DATABASE=kra_phase3_fixture`, `KRA_PHASE3_USER=fixture_dispatch_login`, and an opaque ephemeral `KRA_PHASE3_PASSWORD`. The port must be canonical decimal 1–65535, with no leading zero; the password must be 1–4096 UTF-8 bytes without NUL. Any ambient `PG*` environment variable is rejected. No inherited DSN or URL is used. SCRAM-SHA-256 is required; TLS is disabled solely for this private loopback synthetic fixture.
+
+The CLI accepts the common strict NDJSON dispatch and finish actions (at most 8192 payload bytes excluding the mandatory LF; dispatch idempotency fields must be all null or all digests) and binds all parameters to the qualified `kra_fixture.dispatch` and `kra_fixture.finish` functions using native pgJDBC. A decision is returned only after successful database commit. Invalid input or configuration returns a generic invalid result; query/connection/commit failures return a generic unavailable result. No raw credentials, subject identifiers, SQL error or provider response is printed. The CLI has no tax effect; reserved/authorized fixture decisions cannot themselves enable production processing.
+
+The test-only JDBC dependency pins version 42.7.15 ([official security release](https://jdbc.postgresql.org/changelogs/2026-11-23-42.7.15-release/), CVE-2026-134841 through CVE-2026-134848). Its Maven Central signature was verified against the [published signing-key fingerprint](https://jdbc.postgresql.org/security/), `86C0144909739E0EE3D1B545305F296EAC47556B`. Driver and required checker-qual 3.55.1 Maven SHA-1 metadata matched the downloaded files; both yielded no matching advisories in an OSV Maven batch query at verification time. The lock additionally records SHA-256 for these exact JARs and all three JSON library JARs used by the standalone fixture CLI. This is not a full deployment or database release security assessment.

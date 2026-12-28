@@ -1,0 +1,95 @@
+name: Phase 3 native PostgreSQL fixture conformance
+on:
+  workflow_dispatch:
+  push:
+    paths: ['database/**', 'contracts/phase3-fixture-adapters.json', 'scripts/run-phase3-contract.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
+  pull_request:
+    paths: ['database/**', 'contracts/phase3-fixture-adapters.json', 'scripts/run-phase3-contract.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
+permissions:
+  contents: read
+concurrency:
+  group: phase3-state-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-state:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with: {python-version: '3.12'}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: {go-version: '1.26.12'}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with: {distribution: temurin, java-version: '21', cache: maven}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: {node-version: '24.24.0'}
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with: {php-version: '8.3', extensions: 'curl,pdo_pgsql'}
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with: {ruby-version: '3.3.8', bundler-cache: true, working-directory: languages/ruby}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with: {dotnet-version: '10.0.405'}
+      - name: Install local PostgreSQL and libpq
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql libpq5
+          pg_bin=$(dirname "$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1)")
+          test -x "$pg_bin/postgres"
+          echo "PHASE3_PG_BIN=$pg_bin" >> "$GITHUB_ENV"
+      - run: rustup toolchain install 1.89.0 --profile minimal --component rustfmt
+      - name: Python locked fixture driver
+        working-directory: server
+        run: |
+          python -m pip install --require-hashes -r requirements-phase3.lock
+          python -m unittest discover -s fixture -p test_driver.py
+      - name: JavaScript locked fixture driver
+        working-directory: languages/javascript
+        run: |
+          npm ci --ignore-scripts
+          node --test fixture-state/driver.test.js
+      - name: TypeScript locked fixture driver and generated parity
+        working-directory: languages/typescript
+        run: |
+          npm ci --ignore-scripts
+          node_modules/.bin/tsc -p fixture-state/tsconfig.json
+          node --test dist/fixture-state/driver.test.js
+          cmp dist/fixture-state/driver.js ../javascript/fixture-state/driver.js
+          cmp dist/fixture-state/driver.test.js ../javascript/fixture-state/driver.test.js
+      - name: Go checksummed native fixture
+        working-directory: languages/go
+        run: |
+          go mod verify
+          go test -race ./phase3_fixture ./cmd/phase3-fixture
+          mkdir -p bin
+          go build -mod=readonly -trimpath -o bin/phase3-fixture ./cmd/phase3-fixture
+      - name: Java fixture compile
+        working-directory: languages/java
+        run: |
+          mvn -B test-compile
+          mvn -B -Dtest=FixtureCliTest test
+          (cd "$HOME/.m2/repository" && sha256sum -c "$GITHUB_WORKSPACE/languages/java/phase3-fixture.sha256")
+      - name: PHP fixture validation
+        working-directory: languages/php
+        run: |
+          php -r 'exit(in_array("pgsql", PDO::getAvailableDrivers(), true) ? 0 : 1);'
+          composer install --no-interaction
+          composer audit --locked
+          vendor/bin/phpunit tests/FixtureControlPlaneTest.php
+      - name: Ruby locked fixture validation
+        working-directory: languages/ruby
+        run: BUNDLE_FROZEN=true bundle exec rspec spec/phase3_fixture_spec.rb
+      - name: Rust locked native fixture
+        working-directory: languages/rust
+        run: |
+          cargo +1.89.0 fmt --check
+          cargo +1.89.0 test --locked --example phase3_fixture
+          cargo +1.89.0 build --locked --example phase3_fixture
+      - name: C# locked native fixture
+        working-directory: languages/dotnet
+        run: |
+          dotnet restore tests/Phase3Fixture/Phase3Fixture.csproj --configfile tests/Phase3Fixture/NuGet.config --locked-mode
+          dotnet build tests/Phase3Fixture/Phase3Fixture.csproj -c Release --no-restore
+          python3 tests/Phase3Fixture/smoke.py
+      - name: All nine adapters against one disposable PostgreSQL cluster
+        run: python scripts/run-phase3-contract.py --pg-bin "$PHASE3_PG_BIN" --config contracts/phase3-fixture-adapters.json

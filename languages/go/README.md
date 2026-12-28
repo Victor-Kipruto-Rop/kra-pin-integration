@@ -57,3 +57,33 @@ invalid calendar dates fail closed. Projection results are synthetic-only
 and cannot establish live PIN verification, compliance, or current licence
 validity. The CLI reports a count; it never prints fixture payloads. Live
 HTTP reads/writes remain disabled.
+
+## Phase 3 shared PostgreSQL fixture controls
+
+The separate `cmd/phase3-fixture` binary is a **synthetic-only** local test
+adapter, using native lib/pq v1.12.3 (pinned and checksummed in go.mod/go.sum).
+It is not imported by the HTTP server and no provider route is enabled.
+It calls only the shared migration's parameterized `kra_fixture.dispatch` and
+`kra_fixture.finish` functions with the restricted fixture-dispatch role.
+
+Run from this directory with the dedicated ephemeral PostgreSQL fixture
+database already provisioned:
+
+```sh
+go build -mod=readonly -o /path/to/disposable/phase3-fixture ./cmd/phase3-fixture
+# Launch only with KRA_PHASE3_FIXTURE=1, KRA_PHASE3_HOST=127.0.0.1,
+# KRA_PHASE3_PORT=<fixture-port>, KRA_PHASE3_DATABASE=kra_phase3_fixture,
+# KRA_PHASE3_USER=fixture_dispatch_login, KRA_PHASE3_PASSWORD=<ephemeral>.
+# Set secrets using the fixture runner, not command arguments or source files.
+/path/to/disposable/phase3-fixture
+```
+
+One exact LF-terminated synthetic NDJSON object per line (maximum 8192 bytes
+excluding LF; no unterminated final frame) returns a dispatch decision and
+tenant digest, a finish flag, or a generic invalid/unavailable error. Only
+`authorized` reads or newly `reserved` mutations permit a synthetic effect
+at the separate service boundary; previous, unknown, denied and pending
+reservations never replay an effect. The idempotency key, fingerprint and
+ticket must be either all null or all digest strings. Ambient PG environment settings are
+rejected, no DSN is accepted, and no provider payload is sent or logged.
+This is local fixture evidence, not durable live integration approval.

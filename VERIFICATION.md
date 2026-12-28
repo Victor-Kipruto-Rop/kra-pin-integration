@@ -131,3 +131,58 @@ production connector. The PostgreSQL reference is not wired into the
 nine production runtimes; real subject/consent authority, official outcome
 lookups, secure deployment, retention/recovery and all earlier release
 gates remain mandatory. See [Phase 3 reference](docs/phase3-state-reference.md).
+
+## Phase 3 nine-runtime native state acceptance (2026-12-28)
+
+All nine independently built native adapters passed **393 assertions** against
+one genuinely running disposable PostgreSQL 17.12 cluster using the same
+schema/functions and a restricted SCRAM login. This includes input/env/frame
+parity (8192 bytes excluding LF, duplicate or incomplete fields, mixed nullable
+idempotency values, ambient PG settings, unterminated EOF), exact scoped
+authority/consent/purpose/tenant decision semantics, ticket-bound completion
+and conflict, cross-runtime and cross-principal concurrency, quota enforcement,
+outage fail-closed, restart, credential rotation/revocation and table access
+denial. One reservation won concurrent dispatch from nine adapters. Two
+controller crash cases terminate a fixture CLI after confirmed reservation,
+before and after a local synthetic effect marker, verify pending and no
+second effect, then independently review a confirmed-abandoned pending
+record into unknown, and reconcile without allowing automatic replay.
+The SQL dispatch role is denied the pending-review function. The public
+Python synthetic HTTP reference also passed a worker finalization failure,
+audited abandonment and non-replay test.
+
+Native verification:
+- Python 3.10.22 / 3.11.18 / 3.12.16: 91 full tests per version (273
+  executions), including real PostgreSQL and real Redis fixtures; no skips.
+  psycopg 3.3.11 hash-locked fixture dependency and libpq 17.12 verified;
+  two additional native CLI unit checks passed; pip-audit 2.10.1 found no
+  known vulnerabilities in the fixture lock.
+- Node.js 24.24.0 JavaScript: 17 tests passed including two new fixture
+  checks. TypeScript: 15 existing tests, two native fixture checks, strict
+  compile and byte-identical generated JavaScript. npm audits reported
+  zero vulnerabilities for both new locks (pg 8.23.1).
+- Go 1.26.12: pinned lib/pq 1.12.3; module checksum validation, race tests,
+  vet and CLI/application builds passed. govulncheck reported no vulnerabilities.
+- Java 21: pgJDBC 42.7.15 test dependency; 9 final fixture unit tests passed.
+  Exact five CLI JAR SHA256 pins, official driver PGP signature verified,
+  OSV query for new driver/checker dependency returned zero matches.
+  Web JAR inspection excluded fixture classes and driver.
+- PHP 8.4.27: 116 PHPUnit tests / 181 assertions including 34 fixture guard
+  tests / 53 assertions, four additional CLI checks. Native PDO pgsql
+  extension from signed Debian package; Composer dependencies unchanged.
+- Ruby 3.3.8: 83 frozen RSpec examples, zero failures, shared mock HTTP suite
+  passed; pg 1.7.1 fixture gem checksummed, bundle audit zero known advisories.
+- Rust 1.89.0: pinned dev-only postgres 0.19.15, five new fixture tests,
+  locked offline example build, formatting passed; RustSec audit 118 entries,
+  no vulnerabilities or warnings. Normal dependency tree excludes PostgreSQL
+  driver; full prior 10-test suite passed with updated dependency lock.
+- .NET 10.0.405: Npgsql 10.0.4 with two hash-locked transitive packages,
+  Release build no warnings/errors, 30 safety checks, NuGet vulnerability
+  query clean. Application publish excludes driver and fixture project.
+
+Ruff and four shared catalog/contract validators pass. The new
+`Phase 3 native PostgreSQL fixture conformance` workflow is defined to build
+and run all nine adapters in one hosted CI job; actual hosted execution is
+not verified. This verifies native shared persistence **fixture** integration,
+not production HTTP wiring, upstream authority or real KRA response semantics.
+See [nine-runtime integration](docs/phase3-nine-runtime-integration.md).

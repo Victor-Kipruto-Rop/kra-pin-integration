@@ -6,6 +6,7 @@
 - Catalog validation, TypeScript strict compilation, Python lint and per-runtime security regressions are addressed in this candidate.
 - No unverified real taxpayer reads or mutations are dispatched. Scoped sandbox authorization metadata remains available in the original seven runtimes; Rust and .NET are mock-only.
 - Strict consent/data minimization, API key scopes, bounded input, no-store responses and no raw upstream record caching. Python OSCU acceptance binds context to an atomic request journal and treats uncertain outcomes as unsafe for retry.
+- All nine native fixture adapters execute the same PostgreSQL authorization, quota, reservation and completion functions against a disposable local cluster. Cross-runtime idempotency, revocation, outage and crash recovery are tested; no real provider is contacted.
 - Shared synthetic HTTP test harness exercises all catalog IDs, consent, authentication, idempotency header validation and fail-closed response semantics. Runtime-specific mock legacy routes are tested where present.
 - Python and Node dependency locks, Rust Cargo.lock, container definitions and CI jobs added/updated. PHP/Ruby/Java dependency and container scan evidence remains a release gate.
 

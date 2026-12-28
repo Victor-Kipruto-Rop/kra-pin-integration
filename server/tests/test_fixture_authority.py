@@ -326,3 +326,46 @@ def test_unclassified_nonempty_response_is_not_completed(state):
     with TestClient(make_app(FixtureAuthority(store.path, secret), next_transport)) as client:
         assert client.post(route, json=body, headers=http_headers(key)).status_code == 409
     assert next_transport.calls == 0
+
+
+def test_abandoned_pending_review_is_audited_and_never_replays(state, monkeypatch):
+    store, secret = state
+    key, _ = provision(store)
+    oscu = SyntheticOscu()
+    body = {"consent": True, "payload": {}}
+    route = "/v1/etims/oscu/save-item"
+
+    def fail_finish(*_args):
+        raise sqlite3.OperationalError("fixture finalization unavailable")
+
+    # Simulate a worker losing durable finalization after the synthetic effect.
+    monkeypatch.setattr(store, "finish", fail_finish)
+    with TestClient(make_app(store, oscu)) as client:
+        response = client.post(route, json=body, headers=http_headers(key))
+        assert response.status_code == 503 and oscu.calls == 1
+    reopened = FixtureAuthority(store.path, secret)
+    with sqlite3.connect(store.path) as db:
+        reservation, status = db.execute("SELECT id,state FROM reservations").fetchone()
+    assert status == "pending"
+    second = SyntheticOscu()
+    with TestClient(make_app(reopened, second)) as client:
+        assert client.post(route, json=body, headers=http_headers(key)).status_code == 409
+        with pytest.raises(ValueError):
+            reopened.abandon_pending(
+                reservation, confirmed_abandoned=False, evidence="fixture-proof", reviewer="fixture-reviewer"
+            )
+        reopened.abandon_pending(
+            reservation, confirmed_abandoned=True, evidence="fixture-proof", reviewer="fixture-reviewer"
+        )
+        assert client.post(route, json=body, headers=http_headers(key)).status_code == 409
+        reopened.reconcile(
+            reservation, applied=False, evidence="fixture-provider-proof", reviewer="fixture-reviewer"
+        )
+        assert client.post(route, json=body, headers=http_headers(key)).status_code == 409
+    assert second.calls == 0
+    with sqlite3.connect(store.path) as db:
+        assert (
+            db.execute("SELECT count(*) FROM audit WHERE event='reservation.abandoned-pending'").fetchone()[0]
+            == 1
+        )
+    assert reopened.audit_head()[0] >= 1

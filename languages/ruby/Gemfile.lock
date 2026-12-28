@@ -2,6 +2,8 @@ GEM
   remote: https://rubygems.org/
   specs:
     diff-lcs (1.6.2)
+    pg (1.7.1)
+    pg (1.7.1-x86_64-linux)
     rack (3.2.9)
     rackup (2.3.1)
       rack (>= 3)
@@ -25,6 +27,7 @@ PLATFORMS
   x86_64-linux-gnu
 
 DEPENDENCIES
+  pg (~> 1.6)
   rack (~> 3.1)
   rackup (~> 2.2)
   rspec (~> 3.13)
@@ -32,6 +35,8 @@ DEPENDENCIES
 
 CHECKSUMS
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
+  pg (1.7.1) sha256=e03adf331a67554b3123289a562878089f630d434a00c6980098ef54c2a70f42
+  pg (1.7.1-x86_64-linux) sha256=38fb454ea0858eb76585c93807bfc4c7660d8edca7f098cdb422368511ba5c2f
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
   rackup (2.3.1) sha256=6c79c26753778e90983761d677a48937ee3192b3ffef6bc963c0950f94688868
   rspec (3.13.2) sha256=206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587

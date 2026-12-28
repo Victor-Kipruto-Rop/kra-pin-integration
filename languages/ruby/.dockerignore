@@ -13,3 +13,7 @@
 **/tmp
 offline_review.rb
 spec/offline_review_spec.rb
+
+phase3_fixture.rb
+phase3_fixture_cli.rb
+spec/phase3_fixture_spec.rb

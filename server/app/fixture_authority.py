@@ -385,6 +385,24 @@ class FixtureAuthority:
                 raise AuthorizationDenied("Reservation unavailable")
             self._audit(db, "reservation." + state, self._digest("worker", "fixture"), dispatch.reservation)
 
+    def abandon_pending(
+        self, reservation: str, *, confirmed_abandoned: bool, evidence: str, reviewer: str
+    ) -> None:
+        """Synthetic reviewer attestation only; does not establish real worker quiescence."""
+        if confirmed_abandoned is not True:
+            raise ValueError("Confirmed abandonment required")
+        actor = self._digest("reviewer", _fixture(reviewer))
+        proof = self._digest("abandonment-evidence", _fixture(evidence))
+        with self._transaction() as db:
+            result = db.execute(
+                "UPDATE reservations SET state='unknown' WHERE id=? AND state='pending'", (reservation,)
+            )
+            if result.rowcount != 1:
+                raise AuthorizationDenied("Only abandoned pending outcomes may be reviewed")
+            self._audit(
+                db, "reservation.abandoned-pending", actor, self._digest("resolution", [reservation, proof])
+            )
+
     def reconcile(self, reservation: str, *, applied: bool, evidence: str, reviewer: str) -> None:
         """Synthetic independent evidence; neither outcome permits automatic re-dispatch."""
         if type(applied) is not bool:

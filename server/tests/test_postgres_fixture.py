@@ -121,6 +121,9 @@ def postgres_fixture(tmp_path):
         GRANT EXECUTE ON FUNCTION kra_fixture.finish(
           kra_fixture.digest,kra_fixture.operation,kra_fixture.digest,kra_fixture.digest,text)
           TO fixture_dispatch;
+        GRANT EXECUTE ON FUNCTION kra_fixture.abandon_pending(
+          kra_fixture.digest,kra_fixture.operation,kra_fixture.digest,boolean,kra_fixture.digest,kra_fixture.digest)
+          TO fixture_review;
         GRANT EXECUTE ON FUNCTION kra_fixture.reconcile(
           kra_fixture.digest,kra_fixture.operation,kra_fixture.digest,boolean,kra_fixture.digest,kra_fixture.digest)
           TO fixture_review;

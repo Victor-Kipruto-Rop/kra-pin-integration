@@ -45,7 +45,9 @@ approval or cross-language production connectivity.
 
 The trust anchor is not an HTTP header. A fixture provisioner records a grant
 and consent before dispatch, and a trusted reviewer records synthetic outcome
-evidence only for an unknown reservation. The CMC key is not the device ID.
+evidence only for an unknown reservation. A separate audited reviewer action can
+mark an independently confirmed-abandoned pending reservation unknown without
+permitting a new dispatch or resurrecting the worker ticket. The CMC key is not the device ID.
 Fixture context identifiers use a locally defined fixture prefix. In real
 implementation the verified request projection must also bind all subject
 identifiers embedded in the provider payload. Actual operation authority,
@@ -58,9 +60,10 @@ in the SQLite reference, which also verifies an append-only audit chain.
 The PostgreSQL schema accepts trusted server-generated digests; its fixture
 harness uses deterministic synthetic digests only. Neither is a substitute for
 a secret manager, independently anchored audit trail, privacy-approved
-retention or a production database access review. The PostgreSQL migration is
-not wired into production HTTP dispatch or the nine runtimes; per-runtime
-drivers and authenticated provisioning workflows are still required.
+retention or a production database access review. The PostgreSQL migration is now connected to independent synthetic native-driver
+adapters in all nine runtimes; it is not wired into production HTTP dispatch.
+[Cross-runtime integration](phase3-nine-runtime-integration.md) explains the evidence
+and remaining authenticated production provisioning requirements.
 The test transport must never be pointed at real KRA.
 
 ## Reproduce isolated verification
@@ -89,6 +92,6 @@ not release evidence.
 Real KRA-granted subject/device scope, contract-specific payload checks
 and provider outcome lookup, approved consent/legal basis/retention, production
 secret rotation and restoration, role/bootstrap/audit security review,
-PostgreSQL adapter parity for all nine languages, deployed concurrency/recovery
+production HTTP integration of the native persistence controls, deployed concurrency/recovery
 and backup/rollback evidence remain mandatory. No issue closes based only on
 these local fixtures; production remains fail-closed.
