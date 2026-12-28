@@ -27,8 +27,9 @@ def cutoff():
 def provision(store, operation=WRITE, tenant=TENANT, principal=PRINCIPAL, context=CTX):
     store.create_principal(tenant, principal, {operation})
     key = store.issue_key(tenant, principal, cutoff())
-    grant = store.grant(tenant, principal, operation, context, PURPOSE, "fixture-authority", cutoff())
-    store.record_consent(grant, "fixture-consent", cutoff())
+    expires = cutoff()
+    grant = store.grant(tenant, principal, operation, context, PURPOSE, "fixture-authority", expires)
+    store.record_consent(grant, "fixture-consent", expires - 1)
     return key, grant
 
 
@@ -64,9 +65,12 @@ def test_subject_authority_without_recorded_consent_is_denied(state):
     store, _ = state
     store.create_principal(TENANT, PRINCIPAL, {WRITE})
     key = store.issue_key(TENANT, PRINCIPAL, cutoff())
-    grant = store.grant(TENANT, PRINCIPAL, WRITE, CTX, PURPOSE, "fixture-proof", cutoff())
+    expires = cutoff()
+    grant = store.grant(TENANT, PRINCIPAL, WRITE, CTX, PURPOSE, "fixture-proof", expires)
     assert dispatch(store, key).state == "denied"
-    store.record_consent(grant, "fixture-consent", cutoff())
+    with pytest.raises(AuthorizationDenied):
+        store.record_consent(grant, "fixture-consent", expires + 1)
+    store.record_consent(grant, "fixture-consent", expires - 1)
     assert dispatch(store, key).state == "reserved"
     store.revoke_consent(grant)
     assert dispatch(store, key).state == "denied"

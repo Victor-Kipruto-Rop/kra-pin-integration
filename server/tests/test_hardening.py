@@ -88,3 +88,19 @@ def test_duplicate_json_keys_and_nonfinite_are_rejected():
     headers = {"X-API-Key": "key", "Content-Type": "application/json"}
     for body in (b'{"consent":false,"consent":true,"pin":"A000000000B"}', b'{"consent":true,"pin":NaN}'):
         assert client.post("/v1/pin/verify", content=body, headers=headers).status_code == 422
+
+
+def test_fixture_http_env_cannot_activate_normal_catalog(monkeypatch):
+    monkeypatch.setenv("KRA_PHASE3_FIXTURE", "1")
+    monkeypatch.setenv("KRA_PHASE3_HTTP", "1")
+    with TestClient(create_app(Settings(mock=True, proxy_api_keys=("normal-key",)))) as client:
+        url = "/v1/kra/nil-return-filing"
+        body = {"consent": True, "payload": {}}
+        headers = {"Idempotency-Key": "fixture-immutable-key"}
+        assert (
+            client.post(
+                url, json=body, headers={**headers, "X-API-Key": "fixture-key-" + "a" * 64}
+            ).status_code
+            == 401
+        )
+        assert client.post(url, json=body, headers={**headers, "X-API-Key": "normal-key"}).status_code == 501

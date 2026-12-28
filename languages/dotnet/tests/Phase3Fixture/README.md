@@ -28,3 +28,26 @@ PostgreSQL behavior is exercised separately by the shared fixture runner.
 The fixture interface accepts precomputed test digests only; never expose it to
 application clients. Production authorization, durable effect handling and
 real provider acceptance remain separate gates.
+
+## Protected HTTP fixture
+
+The separate console executable can be launched with the explicit argument
+--http and KRA_PHASE3_HTTP=1 in addition to the strict fixture DB environment.
+It listens only on 127.0.0.1:KRA_PHASE3_HTTP_PORT. Only the shared catalog route
+registration is reused from the web assembly: normal web startup never loads
+the fixture project or responds to either fixture flag. No new production route
+or dependency on Npgsql exists in the web project.
+
+The synthetic key, payload, and write idempotency header undergo strict input
+validation. HMAC digests are derived server-side from the explicitly supplied
+hex64 fixture HMAC key. Only the two approved fixture catalog services can
+dispatch against the native transaction adapter. Synthetic effects are sent only
+to the fixed loopback /effect listener with the fixture bearer token and do not
+include taxpayer context, payload or database credentials. Writes finish only
+with completed/unknown status; failed or uncertain results are never retried.
+The test host uses no external proxy, credentials or redirects.
+
+Build with locked restore and run python3 tests/Phase3Fixture/http_smoke.py for
+negative request/configuration/unavailable database checks. Actual authorization,
+idempotency, concurrency and effect counts are verified by the shared approved
+disposable PostgreSQL + loopback effect runner.

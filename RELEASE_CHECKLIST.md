@@ -22,6 +22,7 @@ Do not promote the candidate until every applicable mandatory gate has evidence.
 - [x] Prepare scoped proxy policy, redacted errors, strict consent and Redis digest-only atomic reservation/rate-limit fixture.
 - [x] Exercise isolated durable SQLite authorization through mock HTTP; PostgreSQL reference migration with separate function roles, atomic reservation, quota, credential rotation and restart; real Redis restart tests. See docs/phase3-state-reference.md.
 - [x] All nine language-native PostgreSQL fixture integrations and one-cluster cross-runtime conformance, including audited confirmed-abandoned pending review, no automatic replay and restart. See docs/phase3-nine-runtime-integration.md.
+- [x] All nine isolated protected HTTP fixture flows with server-derived HMAC, shared PostgreSQL state, separate synthetic effect sink, actual worker crashes, reviewed abandonment and cross-runtime replay denial. See docs/phase3-protected-http.md.
 - [ ] Connect trusted production HTTP dispatch to approved shared persistence/authority, with secure configuration and provider-aware recovery, across all nine runtimes.
 - [ ] Verify authenticated taxpayer/device/branch authority; real consent/legal basis and audit trail; key rotation/revocation; distributed state persistence and restore tests with approved retention and reconciliation policies.
 - [ ] Build idempotency integration with official response/outcome lookup and safe retry rules for actual mutations. No automatic uncertain replay.

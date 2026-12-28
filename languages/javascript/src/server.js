@@ -142,7 +142,9 @@ async function boundedToken(response) {
         throw Error('Invalid expiry');
     return { value: data.access_token, expires: Date.now() + Math.min(ttl, 3600) * 1000 };
 }
-export function createServer(config, transport = fetch) {
+export function createServer(config, transport = fetch, fixtureCatalog) {
+    if (fixtureCatalog && !config.mock)
+        throw Error('Fixture catalog requires mock configuration');
     const hits = new Map();
     let token;
     let pending;
@@ -167,6 +169,14 @@ export function createServer(config, transport = fetch) {
     }
     const server = http.createServer(async (req, res) => {
         try {
+            // The normal app never supplies this programmatic test-only hook from environment.
+            if (fixtureCatalog) {
+                const path = req.url ?? '';
+                if (req.method !== 'POST' || !path.startsWith('/v1/kra/'))
+                    return send(res, 404, { error: 'not_found' });
+                await fixtureCatalog(req, res, path.slice('/v1/kra/'.length));
+                return;
+            }
             if (req.method === 'GET' && req.url === '/health')
                 return send(res, 200, { status: 'ok', environment: 'sandbox', mock: config.mock, services: Object.keys(services).length });
             const url = req.url ?? '';

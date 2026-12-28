@@ -282,8 +282,12 @@ func invoke(c Config, client *http.Client, service string, payload map[string]an
 	return 501, errorBody("contract_unverified", "Service disabled pending verified request/response contract and taxpayer authorization"), nil
 }
 
-func serviceHandler(c Config, client *http.Client, limiter *Limiter) http.HandlerFunc {
+func serviceHandler(c Config, client *http.Client, limiter *Limiter, fixture ...http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if len(fixture) == 1 && fixture[0] != nil {
+			fixture[0].ServeHTTP(w, r)
+			return
+		}
 		if r.Method != http.MethodPost {
 			write(w, 405, errorBody("method_not_allowed", "POST required"))
 			return
@@ -353,16 +357,4 @@ func serviceHandler(c Config, client *http.Client, limiter *Limiter) http.Handle
 		}
 		write(w, status, data)
 	}
-}
-func main() {
-	c := loadConfig()
-	client := &http.Client{Timeout: 20 * time.Second}
-	limiter := &Limiter{hits: map[string][]time.Time{}}
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		write(w, 200, map[string]any{"status": "ok", "environment": c.Env, "mock": c.Mock, "services": len(serviceMutates), "writes_enabled": false})
-	})
-	mux.HandleFunc("POST /v1/kra/", serviceHandler(c, client, limiter))
-	srv := &http.Server{Addr: ":" + env("PORT", "8000"), Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 45 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
-	log.Fatal(srv.ListenAndServe())
 }

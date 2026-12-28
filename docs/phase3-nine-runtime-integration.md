@@ -96,10 +96,17 @@ perform a second effect. Pending can move to unknown only under explicit
 reviewer attestation. Actual worker quiescence, provider outcome confirmation,
 and production audit anchoring remain mandatory.
 
+## Protected HTTP extension
+
+The follow-on [protected HTTP fixture integration](phase3-protected-http.md)
+uses the actual catalog routing in all nine frameworks, server-derived HMAC
+identities, the same native database functions and a separate synthetic effect
+sink. It remains explicitly test-only.
+
 ## Gates that remain open
 
-All nine local database adapters now demonstrate fixture parity. They are not
-enabled in the production HTTP dispatch flow: authenticated identity, verified
+All nine local database adapters now demonstrate fixture parity. They are wired into isolated protected HTTP fixture flows, not enabled for
+real production HTTP/provider dispatch: authenticated identity, verified
 KRA subject/device/branch grants, official payload/response projections,
 legal basis/retention, proven outcome lookup, approved sandbox/certification,
 hardened runtime persistence wiring/TLS, operational recovery and exact

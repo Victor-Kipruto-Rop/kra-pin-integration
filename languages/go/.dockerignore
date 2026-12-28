@@ -13,3 +13,6 @@
 **/tmp
 offline_review/
 cmd/offline-review/
+phase3_fixture/
+cmd/phase3-fixture/
+main_phase3_http.go

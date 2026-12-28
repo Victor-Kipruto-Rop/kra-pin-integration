@@ -1,5 +1,8 @@
 //! Disposable synthetic PG adapter CLI, never a production HTTP route.
 //! Only dispatch and finish are callable. No other SQL or credentials are emitted.
+#[path = "phase3_http/mod.rs"]
+mod phase3_http;
+
 use postgres::{Client, NoTls, config::SslMode};
 use serde::de::{self, Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::{Map, Value, json};
@@ -340,6 +343,12 @@ fn write(output: &mut impl Write, result: Result<Value, Failure>) -> io::Result<
     output.flush()
 }
 fn main() {
+    if env::var("KRA_PHASE3_HTTP").as_deref() == Ok("1") {
+        if phase3_http::run().is_err() {
+            std::process::exit(1);
+        }
+        return;
+    }
     let mut output = io::stdout().lock();
     if env::vars_os().any(|(key, _)| key.to_string_lossy().starts_with("PG")) {
         let _ = write(&mut output, Err("invalid"));

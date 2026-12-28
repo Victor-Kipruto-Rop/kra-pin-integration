@@ -88,15 +88,50 @@ class BoundedRequest:
         await self.app(scope, replay, send)
 
 
+def protected_catalog_route(app: FastAPI):
+    """The same route registration for normal dispatch and explicit synthetic tests."""
+    return app.post("/v1/kra/{service_id}", tags=["kra-services"])
+
+
 def create_app(
     settings: Settings | None = None,
     client=None,
     oscu_client=None,
     *,
     fixture_authority: FixtureAuthority | None = None,
+    fixture_catalog=None,
 ) -> FastAPI:
     settings = settings or load_settings()
     validate_settings(settings)
+    if fixture_catalog is not None:
+        if (
+            not settings.mock
+            or client is not None
+            or oscu_client is not None
+            or fixture_authority is not None
+        ):
+            raise ValueError("Synthetic catalog injection requires isolated mock settings")
+        # No provider client, legacy lookup, documentation endpoints or real transport
+        # is instantiated on this explicit test-only application path.
+        app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+        @app.exception_handler(404)
+        @app.exception_handler(405)
+        async def fixture_not_found(_request, _exc):
+            return JSONResponse({"error": "not_found"}, status_code=404)
+
+        @app.middleware("http")
+        async def fixture_private_response(request: Request, call_next):
+            response = await call_next(request)
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            return response
+
+        @protected_catalog_route(app)
+        async def fixture_route(service_id: str, request: Request):
+            return await fixture_catalog(service_id, request)
+
+        return app
     limiter = RateLimiter(settings.rate_limit_per_minute)
     scopes = parse_scopes(settings.proxy_scopes_json, settings.proxy_api_keys, required=not settings.mock)
     kra = client or (MockKraClient() if settings.mock else KraClient(settings))
@@ -210,7 +245,7 @@ def create_app(
         require_mock()
         return to_response(await kra.check_pin_by_id(body.taxpayer_id, body.taxpayer_type.upper()))
 
-    @app.post("/v1/kra/{service_id}", tags=["kra-services"])
+    @protected_catalog_route(app)
     async def invoke_kra_service(
         service_id: str,
         body: dict,

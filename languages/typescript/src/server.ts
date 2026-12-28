@@ -111,7 +111,9 @@ async function boundedToken(response: Response): Promise<{ value: string; expire
   return { value: data.access_token, expires: Date.now() + Math.min(ttl, 3600) * 1000 };
 }
 
-export function createServer(config: Config, transport: typeof fetch = fetch): http.Server {
+export type InjectedCatalog = (request: IncomingMessage, response: ServerResponse, service: string) => Promise<void>;
+export function createServer(config: Config, transport: typeof fetch = fetch, fixtureCatalog?: InjectedCatalog): http.Server {
+  if (fixtureCatalog && !config.mock) throw Error('Fixture catalog requires mock configuration');
   const hits = new Map<string, number[]>();
   let token: { value: string; expires: number } | undefined;
   let pending: Promise<{ value: string; expires: number }> | undefined;
@@ -130,6 +132,13 @@ export function createServer(config: Config, transport: typeof fetch = fetch): h
   }
   const server = http.createServer(async (req, res) => {
     try {
+      // The normal app never supplies this programmatic test-only hook from environment.
+      if (fixtureCatalog) {
+        const path = req.url ?? '';
+        if (req.method !== 'POST' || !path.startsWith('/v1/kra/')) return send(res, 404, {error:'not_found'});
+        await fixtureCatalog(req, res, path.slice('/v1/kra/'.length));
+        return;
+      }
       if (req.method === 'GET' && req.url === '/health') return send(res, 200, {status:'ok',environment:'sandbox',mock:config.mock,services:Object.keys(services).length});
       const url = req.url ?? '';
       const catalog = url.startsWith('/v1/kra/'), byId = url === '/v1/pin/verify-by-id';

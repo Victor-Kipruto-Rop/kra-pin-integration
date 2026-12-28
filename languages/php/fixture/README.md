@@ -43,3 +43,31 @@ condition produces `{"error":"unavailable"}` and fails closed. No credentials,
 request content, driver error details, or taxpayer information are written to
 logs. The common runner should independently verify concurrency, durability,
 least-privilege and isolation on the disposable database.
+
+## Synthetic HTTP conformance bridge
+
+The separate `http-router.php` is outside the public document root and excluded
+from the standard Docker build context. It explicitly creates a fixture
+handler and injects it into the existing protected front controller. Merely
+setting environment variables in a normal public process cannot activate the
+handler. The test runner must additionally set `KRA_PHASE3_HTTP=1` and a
+canonical distinct `KRA_PHASE3_HTTP_PORT`, `KRA_PHASE3_EFFECT_PORT`,
+`KRA_PHASE3_HMAC_KEY` and `KRA_PHASE3_EFFECT_TOKEN` (each latter value exactly
+64 lowercase hexadecimal characters). All three listener ports must differ.
+Use a dedicated loopback listener and discard built-in access/error logs:
+
+```sh
+php -S "127.0.0.1:$KRA_PHASE3_HTTP_PORT" -t public fixture/http-router.php 2>/dev/null
+```
+
+Run only the common disposable fixture runner. Scope, subject/context,
+consent records, quota and idempotency decisions come from the restricted
+PostgreSQL functions. A valid fixture reservation or authorization permits only
+a synthetic loopback effect; the HTTP layer cannot call KRA. It emits no raw
+credentials, digests or provider records. Writes are finalized using the
+reserved ticket and only replay safe completed metadata, never an effect.
+No retry or redirect occurs. A failed or deliberately uncertain submitted
+effect is retained as unknown; completion failure remains unavailable.
+If using multiple built-in PHP workers for concurrent tests, the runner must
+terminate the entire process group on cleanup. This is not a supported
+deployment server or production authorization mechanism.

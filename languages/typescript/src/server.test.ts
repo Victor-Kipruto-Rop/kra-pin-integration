@@ -55,3 +55,20 @@ test('live gate blocks duplicate filings without external call and enforces scop
     assert.throws(()=>loadConfig({KRA_ENVIRONMENT:'production'}));
   } finally { await new Promise<void>(r=>s.close(()=>r())); }
 });
+
+test('fixture flags cannot activate normal catalog routes', async () => {
+  const {createServer,loadConfig}=await import('./server.js');
+  const config=loadConfig({KRA_MOCK:'true',PROXY_API_KEYS:'normal-key',KRA_PHASE3_FIXTURE:'1',KRA_PHASE3_HTTP:'1'});
+  let calls=0;
+  const forbidden:typeof fetch=async()=>{calls++; throw Error('provider disabled');};
+  const s=createServer(config,forbidden);
+  await new Promise<void>(resolve=>s.listen(0,'127.0.0.1',resolve));
+  const url='http://127.0.0.1:'+(s.address() as AddressInfo).port+'/v1/kra/nil-return-filing';
+  const send=(key:string)=>fetch(url,{method:'POST',headers:{'content-type':'application/json','x-api-key':key,
+    'idempotency-key':'fixture-immutable-key'},body:JSON.stringify({consent:true,payload:{}})});
+  try{
+    assert.equal((await send('fixture-key-'+'a'.repeat(64))).status,401);
+    assert.equal((await send('normal-key')).status,501);
+    assert.equal(calls,0);
+  }finally{await new Promise<void>(r=>s.close(()=>r()));}
+});

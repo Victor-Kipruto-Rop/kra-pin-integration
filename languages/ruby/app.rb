@@ -26,7 +26,10 @@ class KraPinApp
   PIN_FORMAT = /\A[A-Z0-9]{9,20}\z/
   ID_FORMAT = /\A[A-Z0-9]{5,20}\z/
 
-  def initialize
+  def initialize(fixture_control: nil)
+    @fixture_control = fixture_control
+    return if @fixture_control
+
     @env = ENV.fetch('KRA_ENVIRONMENT', 'sandbox')
     raise 'Invalid KRA_ENVIRONMENT' unless %w[sandbox production].include?(@env)
     raise 'Production is disabled pending verified KRA release gates' if @env == 'production'
@@ -60,6 +63,13 @@ class KraPinApp
   def call(env)
     req = Rack::Request.new(env)
     path = req.path
+    # Explicit constructor-only fixture injection. No environment flag can
+    # activate this path from the ordinary Rack config.
+    if @fixture_control
+      service = path.delete_prefix('/v1/kra/')
+      return @fixture_control.not_found unless req.post? && path.start_with?('/v1/kra/') && SERVICE_MUTATES.key?(service)
+      return @fixture_control.call(req, service)
+    end
     return reply(200, {status: 'ok', environment: @env, mock: @mock}) if req.get? && path == '/health'
     return reply(404, {detail: 'Not found'}) unless req.post?
     legacy = {'/v1/pin/verify' => 'pin-checker-by-pin', '/v1/pin/verify-by-id' => 'pin-checker-by-id'}

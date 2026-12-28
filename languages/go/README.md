@@ -87,3 +87,20 @@ reservations never replay an effect. The idempotency key, fingerprint and
 ticket must be either all null or all digest strings. Ambient PG environment settings are
 rejected, no DSN is accepted, and no provider payload is sent or logged.
 This is local fixture evidence, not durable live integration approval.
+
+### Protected HTTP fixture flow (separate executable)
+
+Only explicit `go build -tags phase3_http -o <fixture-executable> .` selects the
+loopback fixture main. It reuses the protected serviceHandler through explicit
+protocol injection. The regular build never selects it, regardless of environment;
+the fixture code/CLI are excluded from the production Docker context.
+The existing guarded fixture database environment is required along with
+`KRA_PHASE3_HTTP=1`, canonical distinct fixture HTTP/effect ports
+(`KRA_PHASE3_HTTP_PORT`, `KRA_PHASE3_EFFECT_PORT`), and separate ephemeral
+hex64 HMAC key / effect token (`KRA_PHASE3_HMAC_KEY`, `KRA_PHASE3_EFFECT_TOKEN`).
+Only synthetic POST PIN-check and NIL-filing routes are available, and only the
+native shared PostgreSQL dispatch/finish control plane can authorize the local
+loopback counter effect. No taxpayer data or credentials are forwarded. A lost
+or unconfirmed write effect is marked unknown; finalization failure remains
+blocked without automatic replay. These fixtures do not certify KRA contracts
+or enable live traffic.

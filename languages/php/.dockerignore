@@ -13,3 +13,7 @@
 **/tmp
 offline/
 tests/OfflineReviewTest.php
+
+fixture/
+tests/FixtureControlPlaneTest.php
+tests/HttpFixtureTest.php

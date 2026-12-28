@@ -2,9 +2,9 @@ name: Phase 3 native PostgreSQL fixture conformance
 on:
   workflow_dispatch:
   push:
-    paths: ['database/**', 'contracts/phase3-fixture-adapters.json', 'scripts/run-phase3-contract.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
+    paths: ['database/**', 'contracts/phase3-*.json', 'scripts/run-phase3-*.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
   pull_request:
-    paths: ['database/**', 'contracts/phase3-fixture-adapters.json', 'scripts/run-phase3-contract.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
+    paths: ['database/**', 'contracts/phase3-*.json', 'scripts/run-phase3-*.py', 'server/**', 'languages/**', '.github/workflows/phase3-state.yml']
 permissions:
   contents: read
 concurrency:
@@ -41,7 +41,7 @@ jobs:
       - name: Python locked fixture driver
         working-directory: server
         run: |
-          python -m pip install --require-hashes -r requirements-phase3.lock
+          python -m pip install --require-hashes -r requirements-phase3.lock -r requirements.lock
           python -m unittest discover -s fixture -p test_driver.py
       - name: JavaScript locked fixture driver
         working-directory: languages/javascript
@@ -56,6 +56,7 @@ jobs:
           node --test dist/fixture-state/driver.test.js
           cmp dist/fixture-state/driver.js ../javascript/fixture-state/driver.js
           cmp dist/fixture-state/driver.test.js ../javascript/fixture-state/driver.test.js
+          cmp dist/fixture-state/http.js ../javascript/fixture-state/http.js
       - name: Go checksummed native fixture
         working-directory: languages/go
         run: |
@@ -63,11 +64,13 @@ jobs:
           go test -race ./phase3_fixture ./cmd/phase3-fixture
           mkdir -p bin
           go build -mod=readonly -trimpath -o bin/phase3-fixture ./cmd/phase3-fixture
+          go test -race -tags phase3_http ./...
+          go build -mod=readonly -tags phase3_http -trimpath -o bin/phase3-http-fixture .
       - name: Java fixture compile
         working-directory: languages/java
         run: |
           mvn -B test-compile
-          mvn -B -Dtest=FixtureCliTest test
+          mvn -B -Dtest=FixtureCliTest,FixtureHttpTest test
           (cd "$HOME/.m2/repository" && sha256sum -c "$GITHUB_WORKSPACE/languages/java/phase3-fixture.sha256")
       - name: PHP fixture validation
         working-directory: languages/php
@@ -76,9 +79,10 @@ jobs:
           composer install --no-interaction
           composer audit --locked
           vendor/bin/phpunit tests/FixtureControlPlaneTest.php
+          vendor/bin/phpunit tests/HttpFixtureTest.php
       - name: Ruby locked fixture validation
         working-directory: languages/ruby
-        run: BUNDLE_FROZEN=true bundle exec rspec spec/phase3_fixture_spec.rb
+        run: BUNDLE_FROZEN=true bundle exec rspec spec/phase3_fixture_spec.rb spec/phase3_fixture_http_spec.rb
       - name: Rust locked native fixture
         working-directory: languages/rust
         run: |
@@ -91,5 +95,8 @@ jobs:
           dotnet restore tests/Phase3Fixture/Phase3Fixture.csproj --configfile tests/Phase3Fixture/NuGet.config --locked-mode
           dotnet build tests/Phase3Fixture/Phase3Fixture.csproj -c Release --no-restore
           python3 tests/Phase3Fixture/smoke.py
+          python3 tests/Phase3Fixture/http_smoke.py
       - name: All nine adapters against one disposable PostgreSQL cluster
         run: python scripts/run-phase3-contract.py --pg-bin "$PHASE3_PG_BIN" --config contracts/phase3-fixture-adapters.json
+      - name: All nine protected HTTP flows against disposable PostgreSQL and a mock effect sink
+        run: python scripts/run-phase3-http.py --pg-bin "$PHASE3_PG_BIN" --config contracts/phase3-http-adapters.json

@@ -137,7 +137,7 @@ static string? StringField(JsonElement body, string field) =>
     body.TryGetProperty(field, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
 app.MapGet("/health", () => Results.Json(new { status = "ok", environment, mock = true, services = Catalog.Services.Count }));
-app.MapPost("/v1/kra/{service}", async (HttpContext ctx, string service) =>
+KraProxy.CatalogRoute.Map(app, async (HttpContext ctx, string service) =>
 {
     if (Gate(ctx, service) is { } denied) return denied;
     var (doc, bad) = await ReadBody(ctx);

@@ -10,6 +10,13 @@ header('Content-Type: application/json');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
+// Test-only programmatic injection by the separate loopback fixture router.
+// No request or environment flag can construct this object in the public entry point.
+if (PHP_SAPI === 'cli-server' && isset($fixtureHandler)
+    && $fixtureHandler instanceof \KraPin\Fixture\HttpFixture) {
+    $fixtureHandler->handle();
+}
+
 function reply(int $status, array $body): never {
     http_response_code($status);
     echo json_encode($body, JSON_THROW_ON_ERROR);

@@ -186,3 +186,65 @@ and run all nine adapters in one hosted CI job; actual hosted execution is
 not verified. This verifies native shared persistence **fixture** integration,
 not production HTTP wiring, upstream authority or real KRA response semantics.
 See [nine-runtime integration](docs/phase3-nine-runtime-integration.md).
+
+## Phase 3 protected HTTP integration evidence (2026-12-28)
+
+**All nine backend framework HTTP request flows passed 402 shared local
+HTTP/PostgreSQL/synthetic-effect assertions** in one run, and the identical
+suite passed a repeat run. Each explicit fixture launcher used its native
+driver against a shared, newly initialized PostgreSQL 17.12 cluster and a
+separate authenticated loopback mock effect service. The existing protected
+catalog route registration is reused; normal deployment cannot activate the
+fixture via environment variables alone. No real provider operation is enabled.
+
+The suite verifies synthetic raw-key validation and server-side domain-separated
+HMAC, separate exact grant and consent, branch/device/subject/purpose mismatch,
+bounded strict JSON and duplicate headers/fields, single write idempotency key,
+unknown and denied requests, transaction commit before transport, shared
+cross-runtime/tenant quota and concurrency, one effect per reservation,
+different payload conflicts, tenant isolation, intentional uncertainty,
+mock effect transport failure (no retry), database outage/restart, stable
+credential rotation and revoked consent. One disposable HTTP process was
+killed before mock effect recording; each of the nine processes was killed
+after mock effect recording but before its response/finalization. The
+database retained pending reservations, other runtimes suppressed re-dispatch,
+and the explicitly audited reviewer abandonment/reconciliation flow reported
+unknown or terminal replay without another effect. No real submission or
+delivery, and no genuine KRA response was fabricated.
+
+Independent local verification:
+- Python 3.10.22, 3.11.18, 3.12.16: **92 tests each passed**, 276 full test
+  executions with required real PostgreSQL and Redis fixture tests, no skips.
+  Fixed a time-bound fixture-test issue by sharing the grant and consent
+  expiry (and explicitly testing denial of consent exceeding the grant),
+  without weakening runtime expiry enforcement.
+- JavaScript Node.js 24.24.0: 18 tests; TypeScript: 16 + 2 fixture checks,
+  both passing normal fixture-flags-cannot-activate-public-route tests.
+  Strict build and byte-equal generated HTTP adapter/server confirmed.
+- Go: normal and tagged race-enabled test suites, vet and both builds
+  passed. Tagged fixture source excluded from the normal Docker context.
+- Java: 86 Maven tests passed, production package inspection confirmed
+  no test fixture/driver; normal JAR running with fixture flags remained
+  fail-closed. Actual Spring controller fixture used only the test classpath.
+- PHP: 142 PHPUnit tests / 207 assertions and 10 actual raw-socket guard
+  assertions passed; explicit router outside public docroot; fixture
+  flag-only normal server remained mock-only.
+- Ruby: 88 frozen RSpec tests passed; real loopback guard smoke, explicit
+  Rack injection and fixture Docker exclusion verified.
+- Rust: 18 locked tests, ordinary mock HTTP smoke and normal Release build
+  passed; dev-only PostgreSQL driver and test example, unchanged lock.
+- .NET: 18 HTTP safety checks, 30 NDJSON safety checks, ordinary public
+  shared contract/smoke tests, Release build and NuGet vulnerability audit
+  passed. Public publish excludes fixture and native driver.
+
+The shared native NDJSON suite was re-run on the updated adapters:
+**393 PostgreSQL assertions passed**. No new driver dependency was
+introduced in this HTTP increment. Ruff check/format and four shared
+catalog/contract inventory validators passed.
+
+The checked-in workflow defines nine-runtime HTTP fixture acceptance in
+addition to native DB conformance; hosted CI and container builds remain
+unverified. The actual KRA sandbox authorization, provider service and
+response contracts, legal/consent requirements, production runtime dispatch
+activation, deployment and recovery evidence remain gated. Read the
+[protected HTTP integration](docs/phase3-protected-http.md) for details.

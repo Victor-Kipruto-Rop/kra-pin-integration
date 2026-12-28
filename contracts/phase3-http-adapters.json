@@ -1,0 +1,11 @@
+{
+  "python": {"cwd": "server", "argv": ["python", "fixture/phase3_http.py"]},
+  "javascript": {"cwd": "languages/javascript", "argv": ["node", "fixture-state/http.js"]},
+  "typescript": {"cwd": "languages/typescript", "argv": ["node", "dist/fixture-state/http.js"]},
+  "go": {"cwd": "languages/go", "argv": ["./bin/phase3-http-fixture"]},
+  "java": {"cwd": "languages/java", "argv": ["sh", "scripts/phase3-http-fixture.sh"]},
+  "php": {"cwd": "languages/php", "argv": ["sh", "-c", "exec php -S \"127.0.0.1:$KRA_PHASE3_HTTP_PORT\" -t public fixture/http-router.php 2>/dev/null"]},
+  "ruby": {"cwd": "languages/ruby", "argv": ["bundle", "exec", "ruby", "phase3_fixture_http_launcher.rb"]},
+  "rust": {"cwd": "languages/rust", "argv": ["./target/debug/examples/phase3_fixture"]},
+  "dotnet": {"cwd": "languages/dotnet", "argv": ["dotnet", "tests/Phase3Fixture/bin/Release/net10.0/Phase3Fixture.dll", "--http"]}
+}

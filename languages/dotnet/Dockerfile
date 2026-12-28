@@ -1,8 +1,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY KraProxy.csproj ./
-RUN dotnet restore
-COPY Catalog.cs Program.cs OscuClient.cs etims_oscu_endpoints.json ./
+COPY KraProxy.csproj packages.lock.json ./
+RUN dotnet restore --locked-mode
+COPY Catalog.cs CatalogRoute.cs Program.cs OscuClient.cs etims_oscu_endpoints.json ./
 RUN dotnet publish --no-restore -c Release -o /out
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app

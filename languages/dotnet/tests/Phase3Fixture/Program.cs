@@ -7,7 +7,8 @@ using NpgsqlTypes;
 
 // Disposable synthetic fixture adapter only. This project is excluded from the
 // HTTP server and has no provider transport, route or effect implementation.
-return await FixtureCli.Run();
+return args.Length == 0 ? await FixtureCli.Run() :
+    args is ["--http"] ? await FixtureCli.RunHttp() : 2;
 
 internal static partial class FixtureCli
 {
@@ -122,15 +123,9 @@ internal static partial class FixtureCli
 
         try
         {
-            await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync();
-            await using var transaction = await connection.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
-            await VerifyConnection(connection, transaction, new NpgsqlConnectionStringBuilder(connectionString).Port);
             object result = request.Action == "dispatch"
-                ? await Dispatch(connection, transaction, request.Values)
-                : new { finished = await Finish(connection, transaction, request.Values) };
-            // No caller can observe a successful decision before the transaction commits.
-            await transaction.CommitAsync();
+                ? await DispatchCommitted(connectionString, request.Values)
+                : new { finished = await FinishCommitted(connectionString, request.Values) };
             Emit(result);
         }
         catch
@@ -214,7 +209,26 @@ internal static partial class FixtureCli
         return command;
     }
 
-    private static async Task<object> Dispatch(NpgsqlConnection connection, NpgsqlTransaction transaction, string?[] values)
+    private sealed record DispatchResult(string decision, string? tenant);
+
+    private static async Task<T> Committed<T>(string connectionString, Func<NpgsqlConnection, NpgsqlTransaction, Task<T>> operation)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+        await VerifyConnection(connection, transaction, new NpgsqlConnectionStringBuilder(connectionString).Port);
+        var result = await operation(connection, transaction);
+        await transaction.CommitAsync();
+        return result;
+    }
+
+    private static Task<DispatchResult> DispatchCommitted(string connectionString, string?[] values)
+        => Committed(connectionString, (connection, transaction) => Dispatch(connection, transaction, values));
+
+    private static Task<bool> FinishCommitted(string connectionString, string?[] values)
+        => Committed(connectionString, (connection, transaction) => Finish(connection, transaction, values));
+
+    private static async Task<DispatchResult> Dispatch(NpgsqlConnection connection, NpgsqlTransaction transaction, string?[] values)
     {
         await using var command = Command(connection, transaction,
             """
@@ -233,7 +247,7 @@ internal static partial class FixtureCli
             (tenant is not null && (DeniedWithoutTenant.Contains(decision) || !DigestPattern().IsMatch(tenant))) ||
             await reader.ReadAsync() || await reader.NextResultAsync())
             throw new InvalidDataException();
-        return new { decision, tenant };
+        return new DispatchResult(decision, tenant);
     }
 
     private static async Task<bool> Finish(NpgsqlConnection connection, NpgsqlTransaction transaction, string?[] values)

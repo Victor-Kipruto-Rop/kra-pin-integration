@@ -17,3 +17,7 @@ spec/offline_review_spec.rb
 phase3_fixture.rb
 phase3_fixture_cli.rb
 spec/phase3_fixture_spec.rb
+
+phase3_fixture_http.rb
+phase3_fixture_http_launcher.rb
+spec/phase3_fixture_http_spec.rb

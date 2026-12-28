@@ -352,10 +352,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let router = Router::new()
         .route("/health", get(|| async { Json(json!({"status":"ok","environment":"sandbox","mock":true,"services":catalog::SERVICES.len()})) }))
-        .route("/v1/kra/{service}", post(invoke))
         .route("/v1/pin/verify", post(verify_pin))
         .route("/v1/pin/verify-by-id", post(verify_id))
         .fallback(|| async { error(StatusCode::NOT_FOUND, "not_found", "Unknown route.") })
+        ;
+    let router = kra_proxy::routes::register(router, invoke)
         .with_state(state)
         .layer(middleware::from_fn(headers));
     let listener = tokio::net::TcpListener::bind(SocketAddr::new(host, port)).await?;

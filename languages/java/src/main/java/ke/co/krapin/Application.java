@@ -56,7 +56,17 @@ public class Application {
 
  static final Map<String,Boolean> SERVICES=Map.ofEntries(
  Map.entry("authorization",false),Map.entry("pin-checker-by-pin",false),Map.entry("pin-checker-by-id",false),Map.entry("fetch-taxpayer-obligations",false),Map.entry("know-kra-tax-service-office",false),Map.entry("tax-compliance-certificate-application",true),Map.entry("tax-compliance-certificate-checker",false),Map.entry("vat-exemption-checker",false),Map.entry("it-exemption-checker",false),Map.entry("nil-return-filing",true),Map.entry("tot-return-filing",true),Map.entry("income-tax-withholding-prn-generation",true),Map.entry("vat-withholding-prn-generation",true),Map.entry("rental-withholding-prn-generation",true),Map.entry("excise-license-checker-by-pin",false),Map.entry("excise-license-checker-by-certificate-number",false),Map.entry("customs-declaration-status-checker",false),Map.entry("customs-tax-calculator",false),Map.entry("import-certificate-checker-by-pin",false),Map.entry("import-certificate-checker-by-cert-number",false),Map.entry("invoice-checker",false),Map.entry("etims-oscu-integrator-automated-testing",true));
- @PostMapping("/v1/kra/{service}") ResponseEntity<?> invoke(@PathVariable String service,@RequestHeader(value="X-API-Key",required=false)String key,@RequestHeader(value="Idempotency-Key",required=false)String idem,@RequestBody Map<String,Object> body){
+ // A test-source bean can substitute the controller's protected-service backend.
+ // No default implementation or environment-controlled activation exists in the executable jar.
+ public interface FixtureRoute { ResponseEntity<?> invoke(String service, jakarta.servlet.http.HttpServletRequest request); }
+ private FixtureRoute fixtureRoute;
+ @org.springframework.beans.factory.annotation.Autowired(required=false)
+ void setFixtureRoute(FixtureRoute route){fixtureRoute=route;}
+ @PostMapping("/v1/kra/{service}") ResponseEntity<?> invokeHttp(@PathVariable String service,@RequestHeader(value="X-API-Key",required=false)String key,@RequestHeader(value="Idempotency-Key",required=false)String idem,@RequestBody Map<String,Object> body,jakarta.servlet.http.HttpServletRequest request){
+  if(fixtureRoute!=null)return fixtureRoute.invoke(service,request);
+  return invoke(service,key,idem,body);
+ }
+ ResponseEntity<?> invoke(String service,String key,String idem,Map<String,Object> body){
   if(!authorized(key))return ResponseEntity.status(401).body(Map.of("detail","Invalid or missing X-API-Key"));if(!rate(key))return ResponseEntity.status(429).body(Map.of("detail","Rate limit exceeded"));
   if(!SERVICES.containsKey(service))return ResponseEntity.status(404).body(Map.of("detail","Unknown KRA service"));if(body==null||!Boolean.TRUE.equals(body.get("consent")))return ResponseEntity.badRequest().body(Map.of("detail","consent must be true"));
   if(!(body.get("payload") instanceof Map))return ResponseEntity.unprocessableEntity().body(Map.of("detail","payload must be a JSON object"));
