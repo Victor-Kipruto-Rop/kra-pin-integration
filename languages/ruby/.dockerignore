@@ -11,3 +11,17 @@
 **/.coverage
 **/coverage
 **/tmp
+offline_review.rb
+spec/offline_review_spec.rb
+
+phase3_fixture.rb
+phase3_fixture_cli.rb
+spec/phase3_fixture_spec.rb
+
+phase3_fixture_http.rb
+phase3_fixture_http_launcher.rb
+spec/phase3_fixture_http_spec.rb
+
+spec/oscu_phase4_examples_spec.rb
+
+spec/oscu_phase5_token_vectors_spec.rb

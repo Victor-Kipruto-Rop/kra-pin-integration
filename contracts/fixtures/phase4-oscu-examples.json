@@ -1,0 +1,720 @@
+{
+  "version": 1,
+  "scope": "offline-example-shape-only",
+  "source": "https://developer.go.ke/apis/KRA-ETIMS-SBX",
+  "source_sha256": "2b8cddeab5529a85d90846d8537000ef49f5fdf6b808774a81eb14c8923f1626",
+  "base_url": "https://sbx.kra.go.ke/etims-oscu/api/v1",
+  "operations": [
+    {
+      "id": "branch-insurance-information",
+      "method": "POST",
+      "path": "/branchInsuranceInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "isrccCd": "fixture-value",
+        "isrccNm": "fixture-value",
+        "isrcRt": 1,
+        "useYn": "fixture-value",
+        "regrNm": "fixture-value",
+        "regrId": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value"
+      }
+    },
+    {
+      "id": "branch-user-account",
+      "method": "POST",
+      "path": "/branchUserAccount",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "userId": "fixture-value",
+        "userNm": "fixture-value",
+        "pwd": "fixture-value",
+        "adrs": null,
+        "cntc": null,
+        "authCd": null,
+        "remark": null,
+        "useYn": "fixture-value",
+        "regrNm": "fixture-value",
+        "regrId": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value"
+      }
+    },
+    {
+      "id": "branch-send-customer-information",
+      "method": "POST",
+      "path": "/branchSendCustomerInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "custNo": "fixture-value",
+        "custTin": "fixture-value",
+        "custNm": "fixture-value",
+        "adrs": null,
+        "telNo": null,
+        "email": null,
+        "faxNo": null,
+        "useYn": "fixture-value",
+        "remark": null,
+        "regrNm": "fixture-value",
+        "regrId": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value"
+      }
+    },
+    {
+      "id": "branch-list",
+      "method": "POST",
+      "path": "/branchList",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "select-code-list",
+      "method": "POST",
+      "path": "/selectCodeList",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "customer-pin-info",
+      "method": "POST",
+      "path": "/customerPinInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "select-item-classification",
+      "method": "POST",
+      "path": "/selectItemClass",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "select-taxpayer-information",
+      "method": "POST",
+      "path": "/selectTaxpayerInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "select-notice-list",
+      "method": "POST",
+      "path": "/selectNoticeList",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "imported-item-information",
+      "method": "POST",
+      "path": "/importedItemInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "imported-item-converted-information",
+      "method": "POST",
+      "path": "/importedItemConvertedInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "taskCd": "fixture-value",
+        "dclDe": "fixture-value",
+        "itemSeq": 1,
+        "hsCd": "fixture-value",
+        "itemClsCd": "fixture-value",
+        "itemCd": "fixture-value",
+        "imptItemSttsCd": "fixture-value",
+        "remark": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value"
+      }
+    },
+    {
+      "id": "oscu-initialization",
+      "method": "POST",
+      "path": "/initialize",
+      "headers": [
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "dvcSrlNo": "fixture-value"
+      }
+    },
+    {
+      "id": "item-information",
+      "method": "POST",
+      "path": "/itemInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "save-item-composition",
+      "method": "POST",
+      "path": "/saveItemComposition",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "itemCd": "fixture-value",
+        "cpstItemCd": "fixture-value",
+        "cpstQty": 1,
+        "regrId": "fixture-value",
+        "regrNm": "fixture-value"
+      }
+    },
+    {
+      "id": "save-item",
+      "method": "POST",
+      "path": "/saveItem",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "itemCd": "fixture-value",
+        "itemClsCd": "fixture-value",
+        "itemTyCd": "fixture-value",
+        "itemNm": "fixture-value",
+        "itemStdNm": null,
+        "orgnNatCd": "fixture-value",
+        "pkgUnitCd": "fixture-value",
+        "qtyUnitCd": "fixture-value",
+        "taxTyCd": "fixture-value",
+        "btchNo": null,
+        "bcd": null,
+        "dftPrc": 1,
+        "grpPrcL1": 1,
+        "grpPrcL2": 1,
+        "grpPrcL3": 1,
+        "grpPrcL4": 1,
+        "grpPrcL5": null,
+        "addInfo": null,
+        "sftyQty": null,
+        "isrcAplcbYn": "fixture-value",
+        "useYn": "fixture-value",
+        "regrNm": "fixture-value",
+        "regrId": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value"
+      }
+    },
+    {
+      "id": "get-purchase-transaction-information",
+      "method": "POST",
+      "path": "/getPurchaseTransactionInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "send-purchase-transaction-information",
+      "method": "POST",
+      "path": "/sendPurchaseTransactionInfo",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "invcNo": 1,
+        "orgInvcNo": 1,
+        "spplrTin": "fixture-value",
+        "spplrBhfId": "fixture-value",
+        "spplrNm": "fixture-value",
+        "spplrInvcNo": 1,
+        "regTyCd": "fixture-value",
+        "pchsTyCd": "fixture-value",
+        "rcptTyCd": "fixture-value",
+        "pmtTyCd": "fixture-value",
+        "pchsSttsCd": "fixture-value",
+        "cfmDt": "fixture-value",
+        "pchsDt": "fixture-value",
+        "wrhsDt": null,
+        "cnclReqDt": null,
+        "cnclDt": null,
+        "rfdDt": null,
+        "totItemCnt": 1,
+        "taxblAmtA": 1,
+        "taxblAmtB": 1.25,
+        "taxblAmtC": 1.25,
+        "taxblAmtD": 1,
+        "taxblAmtE": 1,
+        "taxRtA": 1,
+        "taxRtB": 1,
+        "taxRtC": 1,
+        "taxRtD": 1,
+        "taxRtE": 1,
+        "taxAmtA": 1,
+        "taxAmtB": 1.25,
+        "taxAmtC": 1,
+        "taxAmtD": 1,
+        "taxAmtE": 1,
+        "totTaxblAmt": 1.25,
+        "totTaxAmt": 1.25,
+        "totAmt": 1.25,
+        "remark": null,
+        "regrNm": "fixture-value",
+        "regrId": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value",
+        "itemList": [
+          {
+            "itemSeq": 1,
+            "itemCd": "fixture-value",
+            "itemClsCd": "fixture-value",
+            "itemNm": "fixture-value",
+            "bcd": "fixture-value",
+            "spplrItemClsCd": "fixture-value",
+            "spplrItemCd": "fixture-value",
+            "spplrItemNm": "fixture-value",
+            "pkgUnitCd": "fixture-value",
+            "pkg": 1,
+            "qtyUnitCd": "fixture-value",
+            "qty": 1,
+            "prc": 1.25,
+            "splyAmt": 1.25,
+            "dcRt": 1,
+            "dcAmt": 1,
+            "taxblAmt": 1.25,
+            "taxTyCd": "fixture-value",
+            "taxAmt": 1,
+            "totAmt": 1.25,
+            "itemExprDt": null
+          },
+          {
+            "itemSeq": 1,
+            "itemCd": "fixture-value",
+            "itemClsCd": "fixture-value",
+            "itemNm": "fixture-value",
+            "bcd": "fixture-value",
+            "spplrItemClsCd": "fixture-value",
+            "spplrItemCd": "fixture-value",
+            "spplrItemNm": "fixture-value",
+            "pkgUnitCd": "fixture-value",
+            "pkg": 1,
+            "qtyUnitCd": "fixture-value",
+            "qty": 1,
+            "prc": 1.25,
+            "splyAmt": 1.25,
+            "dcRt": 1,
+            "dcAmt": 1,
+            "taxblAmt": 1.25,
+            "taxTyCd": "fixture-value",
+            "taxAmt": 1.25,
+            "totAmt": 1.25,
+            "itemExprDt": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "send-sales-transaction",
+      "method": "POST",
+      "path": "/sendSalesTransaction",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "invcNo": 1,
+        "orgInvcNo": 1,
+        "custTin": "fixture-value",
+        "custNm": "fixture-value",
+        "salesTyCd": "fixture-value",
+        "rcptTyCd": "fixture-value",
+        "pmtTyCd": "fixture-value",
+        "salesSttsCd": "fixture-value",
+        "cfmDt": "fixture-value",
+        "salesDt": "fixture-value",
+        "stockRlsDt": "fixture-value",
+        "cnclReqDt": 1,
+        "cnclDt": 1,
+        "rfdDt": "fixture-value",
+        "rfdRsnCd": "fixture-value",
+        "totItemCnt": 1,
+        "taxblAmtA": 1,
+        "taxblAmtB": 1,
+        "taxblAmtC": 1,
+        "taxblAmtD": 1,
+        "taxblAmtE": 1,
+        "taxRtA": 1,
+        "taxRtB": 1,
+        "taxRtC": 1,
+        "taxRtD": 1,
+        "taxRtE": 1,
+        "taxAmtA": 1,
+        "taxAmtB": 1,
+        "taxAmtC": 1,
+        "taxAmtD": 1,
+        "taxAmtE": 1,
+        "totTaxblAmt": 1,
+        "totTaxAmt": 1,
+        "totAmt": 1,
+        "prchrAcptcYn": "fixture-value",
+        "remark": null,
+        "regrId": "fixture-value",
+        "regrNm": "fixture-value",
+        "modrId": "fixture-value",
+        "modrNm": "fixture-value",
+        "receipt": {
+          "custTin": "fixture-value",
+          "custMblNo": null,
+          "rptNo": 1,
+          "rcptPbctDt": "fixture-value",
+          "trdeNm": "fixture-value",
+          "adrs": "fixture-value",
+          "topMsg": "fixture-value",
+          "btmMsg": "fixture-value",
+          "prchrAcptcYn": "fixture-value"
+        },
+        "itemList": [
+          {
+            "itemSeq": 1,
+            "itemCd": "fixture-value",
+            "itemClsCd": "fixture-value",
+            "itemNm": "fixture-value",
+            "bcd": null,
+            "pkgUnitCd": "fixture-value",
+            "pkg": 1,
+            "qtyUnitCd": "fixture-value",
+            "qty": 1,
+            "prc": 1,
+            "splyAmt": 1,
+            "dcRt": 1,
+            "dcAmt": 1,
+            "isr ccCd": null,
+            "isrccNm": null,
+            "isrcRt": null,
+            "isrcAmt": null,
+            "taxTyCd": "fixture-value",
+            "taxblAmt": 1,
+            "taxAmt": 1,
+            "totAmt": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "select-invoice-detail",
+      "method": "POST",
+      "path": "/selectInvoiceDetail",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "invcNo": "fixture-value"
+      }
+    },
+    {
+      "id": "select-sales-transactions",
+      "method": "POST",
+      "path": "/selectSalesTransactions",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": true,
+      "non_variable_headers": [
+        "bhfId"
+      ],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    },
+    {
+      "id": "insert-stock-io",
+      "method": "POST",
+      "path": "/insert/stockIO",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": false,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "sarNo": 1,
+        "orgSarNo": 1,
+        "regTyCd": "fixture-value",
+        "custTin": null,
+        "custNm": null,
+        "custBhfId": null,
+        "sarTyCd": "fixture-value",
+        "ocrnDt": "fixture-value",
+        "totItemCnt": 1,
+        "totTaxblAmt": 1,
+        "totTaxAmt": 1,
+        "totAmt": 1,
+        "remark": null,
+        "regrId": "fixture-value",
+        "regrNm": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value",
+        "itemList": [
+          {
+            "itemSeq": 1,
+            "itemCd": "fixture-value",
+            "itemClsCd": "fixture-value",
+            "itemNm": "fixture-value",
+            "bcd": null,
+            "pkgUnitCd": "fixture-value",
+            "pkg": 1,
+            "qtyUnitCd": "fixture-value",
+            "qty": 1,
+            "itemExprDt": null,
+            "prc": 1,
+            "splyAmt": 1,
+            "totDcAmt": 1,
+            "taxblAmt": 1,
+            "taxTyCd": "fixture-value",
+            "taxAmt": 1,
+            "totAmt": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "save-stock-master",
+      "method": "POST",
+      "path": "/save/stockMaster",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": true,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "itemCd": "fixture-value",
+        "rsdQty": 1,
+        "regrId": "fixture-value",
+        "regrNm": "fixture-value",
+        "modrNm": "fixture-value",
+        "modrId": "fixture-value"
+      }
+    },
+    {
+      "id": "select-stock-move-lists",
+      "method": "POST",
+      "path": "/selectStockMoveLists",
+      "headers": [
+        "tin",
+        "bhfId",
+        "cmcKey",
+        "apigee_app_id"
+      ],
+      "mutates": false,
+      "raw_json_valid": true,
+      "non_variable_headers": [],
+      "response_examples": 0,
+      "payload": {
+        "tin": "fixture-value",
+        "bhfId": "fixture-value",
+        "lastReqDt": "fixture-value"
+      }
+    }
+  ]
+}

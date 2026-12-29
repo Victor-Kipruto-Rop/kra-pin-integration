@@ -1,5 +1,8 @@
 # KRA 22-service catalog integration
 
+> **Current hardening supersedes older examples below:** production startup and all live taxpayer reads/writes are blocked. The original seven runtimes support scoped sandbox OAuth metadata only; Rust and C# are offline mock-only. The direct OSCU client and probe may only be evaluated using synthetic transport fixtures. See the root README and production readiness gates.
+
+
 All seven implementations expose the same server-side GavaConnect dispatcher:
 
 - Python: `POST /v1/kra/{service-id}`

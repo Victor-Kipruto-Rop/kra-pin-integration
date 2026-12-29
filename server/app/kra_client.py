@@ -9,13 +9,12 @@ KRA's success/not-found response bodies are parsed defensively. Confirm the exac
 field names against your sandbox with scripts/probe_sandbox.py and adjust the
 constants below if needed.
 """
+
 from __future__ import annotations
 
 import asyncio
 import json
-import os
 import time
-from urllib.parse import urlparse
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -69,22 +68,31 @@ def _extract_record(data: dict) -> dict:
 def parse_pin_response(status: int, data: dict) -> PinResult:
     code = _first(data, _ERROR_CODE_KEYS)
     record = _extract_record(data)
-    if record and code is None and status < 400:
-        return PinResult(True, _first(record, _PIN_KEYS), _first(record, _NAME_KEYS), data)
+    if record and code is None and 200 <= status < 300:
+        pin = next(
+            (record[k] for k in _PIN_KEYS if isinstance(record.get(k), str) and record[k].strip()), None
+        )
+        if pin is not None:
+            return PinResult(True, pin, _first(record, _NAME_KEYS), data)
     if status == 404 or (code is not None and code in NOT_FOUND_CODES):
         return PinResult(False, None, None, data)
-    raise KraError(
-        502, "unexpected_response", f"KRA returned an unexpected response (HTTP {status})", data
-    )
+    raise KraError(502, "unexpected_response", f"KRA returned an unexpected response (HTTP {status})", data)
 
 
 class KraClient:
     def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
+        if settings.environment != "sandbox" or (settings.mock and transport is None):
+            raise ValueError("Only scoped sandbox authorization is permitted")
+        self._synthetic = isinstance(transport, httpx.MockTransport)
         self._s = settings
         self._http = httpx.AsyncClient(
-            base_url=settings.base_url, timeout=settings.timeout_seconds, transport=transport
+            base_url=settings.base_url,
+            timeout=settings.timeout_seconds,
+            transport=transport,
+            follow_redirects=False,
+            trust_env=False,
         )
-        self._tokens: dict[str, tuple[str, float]] = {}
+        self._tokens: dict[tuple[str, str], tuple[str, float]] = {}
         self._lock = asyncio.Lock()
 
     async def aclose(self) -> None:
@@ -92,47 +100,61 @@ class KraClient:
 
     async def _token(self, key: str, secret: str) -> str:
         async with self._lock:
-            cached = self._tokens.get(key)
+            cached = self._tokens.get((key, secret))
             if cached and cached[1] > time.monotonic() + 60:
                 return cached[0]
             try:
-                resp = await self._http.get(
+                async with self._http.stream(
+                    "GET",
                     "/v1/token/generate",
                     params={"grant_type": "client_credentials"},
                     auth=(key, secret),
-                )
+                ) as resp:
+                    status = resp.status_code
+                    chunks = bytearray()
+                    if 200 <= status < 300:
+                        async for chunk in resp.aiter_bytes():
+                            if len(chunks) + len(chunk) > 16384:
+                                raise KraError(502, "unexpected_response", "Oversized token response")
+                            chunks.extend(chunk)
             except httpx.TimeoutException as exc:
                 raise KraError(504, "upstream_timeout", "KRA token endpoint timed out") from exc
             except httpx.HTTPError as exc:
                 raise KraError(502, "upstream_unreachable", "Could not reach KRA") from exc
-            if resp.status_code in (400, 401, 403):
+            if status in (400, 401, 403):
                 raise KraError(502, "upstream_auth_failed", "KRA rejected the configured credentials")
-            if resp.status_code >= 400:
-                raise KraError(502, "upstream_error", f"KRA token endpoint returned {resp.status_code}")
+            if not 200 <= status < 300:
+                raise KraError(502, "upstream_error", "KRA token endpoint rejected request")
             try:
-                body = resp.json()
+                body = json.loads(chunks)
                 token = body["access_token"]
                 ttl = int(body.get("expires_in", 3600))
+                if not isinstance(token, str) or not token or len(token) > 8192 or ttl <= 0:
+                    raise ValueError("Invalid token response")
             except (ValueError, KeyError, TypeError) as exc:
                 raise KraError(502, "unexpected_response", "Malformed KRA token response") from exc
-            self._tokens[key] = (token, time.monotonic() + ttl)
+            self._tokens[(key, secret)] = (token, time.monotonic() + min(ttl, 3600))
             return token
 
     async def _post(
         self, path: str, payload: dict, creds: tuple[str, str], retry: bool = True
     ) -> tuple[int, dict]:
+        if not self._synthetic:
+            raise KraError(
+                501,
+                "contract_unverified",
+                "Taxpayer access requires verified contracts and subject authority",
+            )
         token = await self._token(*creds)
         try:
-            resp = await self._http.post(
-                path, json=payload, headers={"Authorization": f"Bearer {token}"}
-            )
+            resp = await self._http.post(path, json=payload, headers={"Authorization": f"Bearer {token}"})
         except httpx.TimeoutException as exc:
             raise KraError(504, "upstream_timeout", "KRA timed out") from exc
         except httpx.HTTPError as exc:
             raise KraError(502, "upstream_unreachable", "Could not reach KRA") from exc
         if resp.status_code == 401:
             if retry:  # token may have been revoked or expired early
-                self._tokens.pop(creds[0], None)
+                self._tokens.pop(creds, None)
                 return await self._post(path, payload, creds, retry=False)
             raise KraError(502, "upstream_auth_failed", "KRA rejected the access token")
         if resp.status_code == 429:
@@ -147,61 +169,23 @@ class KraClient:
             raise KraError(502, "unexpected_response", "KRA returned an unexpected JSON shape")
         return resp.status_code, data
 
-
     async def invoke_catalog_service(self, service_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-        """Invoke a configured catalog operation without guessing KRA endpoint contracts."""
-        paths = json.loads(os.environ.get("KRA_SERVICE_PATHS_JSON", "{}"))
-        methods = json.loads(os.environ.get("KRA_SERVICE_METHODS_JSON", "{}"))
-        if service_id == "authorization":
-            await self._token(self._s.pin_key, self._s.pin_secret)
-            return {"authorized": True, "token_type": "Bearer"}
-        path = paths.get(service_id)
-        if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
-            raise KraError(501, "service_not_configured", "No verified KRA endpoint mapping configured")
-        method = str(methods.get(service_id, "POST")).upper()
-        if method not in {"GET", "POST"}:
-            raise KraError(501, "method_not_supported", "Only GET and POST are supported by the adapter")
-        if method == "GET" and service_id in {"tax-compliance-certificate-application", "nil-return-filing", "tot-return-filing", "income-tax-withholding-prn-generation", "vat-withholding-prn-generation", "rental-withholding-prn-generation", "etims-oscu-integrator-automated-testing"}:
-            raise KraError(501, "unsafe_http_method", "Mutating catalog services cannot use GET")
-        # All 22 catalog routes use the configured GavaConnect base URL.
-        # Direct OSCU protocol traffic requires a separate certified adapter.
-        upstream_base = self._s.base_url
-        parsed = urlparse(upstream_base)
-        if parsed.scheme != "https" or not parsed.hostname or not parsed.hostname.endswith(".kra.go.ke"):
-            raise KraError(501, "service_base_not_configured", "Set a verified HTTPS KRA base URL for this service")
-        credentials = (self._s.pin_key, self._s.pin_secret)
-        async def send(token: str) -> httpx.Response:
-            url = f"{upstream_base.rstrip('/')}{path}"
-            return await self._http.request(method, url, params=payload if method == "GET" else None, json=payload if method == "POST" else None,
-                headers={"Authorization": f"Bearer {token}"})
-        token = await self._token(*credentials)
-        try:
-            response = await send(token)
-            if response.status_code == 401:
-                self._tokens.pop(credentials[0], None)
-                token = await self._token(*credentials)
-                response = await send(token)
-        except httpx.TimeoutException as exc:
-            raise KraError(504, "upstream_timeout", "KRA service timed out") from exc
-        except httpx.HTTPError as exc:
-            raise KraError(502, "upstream_unreachable", "Could not reach KRA") from exc
-        if response.status_code == 429:
-            raise KraError(503, "upstream_rate_limited", "KRA rate limit reached; retry later")
-        if response.status_code >= 400:
-            raise KraError(502, "kra_upstream_error", "KRA service request failed")
-        try:
-            data = response.json()
-        except ValueError as exc:
-            raise KraError(502, "unexpected_response", "KRA returned non-JSON content") from exc
-        if not isinstance(data, dict):
-            raise KraError(502, "unexpected_response", "KRA returned an unexpected JSON shape")
-        return data
+        """Expose only scoped sandbox token metadata until taxpayer contracts are approved."""
+        if service_id != "authorization" or payload:
+            raise KraError(
+                501, "contract_unverified", "Verified service contract and taxpayer authority required"
+            )
+        await self._token(self._s.pin_key, self._s.pin_secret)
+        return {"authorized": True, "token_type": "Bearer"}
 
     async def check_pin(self, pin: str) -> PinResult:
         status, data = await self._post(
             "/checker/v1/pinbypin", {"KRAPIN": pin}, (self._s.pin_key, self._s.pin_secret)
         )
-        return parse_pin_response(status, data)
+        result = parse_pin_response(status, data)
+        if result.found and result.pin != pin:
+            raise KraError(502, "unexpected_response", "KRA returned an inconsistent PIN")
+        return result
 
     async def check_pin_by_id(self, taxpayer_id: str, taxpayer_type: str = "KE") -> PinResult:
         status, data = await self._post(

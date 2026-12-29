@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "reviewed_on": "2026-12-28",
+  "scope": "public-documentation-and-offline-fixture-only",
+  "production_enabled": false,
+  "provider_acceptance_verified": false,
+  "sources": {
+    "portal": {
+      "url": "https://developer.go.ke/apis/KRA-ETIMS-SBX",
+      "section": "7, 8, 9, 10"
+    },
+    "automated_collection": {
+      "sha256": "2b8cddeab5529a85d90846d8537000ef49f5fdf6b808774a81eb14c8923f1626",
+      "provenance": "Public Postman Collection download button on portal; Postman 2.1.0; no response examples"
+    },
+    "oscu_v2": {
+      "url": "https://www.kra.go.ke/images/publications/OSCU_Specification_Document_v2.0.pdf",
+      "sha256": "1109370022237376129998e00a39f3681367dc63a37d3d94d47f79a9c6c3d65b",
+      "pdf_pages": 81,
+      "response_codes_printed_page": 79
+    },
+    "tis_v2": {
+      "url": "https://www.kra.go.ke/images/publications/TIS-for-OSCU--VSCU-Technical-Specifications-v2.0.pdf",
+      "sha256": "23fa8011bb595334426c1cd5f329b00f4f35f421bbdbbbf88d15d59c69a31536",
+      "pdf_pages": 28
+    }
+  },
+  "environments": {
+    "simulation": {
+      "base_url": "https://etims-api-sbx.kra.go.ke",
+      "context": "approved taxpayer sandbox device"
+    },
+    "automated_testing": {
+      "base_url": "https://sbx.kra.go.ke/etims-oscu/api/v1",
+      "context": "test-engine-issued identity, device, key and test cycle"
+    }
+  },
+  "operations": [
+    {
+      "portal_row": 1,
+      "id": "oscu-initialization",
+      "category": "initialization",
+      "simulation_path": "/selectInitOsdcInfo",
+      "automated_path": "/initialize",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 14,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 2,
+      "id": "select-code-list",
+      "category": "reference",
+      "simulation_path": "/selectCodeList",
+      "automated_path": "/selectCodeList",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 16,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 3,
+      "id": "select-item-classification",
+      "category": "reference",
+      "simulation_path": "/selectItemClsList",
+      "automated_path": "/selectItemClass",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 21,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 4,
+      "id": "customer-pin-info",
+      "category": "reference",
+      "simulation_path": null,
+      "automated_path": "/customerPinInfo",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": null,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 5,
+      "id": "branch-list",
+      "category": "reference",
+      "simulation_path": "/selectBhfList",
+      "automated_path": "/branchList",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 28,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 6,
+      "id": "select-notice-list",
+      "category": "reference",
+      "simulation_path": "/selectNoticeList",
+      "automated_path": "/selectNoticeList",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 19,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 7,
+      "id": "select-taxpayer-information",
+      "category": "reference",
+      "simulation_path": "/saveBhfCustomer",
+      "automated_path": "/selectTaxpayerInfo",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": null,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 8,
+      "id": "branch-send-customer-information",
+      "category": "branch",
+      "simulation_path": "/saveBhfCustomer",
+      "automated_path": "/branchSendCustomerInfo",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 29,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 9,
+      "id": "branch-user-account",
+      "category": "branch",
+      "simulation_path": "/saveBhfUser",
+      "automated_path": "/branchUserAccount",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 31,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 10,
+      "id": "branch-insurance-information",
+      "category": "branch",
+      "simulation_path": "/saveBhfInsurance",
+      "automated_path": "/branchInsuranceInfo",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 32,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 11,
+      "id": "imported-item-information",
+      "category": "imports",
+      "simulation_path": "/selectImportItemList",
+      "automated_path": "/importedItemInfo",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 33,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 12,
+      "id": "imported-item-converted-information",
+      "category": "imports",
+      "simulation_path": "/updateImportItem",
+      "automated_path": "/importedItemConvertedInfo",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 36,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 13,
+      "id": "item-information",
+      "category": "items",
+      "simulation_path": "/selectItemList",
+      "automated_path": "/itemInfo",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 25,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 14,
+      "id": "save-item",
+      "category": "items",
+      "simulation_path": "/saveItem",
+      "automated_path": "/saveItem",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 22,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 15,
+      "id": "save-item-composition",
+      "category": "items",
+      "simulation_path": "/saveItemComposition",
+      "automated_path": "/saveItemComposition",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": null,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 16,
+      "id": "get-purchase-transaction-information",
+      "category": "purchases",
+      "simulation_path": "/selectTrnsPurchaseSalesList",
+      "automated_path": "/getPurchaseTransactionInfo",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 44,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 17,
+      "id": "send-purchase-transaction-information",
+      "category": "purchases",
+      "simulation_path": "/insertTrnsPurchase",
+      "automated_path": "/sendPurchaseTransactionInfo",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 48,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 18,
+      "id": "send-sales-transaction",
+      "category": "sales",
+      "simulation_path": "/saveTrnsSalesOsdc",
+      "automated_path": "/sendSalesTransaction",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 38,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 19,
+      "id": "select-sales-transactions",
+      "category": "sales",
+      "simulation_path": "/selectTrnsSalesList",
+      "automated_path": "/selectSalesTransactions",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": null,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 20,
+      "id": "select-invoice-detail",
+      "category": "sales",
+      "simulation_path": "/selectInvoiceDetails",
+      "automated_path": "/selectInvoiceDetail",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": null,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 21,
+      "id": "select-stock-move-lists",
+      "category": "stock",
+      "simulation_path": "/selectStockMoveList",
+      "automated_path": "/selectStockMoveLists",
+      "method": "POST",
+      "classification": "fixture-read",
+      "oscu_v2_exact_path_pdf_page": 54,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 22,
+      "id": "insert-stock-io",
+      "category": "stock",
+      "simulation_path": "/insertStockIO",
+      "automated_path": "/insert/stockIO",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 56,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    },
+    {
+      "portal_row": 23,
+      "id": "save-stock-master",
+      "category": "stock",
+      "simulation_path": "/saveStockMaster",
+      "automated_path": "/save/stockMaster",
+      "method": "POST",
+      "classification": "fixture-write",
+      "oscu_v2_exact_path_pdf_page": 59,
+      "automated_request_status": "example-only",
+      "automated_response_status": "not-supplied",
+      "live_enabled": false
+    }
+  ],
+  "blockers": [
+    "Official automated collection has no saved response examples. Legacy simulation PDF response tables cannot establish automated-testing response schemas or acceptance codes.",
+    "Public guide's simulation/API rule links are placeholders. Obtain actual simulation collection and applicable test cases from KRA.",
+    "Taxpayer information duplicates the customer save simulation route; do not map to a write based on a read label.",
+    "Customer PIN information has no simulation suffix in current guide; legacy PDF has /selectCustomer but the automated sample has no custmTin. Do not infer equivalence.",
+    "Sales payload uses malformed itemList field isr ccCd; confirm canonical field name, and confirm fixed 00 branch header versus variable body.",
+    "Collection gives a header/body split differing from older OSCU v2 PDF. Confirm context, requiredness, lengths, nullability and business semantics per environment.",
+    "Item composition, sales list and invoice detail lack an exact endpoint schema section in OSCU v2 PDF. Obtain current schemas.",
+    "Actual eTIMS device and automated testing cycle, subscription, KRA verification and separate release gates absent."
+  ],
+  "acceptance": {
+    "test_execution_minutes": 60,
+    "artifact_submission_minutes": 120,
+    "artifacts": [
+      "normal-sales-invoice PDF",
+      "credit-note PDF",
+      "item-registration UI evidence",
+      "sales-invoice-generation UI evidence"
+    ],
+    "verified": false
+  }
+}

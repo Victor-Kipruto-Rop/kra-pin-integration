@@ -5,3 +5,20 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+node_modules/
+dist/
+target/
+bin/
+obj/
+vendor/
+.bundle/
+*.db
+# Local rehearsal credentials and recovery artifacts must never be committed.
+*.env
+.env.*
+!.env.example
+!**/.env.example
+*.key
+*.p12
+*.dump
+*.dump.enc

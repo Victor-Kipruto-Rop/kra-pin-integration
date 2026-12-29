@@ -3,9 +3,9 @@ info:
   title: KRA GavaConnect Multi-service Integration Proxy
   version: 2.0.0
   description: >
-    Language-neutral proxy contract for the 22 catalog services. Upstream paths,
-    methods and payload schemas must be configured from current official KRA
-    specifications; the proxy does not guess them.
+    Language-neutral sandbox template contract for 22 catalog IDs.
+    Synthetic PIN routes are supported where implemented. Unverified taxpayer
+    reads and writes are blocked. Scoped OAuth metadata is supported only by listed runtimes.
 servers:
   - url: http://localhost:8000
 paths:
@@ -19,10 +19,10 @@ paths:
       operationId: invokeKraCatalogService
       summary: Invoke one of the 22 KRA catalog services
       description: >
-        Sends the supplied JSON payload to the configured upstream mapping.
-        All requests require explicit taxpayer consent. Mutating services
-        require Idempotency-Key. Authorization obtains and caches the KRA token
-        server-side; the proxy returns only status metadata and never exposes it.
+        All requests require explicit taxpayer consent and scoped authentication.
+        Unverified taxpayer reads and mutations fail closed with 501.
+        Mutating requests must carry an idempotency key. Scoped sandbox authorization
+        may return metadata only; never a bearer token. Rust and C# are offline only.
       security:
         - ApiKey: []
       parameters:
@@ -72,15 +72,16 @@ paths:
                   type: object
                   additionalProperties: true
       responses:
-        '200': {description: KRA service response (shape depends on official service schema)}
+        '200': {description: Scoped sandbox authorization metadata only (supported runtimes)}
         '400': {description: Consent missing or idempotency key required}
         '409': {description: Idempotency key was reused with a different payload}
-        '401': {description: Invalid proxy key or KRA authorization rejected}
+        '401': {description: Invalid proxy key}
+        '403': {description: Service scope denied}
         '404': {description: Unknown service}
         '413': {description: Request body too large}
         '422': {description: Invalid request body}
         '429': {description: Rate limit}
-        '501': {description: Service exists in catalog but no verified upstream mapping is configured}
+        '501': {description: Unverified contract or operation blocked; no upstream taxpayer call}
         '502': {description: KRA upstream error}
         '504': {description: KRA upstream timeout}
   /v1/pin/verify:
@@ -98,9 +99,11 @@ paths:
                 pin: {type: string, maxLength: 20}
                 consent: {type: boolean, const: true}
       responses:
-        '200': {description: Legacy PIN lookup result}
+        '200': {description: Synthetic PIN lookup result}
+        '501': {description: Live taxpayer access gated}
         '400': {description: Consent missing}
         '401': {description: Invalid API key}
+        '403': {description: Service scope denied}
         '422': {description: Invalid input}
         '429': {description: Rate limit}
         '502': {description: Upstream error}
@@ -120,9 +123,11 @@ paths:
                 taxpayer_type: {type: string, default: KE}
                 consent: {type: boolean, const: true}
       responses:
-        '200': {description: Legacy PIN lookup result}
+        '200': {description: Synthetic PIN lookup result}
+        '501': {description: Live taxpayer access gated}
         '400': {description: Consent missing}
         '401': {description: Invalid API key}
+        '403': {description: Service scope denied}
         '422': {description: Invalid input}
         '429': {description: Rate limit}
         '502': {description: Upstream error}

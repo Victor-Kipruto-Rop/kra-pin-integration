@@ -1,0 +1,26 @@
+{
+  "source": "https://dl-cdn.alpinelinux.org/alpine/v3.25/main/x86_64/APKINDEX.tar.gz",
+  "scope": "Official HTTPS index observation; build must verify signed package indexes and patch floors.",
+  "packages": [
+    {
+      "package": "busybox",
+      "minimum": "1.38.0-r12",
+      "observed_version": "1.38.0-r13"
+    },
+    {
+      "package": "busybox-binsh",
+      "minimum": "1.38.0-r12",
+      "observed_version": "1.38.0-r13"
+    },
+    {
+      "package": "ssl_client",
+      "minimum": "1.38.0-r12",
+      "observed_version": "1.38.0-r13"
+    },
+    {
+      "package": "sqlite-libs",
+      "minimum": "3.54.1-r1",
+      "observed_version": "3.54.1-r1"
+    }
+  ]
+}

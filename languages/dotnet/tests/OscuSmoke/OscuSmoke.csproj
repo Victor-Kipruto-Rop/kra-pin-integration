@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../KraProxy.csproj" />
+    <None Include="../../etims_oscu_endpoints.json" Link="inventory.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../contracts/fixtures/phase4-oscu-examples.json" Link="phase4-oscu-examples.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../contracts/fixtures/phase5-oscu-token-vectors.json" Link="phase5-oscu-token-vectors.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

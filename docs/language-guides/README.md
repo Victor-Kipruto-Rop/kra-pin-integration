@@ -1,3 +1,13 @@
-# Language guides
+# Runtime guides
 
-Standalone server templates: Go (`go test ./... && go run .`), Java (`mvn test && mvn spring-boot:run`), JavaScript (`npm test && npm start`), TypeScript (`npm install && npm test && npm start`), PHP (`composer install && composer test`, serve with PHP built-in server), Ruby (`bundle install && bundle exec rspec && bundle exec rackup`). Set KRA_MOCK=true and PROXY_API_KEYS before starting. Never commit .env files.
+- [Python](../getting-started.md)
+- [Go](../../languages/go/README.md)
+- [Java](../../languages/java/README.md)
+- [JavaScript](../../languages/javascript/README.md)
+- [TypeScript](../../languages/typescript/README.md)
+- [PHP](../../languages/php/README.md)
+- [Ruby](../../languages/ruby/README.md)
+- [C#/.NET](../../languages/dotnet/README.md)
+- [Rust](../../languages/rust/README.md)
+
+All examples are local synthetic templates. Live taxpayer operations and production startup are blocked.

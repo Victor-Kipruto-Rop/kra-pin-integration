@@ -1,0 +1,585 @@
+{
+  "version": 1,
+  "scope": "sandbox-acceptance-planning-and-local-fixture-only",
+  "provider_authorized": false,
+  "provider_acceptance_verified": false,
+  "live_dispatch_enabled": false,
+  "runtimes": [
+    "dotnet",
+    "go",
+    "java",
+    "javascript",
+    "php",
+    "python",
+    "ruby",
+    "rust",
+    "typescript"
+  ],
+  "catalog": [
+    {
+      "id": "authorization",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "pin-checker-by-pin",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "pin-checker-by-id",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "fetch-taxpayer-obligations",
+      "mutates": false,
+      "offline_contract": "example_shape_testable",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "know-kra-tax-service-office",
+      "mutates": false,
+      "offline_contract": "example_shape_testable",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "tax-compliance-certificate-application",
+      "mutates": true,
+      "offline_contract": "contradictory_public_examples",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501,
+        "missing_idempotency": 400
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "tax-compliance-certificate-checker",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "vat-exemption-checker",
+      "mutates": false,
+      "offline_contract": "contradictory_public_examples",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "it-exemption-checker",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "nil-return-filing",
+      "mutates": true,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501,
+        "missing_idempotency": 400
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "tot-return-filing",
+      "mutates": true,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501,
+        "missing_idempotency": 400
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "income-tax-withholding-prn-generation",
+      "mutates": true,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501,
+        "missing_idempotency": 400
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "vat-withholding-prn-generation",
+      "mutates": true,
+      "offline_contract": "contradictory_public_examples",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501,
+        "missing_idempotency": 400
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "rental-withholding-prn-generation",
+      "mutates": true,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501,
+        "missing_idempotency": 400
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "excise-license-checker-by-pin",
+      "mutates": false,
+      "offline_contract": "example_shape_testable",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "excise-license-checker-by-certificate-number",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "customs-declaration-status-checker",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "customs-tax-calculator",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "import-certificate-checker-by-pin",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "import-certificate-checker-by-cert-number",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "invoice-checker",
+      "mutates": false,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "etims-oscu-integrator-automated-testing",
+      "mutates": true,
+      "offline_contract": "catalog_observed_only",
+      "mock_expectations": {
+        "missing_key": 401,
+        "negative_consent": 400,
+        "service_disabled": 501,
+        "missing_idempotency": 400
+      },
+      "provider_subscription": "unverified",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    }
+  ],
+  "oscu": [
+    {
+      "id": "oscu-initialization",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "select-code-list",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "select-item-classification",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "customer-pin-info",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "branch-list",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "select-notice-list",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "select-taxpayer-information",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "branch-send-customer-information",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "branch-user-account",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "branch-insurance-information",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "imported-item-information",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "imported-item-converted-information",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "item-information",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "save-item",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "save-item-composition",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "get-purchase-transaction-information",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "send-purchase-transaction-information",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "send-sales-transaction",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "select-sales-transactions",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "select-invoice-detail",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "select-stock-move-lists",
+      "mutates": false,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "insert-stock-io",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    },
+    {
+      "id": "save-stock-master",
+      "mutates": true,
+      "offline_examples": "native-shape-only",
+      "provider_positive": "not-run",
+      "provider_negative": "not-run",
+      "provider_parity": "not-run",
+      "live_enabled": false
+    }
+  ],
+  "required_provider_evidence": [
+    "approved product subscription and test window",
+    "authoritative method path request/response schema and semantic codes",
+    "authorized synthetic taxpayer/device/branch and purpose",
+    "reviewed positive and negative cases per allowed runtime",
+    "independent mutation outcome verification where applicable",
+    "redacted evidence linked to exact candidate and provider test cycle",
+    "applicable provider certification"
+  ],
+  "performance": {
+    "scope": "local-loopback-only",
+    "workers": [
+      1,
+      4,
+      8,
+      16
+    ],
+    "provider_load_authorized": false
+  }
+}

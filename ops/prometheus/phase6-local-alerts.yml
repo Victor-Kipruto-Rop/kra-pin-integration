@@ -1,0 +1,57 @@
+# Optional example alert rules for a dedicated local-only scrape job.
+# No alert routing, credentials, or external recipients are configured.
+groups:
+  - name: kra-local-mock-observations
+    rules:
+      - alert: KraLocalMockObservationMissing
+        expr: |
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="python"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="javascript"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="typescript"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="go"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="java"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="php"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="ruby"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="rust"}) or
+          absent(kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor",runtime="dotnet"})
+        labels:
+          severity: warning
+          scope: local_mock_http_liveness
+        annotations:
+          summary: A local mock observation metric is absent
+          description: Check the local monitor exporter or snapshot. This is not a provider availability measurement.
+      - alert: KraLocalMockObservationUnusable
+        expr: |
+          kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor"} < 0 or
+          kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor"} > time()
+        labels:
+          severity: warning
+          scope: local_mock_http_liveness
+        annotations:
+          summary: No usable local mock observation timestamp
+          description: The local monitor has missing or future-dated evidence. Provider and dependency readiness remain unknown.
+      - alert: KraLocalMockObservationStale
+        expr: |
+          (time() - kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor"} >= 120)
+          and kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor"} >= 0
+        labels:
+          severity: warning
+          scope: local_mock_http_liveness
+        annotations:
+          summary: Local mock observation is stale
+          description: No fresh observation within 120 seconds, including when the latest metrics file is frozen but scrape remains healthy.
+      - alert: KraLocalMockProbeFailed
+        expr: |
+          (kra_mock_probe_state{job="kra-local-mock-monitor",state="failed"} == 1)
+          and on(job,instance,runtime)
+          (
+            (time() - kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor"} < 120)
+            and kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor"} >= 0
+            and kra_mock_probe_observed_at_seconds{job="kra-local-mock-monitor"} <= time()
+          )
+        labels:
+          severity: warning
+          scope: local_mock_http_liveness
+        annotations:
+          summary: Fresh local mock probe failed
+          description: The local HTTP liveness probe failed. Inspect the isolated mock process; this is not KRA or database availability.

@@ -1,39 +1,122 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/../src/KraService.php';
-header('Content-Type: application/json');
-$env=getenv('KRA_ENVIRONMENT')?:'sandbox';$mock=(getenv('KRA_MOCK')?:'true')==='true';
-if(!in_array($env,['sandbox','production'],true)){http_response_code(500);echo json_encode(['error'=>'KRA_ENVIRONMENT must be sandbox or production']);exit;}
-if(!$mock&&(!(getenv('KRA_PIN_CONSUMER_KEY')?:'')||!(getenv('KRA_PIN_CONSUMER_SECRET')?:''))){http_response_code(500);echo json_encode(['error'=>'KRA credentials required when mock mode is disabled']);exit;}
-if($mock&&$env==='production'){http_response_code(500);echo json_encode(['error'=>'Mock mode forbidden in production']);exit;}
-$keys=array_values(array_filter(array_map('trim',explode(',',getenv('PROXY_API_KEYS')?:''))));if(!$keys){http_response_code(500);echo json_encode(['error'=>'PROXY_API_KEYS required']);exit;}
-$path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);
-if($path==='/health'&&$_SERVER['REQUEST_METHOD']==='GET'){echo json_encode(['status'=>'ok','environment'=>$env,'mock'=>$mock]);exit;}
-$isCatalog=preg_match('#^/v1/kra/([a-z0-9-]+)$#',$path,$catalogMatch)===1;
-if($_SERVER['REQUEST_METHOD']!=='POST'||(!in_array($path,['/v1/pin/verify','/v1/pin/verify-by-id'],true)&&!$isCatalog)){http_response_code(404);echo json_encode(['detail'=>'Not found']);exit;}
-$key=$_SERVER['HTTP_X_API_KEY']??'';$valid=false;foreach($keys as $candidate){if(hash_equals($candidate,$key))$valid=true;}if(!$valid){http_response_code(401);echo json_encode(['detail'=>'Invalid or missing X-API-Key']);exit;}
-$ratePath=sys_get_temp_dir().'/kra-pin-rate-'.hash('sha256',$key);$rateHandle=fopen($ratePath,'c+');if($rateHandle===false){http_response_code(503);echo json_encode(['detail'=>'Rate limiter unavailable']);exit;}flock($rateHandle,LOCK_EX);$rawRate=stream_get_contents($rateHandle);$times=json_decode($rawRate?:'[]',true);if(!is_array($times))$times=[];$now=microtime(true);$times=array_values(array_filter($times,fn($t)=>is_numeric($t)&&$now-(float)$t<60));if(count($times)>=30){flock($rateHandle,LOCK_UN);fclose($rateHandle);http_response_code(429);header('Retry-After: 60');echo json_encode(['detail'=>'Rate limit exceeded']);exit;}$times[]=$now;ftruncate($rateHandle,0);rewind($rateHandle);fwrite($rateHandle,json_encode($times));fflush($rateHandle);flock($rateHandle,LOCK_UN);fclose($rateHandle);
+require_once __DIR__.'/../src/Policy.php';
 
-if($isCatalog){
- $mutating=['tax-compliance-certificate-application','nil-return-filing','tot-return-filing','income-tax-withholding-prn-generation','vat-withholding-prn-generation','rental-withholding-prn-generation','etims-oscu-integrator-automated-testing'];
- $serviceId=$catalogMatch[1];
- $all=['authorization','pin-checker-by-pin','pin-checker-by-id','fetch-taxpayer-obligations','know-kra-tax-service-office','tax-compliance-certificate-application','tax-compliance-certificate-checker','vat-exemption-checker','it-exemption-checker','nil-return-filing','tot-return-filing','income-tax-withholding-prn-generation','vat-withholding-prn-generation','rental-withholding-prn-generation','excise-license-checker-by-pin','excise-license-checker-by-certificate-number','customs-declaration-status-checker','customs-tax-calculator','import-certificate-checker-by-pin','import-certificate-checker-by-cert-number','invoice-checker','etims-oscu-integrator-automated-testing'];
- if(!in_array($serviceId,$all,true)){http_response_code(404);echo json_encode(['detail'=>'Unknown KRA service']);exit;}
- $rawBody=file_get_contents('php://input',false,null,0,65537);if(strlen($rawBody)>65536){http_response_code(413);echo json_encode(['detail'=>'Request too large']);exit;}
- $body=json_decode($rawBody?:'{}',true);if(!is_array($body)){http_response_code(422);echo json_encode(['detail'=>'Invalid JSON']);exit;}
- if(($body['consent']??false)!==true){http_response_code(400);echo json_encode(['detail'=>'consent must be true']);exit;}
- if(!isset($body['payload'])||!is_array($body['payload'])){http_response_code(422);echo json_encode(['detail'=>'payload must be a JSON object']);exit;}
- $idem=$_SERVER['HTTP_IDEMPOTENCY_KEY']??'';if(in_array($serviceId,$mutating,true)&&(strlen($idem)<16||strlen($idem)>128)){http_response_code(400);echo json_encode(['detail'=>'Idempotency-Key (16-128 chars) is required']);exit;}
- $idemKey=$idem!==''?hash('sha256',$key.':'.$serviceId.':'.$idem):'';
- if($mock){http_response_code(501);echo json_encode(['error'=>['code'=>'mock_service_not_implemented','message'=>'Configure a verified KRA sandbox mapping; no filing or payment mock is fabricated']]);exit;}
- $canonicalize=function($value)use(&$canonicalize){if(!is_array($value))return $value;if(array_is_list($value))return array_map($canonicalize,$value);ksort($value);foreach($value as $key=>$item)$value[$key]=$canonicalize($item);return $value;};$fingerprint=hash('sha256',json_encode($canonicalize($body['payload']),JSON_THROW_ON_ERROR));$idemHandle=null;if($idemKey!==''){$idemFile=sys_get_temp_dir().'/kra-idem-'.$idemKey;$idemHandle=fopen($idemFile,'c+');if($idemHandle===false){http_response_code(503);echo json_encode(['detail'=>'Idempotency store unavailable']);exit;}flock($idemHandle,LOCK_EX);$cachedRaw=stream_get_contents($idemHandle);$cached=$cachedRaw!==''?json_decode($cachedRaw,true):null;if(is_array($cached)) {flock($idemHandle,LOCK_UN);fclose($idemHandle);if(($cached['fingerprint']??null)!==$fingerprint){http_response_code(409);echo json_encode(['error'=>['code'=>'idempotency_conflict','message'=>'Idempotency-Key was already used with a different payload']]);exit;}echo json_encode($cached['data']??[]);exit;}}
- try{$service=new KraPin\KraService($env,false);[$status,$result]=$service->invokeCatalog($serviceId,$body['payload']);if($status===200&&$idemHandle!==null){ftruncate($idemHandle,0);rewind($idemHandle);fwrite($idemHandle,json_encode(['fingerprint'=>$fingerprint,'data'=>$result],JSON_THROW_ON_ERROR));fflush($idemHandle);}if($idemHandle!==null){flock($idemHandle,LOCK_UN);fclose($idemHandle);}http_response_code($status);echo json_encode($result,JSON_THROW_ON_ERROR);exit;}
- catch(Throwable $e){if($idemHandle!==null){flock($idemHandle,LOCK_UN);fclose($idemHandle);}http_response_code(502);echo json_encode(['error'=>['code'=>'upstream_error','message'=>'KRA service request failed']]);exit;}
+use KraPin\KraService;
+use KraPin\Policy;
+
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+// Test-only programmatic injection by the separate loopback fixture router.
+// No request or environment flag can construct this object in the public entry point.
+if (PHP_SAPI === 'cli-server' && isset($fixtureHandler)
+    && $fixtureHandler instanceof \KraPin\Fixture\HttpFixture) {
+    $fixtureHandler->handle();
 }
 
-$rawBody=file_get_contents('php://input',false,null,0,65537);if(strlen($rawBody)>65536){http_response_code(413);echo json_encode(['detail'=>'Request too large']);exit;}
-$body=json_decode($rawBody?:'{}',true);if(!is_array($body)){http_response_code(422);echo json_encode(['detail'=>'Invalid JSON']);exit;}
-if((getenv('REQUIRE_CONSENT')?:'true')!=='false'&&($body['consent']??false)!==true){http_response_code(400);echo json_encode(['detail'=>'consent must be true']);exit;}
-$byId=$path==='/v1/pin/verify-by-id';$value=strtoupper(trim((string)($byId?($body['taxpayer_id']??''):($body['pin']??''))));
-if(strlen($value)<($byId?5:9)||strlen($value)>20||!preg_match('/^[A-Z0-9]+$/',$value)){http_response_code(422);echo json_encode(['detail'=>'Invalid identifier format']);exit;}
-try{$service=new KraPin\KraService($env,$mock);echo json_encode($service->verify($byId,$value,strtoupper((string)($body['taxpayer_type']??'KE'))),JSON_THROW_ON_ERROR);}catch(Throwable $e){http_response_code(502);echo json_encode(['error'=>['code'=>'upstream_error','message'=>'KRA request failed']]);}
+function reply(int $status, array $body): never {
+    http_response_code($status);
+    echo json_encode($body, JSON_THROW_ON_ERROR);
+    exit;
+}
+function failConfig(): never {
+    reply(503, ['error'=>['code'=>'configuration_unavailable','message'=>'Service configuration is not ready']]);
+}
+
+$env = getenv('KRA_ENVIRONMENT') ?: 'sandbox';
+$mode = getenv('KRA_MOCK');
+if ($mode === false || $mode === '') $mode = 'true';
+if ($env !== 'sandbox' || !in_array($mode, ['true','false'], true)) failConfig();
+$mock = $mode === 'true';
+$keys = array_values(array_filter(array_map('trim', explode(',', getenv('PROXY_API_KEYS') ?: ''))));
+if (!$keys || (!$mock && (!(getenv('KRA_PIN_CONSUMER_KEY') ?: '') || !(getenv('KRA_PIN_CONSUMER_SECRET') ?: '')))) failConfig();
+try {
+    $scopes = Policy::scopes(getenv('PROXY_API_KEY_SCOPES_JSON') ?: '{}');
+    foreach ($keys as $candidate) {
+        if (!$mock && (strlen($candidate) < 32 || !isset($scopes[hash('sha256', $candidate)]))) failConfig();
+    }
+} catch (Throwable) {
+    failConfig();
+}
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if ($path === '/health' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    reply(200, ['status'=>'ok', 'environment'=>$env, 'mock'=>$mock]);
+}
+$isCatalog = is_string($path) && preg_match('#^/v1/kra/([a-z0-9-]+)$#D', $path, $match) === 1;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || (!$isCatalog && !in_array($path, ['/v1/pin/verify','/v1/pin/verify-by-id'], true))) {
+    reply(404, ['detail'=>'Not found']);
+}
+$serviceId = $isCatalog ? $match[1] : ($path === '/v1/pin/verify-by-id' ? 'pin-checker-by-id' : 'pin-checker-by-pin');
+if (!in_array($serviceId, Policy::SERVICES, true)) reply(404, ['detail'=>'Unknown KRA service']);
+$key = $_SERVER['HTTP_X_API_KEY'] ?? '';
+$valid = false;
+foreach ($keys as $candidate) {
+    if (hash_equals($candidate, $key)) $valid = true;
+}
+if (!$valid) reply(401, ['detail'=>'Invalid or missing X-API-Key']);
+if ((!$mock || $scopes) && !Policy::allows($scopes, $key, $serviceId)) reply(403, ['detail'=>'Service permission denied']);
+
+// Per-host limit. No PII or raw response is persisted. Live production requires a shared limiter.
+$rateDir = sys_get_temp_dir().'/kra-pin-rate-private-'.(function_exists('posix_geteuid') ? posix_geteuid() : substr(hash('sha256', __DIR__), 0, 16));
+if (!is_dir($rateDir) && !@mkdir($rateDir, 0700) && !is_dir($rateDir)) failConfig();
+if (is_link($rateDir) || (fileperms($rateDir) & 0077) !== 0) failConfig();
+$ratePath = $rateDir.'/'.hash('sha256', $key);
+if (is_link($ratePath)) failConfig();
+$rate = @fopen($ratePath, 'c+');
+if (!$rate || !flock($rate, LOCK_EX)) failConfig();
+$raw = stream_get_contents($rate, 4096);
+$times = json_decode($raw ?: '[]', true);
+if (!is_array($times)) failConfig();
+$now = microtime(true);
+$times = array_values(array_filter($times, fn($t) => is_numeric($t) && $now-(float)$t < 60));
+if (count($times) >= 30) {
+    flock($rate, LOCK_UN);
+    fclose($rate);
+    header('Retry-After: 60');
+    reply(429, ['detail'=>'Rate limit exceeded']);
+}
+$times[] = $now;
+$encoded = json_encode($times, JSON_THROW_ON_ERROR);
+if (!ftruncate($rate, 0) || !rewind($rate) || fwrite($rate, $encoded) !== strlen($encoded) || !fflush($rate)) failConfig();
+flock($rate, LOCK_UN);
+fclose($rate);
+
+$bodyRaw = file_get_contents('php://input', false, null, 0, 65537);
+if ($bodyRaw === false) reply(400, ['detail'=>'Unable to read body']);
+if (strlen($bodyRaw) > 65536) reply(413, ['detail'=>'Request too large']);
+try {
+    $body = Policy::parseObject($bodyRaw);
+} catch (Throwable) {
+    reply(422, ['detail'=>'Invalid JSON object']);
+}
+if (($body->consent ?? false) !== true) reply(400, ['detail'=>'consent must be true']);
+if ($isCatalog) {
+    if (!(($body->payload ?? null) instanceof stdClass)) reply(422, ['detail'=>'payload must be a JSON object']);
+    $idem = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? '';
+    if (in_array($serviceId, Policy::MUTATING, true) && !preg_match('/^[!-~]{16,128}$/D', $idem)) {
+        reply(400, ['detail'=>'Idempotency-Key (16-128 printable characters) is required']);
+    }
+    if ($mock) reply(501, ['error'=>['code'=>'mock_service_not_implemented','message'=>'No fabricated catalog result']]);
+    if (in_array($serviceId, Policy::MUTATING, true)) {
+        reply(501, ['error'=>['code'=>'writes_disabled','message'=>'Durable idempotency and verified KRA contracts are required']]);
+    }
+    try {
+        [$status, $result] = (new KraService($env, false))->invokeCatalog($serviceId, get_object_vars($body->payload));
+        reply($status, $result);
+    } catch (Throwable) {
+        reply(502, ['error'=>['code'=>'upstream_error','message'=>'KRA request failed']]);
+    }
+}
+$byId = $serviceId === 'pin-checker-by-id';
+$identifier = $byId ? ($body->taxpayer_id ?? null) : ($body->pin ?? null);
+$type = $body->taxpayer_type ?? 'KE';
+if (!Policy::validIdentifier($byId, $identifier, $type)) reply(422, ['detail'=>'Invalid identifier format']);
+if (!$mock) reply(501, ['error'=>['code'=>'verified_contract_required','message'=>'Verified contract and subject authorization required']]);
+try {
+    reply(200, (new KraService($env, $mock))->verify($byId, strtoupper(trim($identifier)), strtoupper($type)));
+} catch (Throwable) {
+    reply(502, ['error'=>['code'=>'upstream_error','message'=>'KRA request failed']]);
+}

@@ -1,0 +1,11 @@
+{
+  "python": {"cwd": "server", "argv": ["python", "fixture/phase3_driver.py"]},
+  "javascript": {"cwd": "languages/javascript", "argv": ["node", "fixture-state/driver.js"]},
+  "typescript": {"cwd": "languages/typescript", "argv": ["node", "dist/fixture-state/driver.js"]},
+  "go": {"cwd": "languages/go", "argv": ["./bin/phase3-fixture"]},
+  "java": {"cwd": "languages/java", "argv": ["sh", "scripts/phase3-fixture.sh"]},
+  "php": {"cwd": "languages/php", "argv": ["php", "fixture/run.php"]},
+  "ruby": {"cwd": "languages/ruby", "argv": ["bundle", "exec", "ruby", "phase3_fixture_cli.rb"]},
+  "rust": {"cwd": "languages/rust", "argv": ["./target/debug/examples/phase3_fixture"]},
+  "dotnet": {"cwd": "languages/dotnet", "argv": ["dotnet", "tests/Phase3Fixture/bin/Release/net10.0/Phase3Fixture.dll"]}
+}

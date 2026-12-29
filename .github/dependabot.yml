@@ -24,3 +24,9 @@ updates:
   - package-ecosystem: bundler
     directory: /languages/ruby
     schedule: {interval: weekly}
+  - package-ecosystem: cargo
+    directory: /languages/rust
+    schedule: {interval: weekly}
+  - package-ecosystem: nuget
+    directory: /languages/dotnet
+    schedule: {interval: weekly}
